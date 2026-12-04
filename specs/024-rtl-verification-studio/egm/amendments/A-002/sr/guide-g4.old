@@ -1,0 +1,14 @@
+Obtain the reviewed Studio checkout and the exact platform source prerequisite
+from the development handoff. From the Studio repository root:
+
+```sh
+uv sync --frozen
+npm ci
+npm run build
+```
+
+The previous `not our ref` failure was resolved by publishing the exact pinned
+platform commit. If synchronization still fails, record the fetch URL/error and
+check access to that published source.
+Do not copy another machine's `.venv`, invent Git provenance or edit installed
+package metadata. The checked-in dependency pin and lock remain authoritative.

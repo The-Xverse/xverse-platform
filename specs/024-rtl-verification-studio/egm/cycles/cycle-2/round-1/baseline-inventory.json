@@ -1,0 +1,689 @@
+{
+  "schema_version": 1,
+  "feature": "024-rtl-verification-studio",
+  "document_kind": "plan_source_inventory",
+  "inspected_on": "2026-11-27",
+  "status": "plan_only",
+  "source_inspection_is_execution_evidence": false,
+  "new_runtime_verification": "NOT_RUN",
+  "acceptance": "not_requested_or_granted_by_this_inventory",
+  "repositories": [
+    {
+      "id": "SRC-01",
+      "repository": "The-Xverse/xverse-platform",
+      "ref": "studio/autoverse-sdk-build-fixes",
+      "commit": "7e6f91e385f836f0f0e944b8c830aee930f5c771",
+      "role": "selected_sdk_candidate",
+      "not_claimed": "024 accepted main or hardware-provider admission",
+      "package": "xverse-xdl",
+      "package_version": "0.4.0"
+    },
+    {
+      "id": "SRC-02",
+      "repository": "The-Xverse/xverse-studio",
+      "ref": "feat/autoverse-reproduction-guide",
+      "commit": "00569aaef5bf5a52de5199cd6ffa947656af7989",
+      "role": "selected_studio_candidate",
+      "not_claimed": "024/002 hardware workflow or milestone acceptance"
+    },
+    {
+      "id": "SRC-03",
+      "repository": "The-Xverse/xverse-platform",
+      "ref": "main",
+      "commit": "7fab6a290c3731533c2b88517158055c768b9d4e",
+      "role": "historical_reference_base",
+      "selected_sdk_ahead": 15,
+      "selected_sdk_behind": 0
+    },
+    {
+      "id": "SRC-04",
+      "repository": "The-Xverse/xverse-platform",
+      "ref": "studio/autoverse-sdk-12615d4",
+      "commit": "12615d402ba16cde3cd48c55b70aca464ea90261",
+      "role": "selected_sdk_predecessor",
+      "selected_sdk_ahead": 1,
+      "selected_sdk_behind": 0
+    },
+    {
+      "id": "SRC-05",
+      "repository": "The-Xverse/xverse-platform",
+      "commit": "70ca4217a417bd67c3a6d84a8010319c40812266",
+      "role": "executed_reference_source",
+      "acceptance": "bounded_reference_user_acceptance_and_main_admission_pending"
+    },
+    {
+      "id": "SRC-06",
+      "repository": "The-Xverse/xverse-platform",
+      "commit": "da919e73a9f5e87201cfa568461cbc78cfb9121e",
+      "role": "reference_evidence_packet",
+      "execution_source": "70ca4217a417bd67c3a6d84a8010319c40812266",
+      "packaging_reran_tests": false
+    },
+    {
+      "id": "HIST-STUDIO-MAIN",
+      "repository": "The-Xverse/xverse-studio",
+      "ref": "main",
+      "commit": "9b1d5fe0772feb8bf6110eae5eddb2c1d393588d",
+      "role": "initial_scaffold_not_selected"
+    },
+    {
+      "id": "HIST-STUDIO-IMPL",
+      "repository": "The-Xverse/xverse-studio",
+      "ref": "implement/studio-m0-m4",
+      "commit": "5e19ac1bb00f761785b22302945957b96d0b5ff6",
+      "role": "historical_implementation_not_selected",
+      "selected_studio_ahead": 243,
+      "selected_studio_behind": 0
+    }
+  ],
+  "compatibility": {
+    "level": "source_pin_and_public_symbol_inspection_only",
+    "installed_pair_verification": "NOT_RUN",
+    "studio_dependency_witnesses": [
+      "services/studio-api/pyproject.toml",
+      "config/platform-compatibility.json",
+      "services/studio-api/src/xverse_studio/xdl/__init__.py"
+    ],
+    "exact_platform_revision": "7e6f91e385f836f0f0e944b8c830aee930f5c771",
+    "xdl_api": "xverse.io/xdl/v1alpha1",
+    "compiler_plan_version": "1",
+    "metadata_runtime_admission_authority": false,
+    "admitted_live_compatibility_set": null,
+    "required_m0_action": "Resolve declared locks and verify the assembled candidate; do not infer compatibility from version0.4.0 alone.",
+    "studio_runtime_pins": {
+      "python": "3.13.13",
+      "uv": "0.12.17",
+      "node": "24.22.1",
+      "playwright": "1.64.1"
+    }
+  },
+  "numbering": {
+    "platform_next_unused_at_pin": "024",
+    "platform_existing_specs": [
+      "022-maestro-public-execution",
+      "023-maestro-released-recovery"
+    ],
+    "studio_next_unused_at_pin": "002",
+    "studio_existing_specs": [
+      "001-industry-agnostic-studio"
+    ],
+    "studio_existing_task_range": "T001-T100",
+    "reference_collision": {
+      "source_spec": "022-m55-rtl-cosim",
+      "source_commit": "70ca4217a417bd67c3a6d84a8010319c40812266",
+      "disposition": "preserve historical branch; explicitly port and renumber relevant artifacts in M0"
+    },
+    "canonical_m0_owner": "xverse-platform/specs/024-rtl-verification-studio",
+    "companion_allocation": "Additive Studio002 implementation allocation cross-links platform024 and existing Studio001; do not duplicate canonical M0."
+  },
+  "governance": [
+    {
+      "repository": "SRC-01",
+      "path": "AGENTS.md",
+      "status": "read"
+    },
+    {
+      "repository": "SRC-01",
+      "path": "docs/architecture/XVERSE_VNEXT_ARCHITECTURE_AND_CODEX_GUIDANCE.md",
+      "status": "authoritative_path_declared_by_AGENTS"
+    },
+    {
+      "repository": "SRC-01",
+      "path": ".specify/memory/constitution.md",
+      "status": "missing_at_selected_pin_and_checkout",
+      "action": "M0 reconcile; no invented replacement"
+    },
+    {
+      "repository": "SRC-01",
+      "path": ".specify/commands/speckit.plan.md",
+      "status": "missing_at_selected_checkout",
+      "action": "M0 reconcile repository-owned workflow source"
+    },
+    {
+      "repository": "SRC-02",
+      "path": "AGENTS.md",
+      "status": "read"
+    },
+    {
+      "repository": "SRC-02",
+      "path": ".specify/memory/constitution.md",
+      "version": "1.2.0",
+      "status": "read"
+    },
+    {
+      "repository": "SRC-02",
+      "path": "specs/001-industry-agnostic-studio",
+      "status": "existing_plan_and_contracts_preserved"
+    }
+  ],
+  "windows": {
+    "work_state": "FROZEN",
+    "hold_source": {
+      "repository": "SRC-02",
+      "commit": "00569aaef5bf5a52de5199cd6ffa947656af7989",
+      "path": "docs/architecture/ADR-0069-windows-work-hold.md",
+      "date": "2026-11-04"
+    },
+    "current_request_lifts_hold": false,
+    "new_windows_implementation": false,
+    "new_windows_tests": false,
+    "new_windows_gate": false,
+    "existing_requirements": "preserved_open_not_waived",
+    "independent_technical_limits": [
+      {
+        "repository": "SRC-01",
+        "path": "src/xverse/maestro/execution/runtime.py",
+        "symbol": "PublicExecutionService.__init__",
+        "non_linux_error": "MPX-RUNTIME-OS-UNSUPPORTED"
+      },
+      {
+        "repository": "SRC-02",
+        "path": "services/studio-api/src/xverse_studio/platform_observability/argus.py",
+        "symbol": "ArgusSources.capture",
+        "non_linux_error": "ARGUS_READER_OS_UNSUPPORTED"
+      }
+    ]
+  },
+  "seams": [
+    {
+      "id": "SEAM-PROVIDER",
+      "repository": "SRC-02",
+      "paths": [
+        "services/studio-api/src/xverse_studio/api/app.py",
+        "services/studio-api/src/xverse_studio/runs/service.py",
+        "services/studio-api/src/xverse_studio/providers/descriptors.py"
+      ],
+      "symbols": [
+        "create_app(..., installed_providers=None)",
+        "Runs(store, projects, adapter, installed_providers=None)",
+        "validate_installed_binding(provider, descriptor)"
+      ],
+      "status": "existing_source",
+      "allocation": "new installed Renode/Verilator provider; no generic dispatch rewrite"
+    },
+    {
+      "id": "SEAM-OWNER",
+      "repository": "SRC-02",
+      "paths": [
+        "services/studio-api/src/xverse_studio/providers/backend_task.py",
+        "services/studio-api/src/xverse_studio/providers/autoverse/platform_owner.py",
+        "services/studio-api/src/xverse_studio/host/launcher.py"
+      ],
+      "symbols": [
+        "BackendTask(target)",
+        "prepare_backend_task(root)",
+        "close_backend_owner()"
+      ],
+      "status": "existing_source",
+      "allocation": "persistent owner and exact task/process handle; new provider enrollment"
+    },
+    {
+      "id": "SEAM-XDL",
+      "repository": "SRC-02",
+      "paths": [
+        "services/studio-api/src/xverse_studio/xdl/__init__.py",
+        "services/studio-api/src/xverse_studio/profiles/__init__.py",
+        "services/studio-api/src/xverse_studio/profiles/native-runtime-v1.schema.json"
+      ],
+      "symbols": [
+        "XDLAdapter(profile_schema_paths=())",
+        "ProfileRegistry(adapter)"
+      ],
+      "status": "existing_source",
+      "allocation": "namespaced hardware schema and authoritative semantic mapping"
+    },
+    {
+      "id": "SEAM-ARTIFACT",
+      "repository": "SRC-02",
+      "paths": [
+        "services/studio-api/src/xverse_studio/catalog/__init__.py",
+        "services/studio-api/src/xverse_studio/projects/local_bindings.py"
+      ],
+      "symbols": [
+        "ArtifactRegistration",
+        "Catalog.register",
+        "LocalBindings"
+      ],
+      "status": "existing_inert_metadata_and_private_binding",
+      "artifact_kinds": [
+        "model",
+        "executable-component",
+        "firmware",
+        "container-image",
+        "data"
+      ],
+      "allocation": "verify source/artifact bytes in provider admission; imported registration never executes"
+    },
+    {
+      "id": "SEAM-MAESTRO",
+      "repository": "SRC-01",
+      "paths": [
+        "src/xverse/maestro/execution/__init__.py",
+        "src/xverse/maestro/execution/inspection.py",
+        "src/xverse/maestro/execution/admission.py",
+        "src/xverse/maestro/execution/planning.py",
+        "src/xverse/maestro/execution/runtime.py",
+        "src/xverse/maestro/execution/permissions.py"
+      ],
+      "symbols": [
+        "CanonicalSubmission",
+        "InspectionHost",
+        "EffectiveConfiguration",
+        "prepare_execution",
+        "plan_lifecycle",
+        "RuntimeProvider",
+        "PublicExecutionService",
+        "HostExecutionPermit"
+      ],
+      "status": "public_source_boundary_existing; new_provider_not_admitted"
+    },
+    {
+      "id": "SEAM-ARGUS",
+      "repository": "SRC-01",
+      "paths": [
+        "src/xverse/argus/__init__.py",
+        "src/xverse/argus/api.py",
+        "src/xverse/argus/writer.py",
+        "src/xverse/argus/reader.py"
+      ],
+      "symbols": [
+        "EvidenceStore",
+        "EvidenceRun",
+        "EvidenceReader",
+        "EvidenceLimits"
+      ],
+      "status": "public_source_boundary_existing"
+    },
+    {
+      "id": "SEAM-STUDIO-EVIDENCE",
+      "repository": "SRC-02",
+      "paths": [
+        "services/studio-api/src/xverse_studio/platform_observability/argus.py",
+        "services/studio-api/src/xverse_studio/platform_observability/views.py",
+        "services/studio-api/src/xverse_studio/runs/service.py"
+      ],
+      "symbols": [
+        "ArgusBinding",
+        "ArgusSources.capture",
+        "ArgusSources.read",
+        "PlatformEvidenceBinding",
+        "PlatformViews.read",
+        "Runs.platform_view"
+      ],
+      "status": "existing_bounded_host_bound_reader_and_projection"
+    },
+    {
+      "id": "SEAM-EXCHANGE",
+      "repository": "SRC-02",
+      "paths": [
+        "services/studio-api/src/xverse_studio/api/evidence_exchange.py",
+        "services/studio-api/src/xverse_studio/comparison/observations.py",
+        "services/studio-api/src/xverse_studio/comparison/runs.py",
+        "services/studio-api/src/xverse_studio/assertions/evidence.py",
+        "services/studio-api/src/xverse_studio/api/advanced.py"
+      ],
+      "symbols": [
+        "recorded_input",
+        "compare_runs",
+        "evidence_support"
+      ],
+      "status": "existing_envelope_and_admission; no_waveform_or_Palladium_decoder"
+    }
+  ],
+  "installed_provider_shape": {
+    "required": [
+      "descriptor()",
+      "readiness(documents, compiled, provider_id, provider, active_count)",
+      "controls",
+      "installation"
+    ],
+    "readiness_returns": [
+      "checks",
+      "diagnostics",
+      "configuration",
+      "limits"
+    ],
+    "execution_alternatives": [
+      "prepare_backend_task(root) -> BackendTask",
+      "worker_module: fixed dotted Python module name"
+    ],
+    "optional": [
+      "run_metadata(config)",
+      "close_backend_owner()",
+      "platform_evidence_binding(run, snapshot)"
+    ],
+    "proposed_new_package": "services/studio-api/src/xverse_studio/providers/renode_verilator/",
+    "proposed_package_status": "not_implemented"
+  },
+  "public_maestro_signatures": [
+    "prepare_execution(submission: CanonicalSubmission, host: InspectionHost, providers: tuple[ExecutionProvider, ...]) -> PreparedExecution",
+    "RuntimeProvider.prepare_effective_configuration(submission, inspection) -> EffectiveConfiguration",
+    "RuntimeProvider.lifecycle_phases(configuration, prepared) -> tuple[LifecyclePhase, ...]",
+    "RuntimeProvider.validate_runtime(configuration, prepared) -> None",
+    "RuntimeProvider.dispatch(phase, configuration, context) -> PhaseReceipt",
+    "RuntimeProvider.cleanup(phase, configuration, context) -> str",
+    "RuntimeProvider.observe_runtime(configuration, context) -> str",
+    "PublicExecutionService(root, host, providers, *, max_runtime_seconds=600, cleanup_budget_seconds=30, recovery_bindings=())",
+    "PublicExecutionService.start(prepared, graph, permit, *, idempotency_key)",
+    "PublicExecutionService.read(run_id)",
+    "PublicExecutionService.observe(run_id, *, expected_version)",
+    "PublicExecutionService.collect_native_observations(run_id, *, expected_version)",
+    "PublicExecutionService.stop(run_id, *, expected_version)",
+    "PublicExecutionService.inspect_recovery(run_id)",
+    "PublicExecutionService.retire_released(inspection, permit)",
+    "PublicExecutionService.close()"
+  ],
+  "evidence": {
+    "public_signatures": [
+      "EvidenceStore.open_run(root, *, run_id, plan, run_envelope=None, source_byte_digests=None, limits=None, obligations=(), clocks=None)",
+      "EvidenceStore.read_run(root, *, limits=None) -> EvidenceReader",
+      "EvidenceStore.read_records(root, *, limits=None, checkpoint=None)",
+      "EvidenceRun.append_event(*, event_id, producer_id, event_kind, producer_sequence=None, correlation_id=None, causation_id=None, clocks=None, annotation=None, extensions=None, observation=None, snapshot=None)",
+      "EvidenceRun.record_artifact(relative_path, *, media_type='application/json', schema_version='1.0', role='evidence')",
+      "EvidenceRun.flush_buffer()",
+      "EvidenceRun.finalize(*, finalized_at=None)",
+      "EvidenceRun.abort(*, reason=None)",
+      "EvidenceReader.records()",
+      "EvidenceReader.metric_inputs()",
+      "EvidenceReader.export_json()",
+      "EvidenceReader.export_jsonl()"
+    ],
+    "writer_artifact_scope": "Index a confined already present regular file; hash and size derive from bytes. No file creation, waveform decoding, metric computation or cross-clock conversion.",
+    "maestro_general_artifact_ingestion": "no public hook at selected pin",
+    "forbidden_shortcuts": [
+      "private _Run.evidence access",
+      "second writer in active Maestro root",
+      "mutating original manifest",
+      "APB traces mislabeled as native X-COM observations"
+    ],
+    "proposed_allocation": "Selected024 allocation: a separate provider-owned public Argus store at <runId>.hardware.argus with the same run/plan IDs; two opaque source IDs distinguish Maestro lifecycle from hardware evidence; a bounded typed Studio reader interprets hardware records.",
+    "studio_bindings": [
+      "ArgusBinding(source_id, root, run_id, plan_digest)",
+      "ArgusSources(bindings=()).capture(source_id)",
+      "ArgusSources.read(source_id, *, limit=100, cursor=None)",
+      "PlatformEvidenceBinding(source, input_semantic_digest, provider_id, installation_digest, implementation_digest, endpoint_owners=(), payload_codecs=())",
+      "PlatformViews.read(binding, query)",
+      "provider.platform_evidence_binding(run, snapshot)"
+    ],
+    "studio_reader_limits": {
+      "max_records": 4096,
+      "max_artifacts": 64,
+      "max_source_bytes": 67108864,
+      "max_manifest_bytes": 1048576
+    },
+    "studio_views": [
+      "orchestration",
+      "communications",
+      "evidence"
+    ],
+    "admitted_payload_codecs": [
+      "utf8-finite-number",
+      "utf8-boolean"
+    ],
+    "raw_capture_browser_exposure": false,
+    "artifact_reader_gap": "ArgusSources.capture does not return the artifact index or bytes; new typed hardware projection must use public EvidenceReader.manifest['artifacts'], verified identities, opaque IDs and bounded access. No existing waveform route.",
+    "verdicts_preserved": [
+      "recorded_evidence_status",
+      "assessed_evidence_status"
+    ],
+    "plan_identity_note": "Argus manifest plan.semanticDigest denotes compiled plan digest; Studio inputSemanticDigest remains distinct.",
+    "existing_exchange_allowlist": [
+      "manifest.json",
+      "snapshot.json",
+      "run.json",
+      "report.json",
+      "evaluations.json",
+      "annotations.json",
+      "evidence/reference.jsonl"
+    ],
+    "waveform_import": "not_implemented",
+    "palladium_import": "not_implemented",
+    "numeric_comparison_unknown_reader_error": "COMPARISON_EVIDENCE_UNSUPPORTED",
+    "source_decisions": [
+      "docs/architecture/ADR-0062-frozen-evidence-exchange.md",
+      "docs/architecture/ADR-0066-comparison-evidence-admission.md"
+    ],
+    "root_layout": {
+      "lifecycle_owner": "Maestro PublicExecutionService",
+      "hardware_owner": "installed Renode/Verilator provider",
+      "hardware_relative_template": "<runId>.hardware.argus",
+      "root_authority": "host_owned_outside_imported_metadata",
+      "fresh_root_required": true,
+      "precreate_or_reuse_root": false,
+      "source_ids": "two distinct host-registered opaque identifiers",
+      "source_id_pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "plan_input": {
+      "source": "prepared.inspection.to_data()['plan']",
+      "shape": "complete authoritative compiled plan dictionary",
+      "verification": "xverse_xdl.experiment_plan.plan_matches_digest",
+      "public_EvidencePlan_class": false,
+      "manual_manifest_creation": false,
+      "placeholder_digest_allowed": false
+    },
+    "hardware_event": {
+      "existing_argus_event_kind": "annotation",
+      "proposed_extension_namespace": "io.xverse.rtl.verification",
+      "extension_status": "new024 contract; no existing hardware decoder",
+      "required_api_fields": [
+        "event_id",
+        "producer_id",
+        "event_kind"
+      ],
+      "optional_actual_fields": [
+        "producer_sequence",
+        "correlation_id",
+        "causation_id"
+      ],
+      "clock_map_shape": {
+        "source": {
+          "domain": "caller-declared domain identity",
+          "unit": "caller-declared unit",
+          "value": "observed finite JSON number"
+        }
+      },
+      "clock_conversion": "none",
+      "cross_root_causality": "Do not manufacture predecessor IDs from another root; link source envelopes by verified run/plan identities."
+    },
+    "additional_source_paths": [
+      "src/xverse/argus/planbinding.py",
+      "src/xverse/argus/schema.py",
+      "src/xverse/argus/clocks.py",
+      "src/xverse/argus/limits.py"
+    ]
+  },
+  "ui_paths": [
+    "apps/studio-web/src/features/catalog/ArtifactRegistrationForm.tsx",
+    "apps/studio-web/src/features/deployments/DeploymentComposer.tsx",
+    "apps/studio-web/src/features/deployments/ResolutionPanel.tsx",
+    "apps/studio-web/src/features/preflight/PreflightReview.tsx",
+    "apps/studio-web/src/features/runs/RunControls.tsx",
+    "apps/studio-web/src/features/runs/RunStartupStatus.tsx",
+    "apps/studio-web/src/features/results/ResultsView.tsx",
+    "apps/studio-web/src/features/results/FrozenInputs.tsx",
+    "apps/studio-web/src/features/results/RecordedObservationRecords.tsx",
+    "apps/studio-web/src/features/results/PlatformViews.tsx",
+    "apps/studio-web/src/features/comparison/ComparisonWorkspace.tsx",
+    "apps/studio-web/src/features/exchange/EvidenceInspection.tsx",
+    "packages/contracts/openapi.json",
+    "packages/contracts/api.ts"
+  ],
+  "verification_sources": {
+    "status": "inspected_not_run_for_024",
+    "sdk": [
+      "tests/maestro_public/test_inspection.py",
+      "tests/maestro_public/test_admission.py",
+      "tests/maestro_public/test_planning.py",
+      "tests/maestro_public/test_runtime.py",
+      "tests/maestro_public/test_multi_element.py",
+      "tests/maestro_public/test_native_exchange.py",
+      "tests/maestro_public/test_recovery.py"
+    ],
+    "studio": [
+      "tests/contract/test_capabilities.py",
+      "tests/contract/test_platform_owner.py",
+      "tests/contract/test_platform_argus.py",
+      "tests/contract/test_platform_views.py",
+      "tests/contract/test_autoverse_maestro_preparation.py",
+      "tests/contract/test_autoverse_maestro_execution.py",
+      "tests/integration/test_preflight.py",
+      "tests/integration/test_recorded_replay_and_rerun.py",
+      "tests/integration/test_comparison_evidence_admission.py",
+      "tests/integration/test_evidence_bundle_exchange.py"
+    ],
+    "browser": [
+      "tests/e2e/readiness-contract.spec.ts",
+      "tests/e2e/run-startup-outcomes.spec.ts",
+      "tests/e2e/run-reconnect.spec.ts",
+      "tests/e2e/frozen-input-inspection.spec.ts",
+      "tests/e2e/recorded-comparison.spec.ts",
+      "tests/e2e/platform-live-follow.spec.ts"
+    ]
+  },
+  "reference_proof": {
+    "source_repository": "SRC-05",
+    "source_commit": "70ca4217a417bd67c3a6d84a8010319c40812266",
+    "evidence_repository": "SRC-06",
+    "evidence_commit": "da919e73a9f5e87201cfa568461cbc78cfb9121e",
+    "source_path": "examples/rtl-cosim/m55-apb3",
+    "evidence_paths": [
+      "specs/022-m55-rtl-cosim/evidence/validation.json",
+      "specs/022-m55-rtl-cosim/evidence/live-result.json",
+      "specs/022-m55-rtl-cosim/evidence/README.md"
+    ],
+    "run_id": "20261127T041658Z-e10d1bc8",
+    "recorded_working_tree_clean": true,
+    "recorded_status": "pass",
+    "recorded_tests": [
+      {
+        "name": "Firmware Should Verify Registers And Receive RTL Interrupt",
+        "result": "PASS"
+      },
+      {
+        "name": "Disconnected RTL Interrupt Should Fail Firmware",
+        "result": "PASS",
+        "interpretation": "Expected firmware failure was observed after IRQ disconnect; not a functional success for the broken platform."
+      }
+    ],
+    "scope": "validated bounded standalone reference; user acceptance and main admission pending",
+    "installed_xverse_provider": false,
+    "studio_execution": false,
+    "new_candidate_verification": false,
+    "supplemental_provenance": "Unit and static XDL checks were separate executions; original supplemental argv and exit metadata were not retained and remain null in the evidence packet.",
+    "original_artifact_sha256": {
+      "firmware.elf": "68091288bc803a52083b3e8e1d5d6bddfba73f6bcb6ffa588ad86f235fb06c24",
+      "libVtop.so": "ba3713db0dbacf21cceb8dc0814388aa34b5dc1e4220a133d3783d53dba4a01d",
+      "rtl_test": "0995ee27f7c024d9d58c67bd7a81519dde74066cbca0823ca9f705087da4da7d"
+    },
+    "toolchain": {
+      "renode": "1.17.0",
+      "renode_build": "1.17.0+20260907gitf1dd1b4af",
+      "renode_dotnet": "8.0.12",
+      "integration_library": "3.0",
+      "portable_archive_sha256": "4ba7c68b59e2447f188ef4b4b112fcccd2802582c460beedceb63b84e5605a5f",
+      "integration_helper_repository": "antmicro/renode-verilator-integration",
+      "integration_helper_commit": "c9692ca32c8c160e0c268bd0f5207359cee1626d",
+      "verilator": "5.032",
+      "arm_none_eabi_gcc": "14.2.1",
+      "cmake": "3.31.6",
+      "robotframework": "6.1",
+      "python": "3.12.14",
+      "native_gcc": "14.2.0",
+      "native_gpp": "14.2.0"
+    },
+    "limitations": [
+      "Reference IP and firmware only; user IP/HAL not run.",
+      "CPU timing modeled, not Cortex-M55 RTL cycle accurate.",
+      "Aligned32-bit APB3 MMIO,256-byte aperture, always-ready slave, one IRQ.",
+      "No DMA, full-SoC timing, four-state, power, safety-coverage or Palladium parity claim.",
+      "Static XDL Ready is not runtime/provider readiness."
+    ]
+  },
+  "sads": {
+    "source": "REF-002",
+    "register_repository": "SRC-01",
+    "register_path": "docs/architecture/sads-requirements-traceability.json",
+    "explanation_path": "docs/architecture/SADS_REQUIREMENTS_TRACEABILITY.md",
+    "source_document": "XVerse_System_Architecture_Design_v0.1.docx",
+    "source_sha256": "ed99aa6caf1995e70a555edc36fed1938a071e60f3c1f6a4eebaae2c3423cb5a",
+    "exact_ids_in_register": 275,
+    "source_text_status": "unavailable",
+    "source_document_local_inventory": "not_found",
+    "normative_text_verified": false,
+    "applicability": "unverified_per_statement",
+    "satisfaction": "not_claimed",
+    "architecture_disposition": "allocated",
+    "source_clarification_required_before_normative_satisfaction_claim": true,
+    "user_derived_requirements_may_proceed": true,
+    "candidate_allocation_groups": [
+      {
+        "ids": "XVE-SYS-0031..0055",
+        "area": "Model integration and execution",
+        "exception": "XVE-SYS-0044 needs_clarification"
+      },
+      {
+        "ids": "XVE-SYS-0056..0103, XVE-SYS-0106..0115",
+        "area": "Orchestration and resource management"
+      },
+      {
+        "ids": "XVE-SYS-0116..0138",
+        "area": "Runtime environment"
+      },
+      {
+        "ids": "XVE-SYS-0159..0178",
+        "area": "User interface and accessibility",
+        "owner": "Studio UI / SDK"
+      },
+      {
+        "ids": "XVE-SYS-0179..0197",
+        "area": "Argus observability"
+      },
+      {
+        "ids": "XVE-SYS-0198..0215",
+        "area": "Results management and export"
+      },
+      {
+        "ids": "XVE-SYS-0216..0235",
+        "area": "Security and compliance"
+      },
+      {
+        "ids": "XVE-SYS-0236..0250",
+        "area": "Extensibility and integration"
+      },
+      {
+        "ids": "XVE-SYS-0251..0264",
+        "area": "Time synchronization and determinism"
+      },
+      {
+        "ids": "XVE-SYS-0265..0279",
+        "area": "Fault tolerance and recovery"
+      }
+    ],
+    "inherited_scope": "SDK022/023 retain allocations with normative satisfaction unclaimed; their acceptance does not promote024 SADS claims.",
+    "source_anomalies": {
+      "missing_numeric_ids": [
+        4,
+        7,
+        104,
+        105
+      ],
+      "nonstandard_exact_ids": [
+        "XVE-SYS-00014",
+        "XVE-SYS-00015"
+      ],
+      "truncated_requirement": "XVE-SYS-0044"
+    },
+    "xcom_caution": "APB3 evidence is not native X-COM implementation; do not claim0139..0158 by analogy."
+  },
+  "m0_remaining": [
+    "Verify exact selected sources and dependency locks on the assembled candidate.",
+    "Reconcile missing platform constitution and repository-owned Spec Kit guidance.",
+    "Preserve reference022 lineage and explicitly port/renumber selected source assets.",
+    "Recheck original firmware/RTL experiment after port; no inherited Studio proof.",
+    "Freeze artifact/profile/provider/evidence/import/comparison contracts and public API ownership.",
+    "Retain Windows freeze without new Windows tasks or gates.",
+    "Resolve normative REF-002 source before statement-level satisfaction claims.",
+    "Retain source-review and future live verification as distinct evidence classes."
+  ]
+}
+

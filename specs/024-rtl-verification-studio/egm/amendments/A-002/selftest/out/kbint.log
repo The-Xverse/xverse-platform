@@ -1,0 +1,24 @@
+...F
+=================================== FAILURES ===================================
+______________________________ test_known_failure ______________________________
+
+    def test_known_failure():
+        if CASE == "xfail-hide":
+            pytest.xfail("hidden")
+        if CASE == "known-passes":
+            return
+        if CASE == "location-shift":
+            assert 'PROFILE_UNRESOLVED' == 'CAPABILITY_UNSUPPORTED'
+>       assert 'PROFILE_UNRESOLVED' == 'CAPABILITY_UNSUPPORTED'
+E       AssertionError: assert 'PROFILE_UNRESOLVED' == 'CAPABILITY_UNSUPPORTED'
+E         
+E         - CAPABILITY_UNSUPPORTED
+E         + PROFILE_UNRESOLVED
+
+tests/test_k.py:21: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_k.py::test_known_failure - AssertionError: assert 'PROFILE_...
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! KeyboardInterrupt !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+<selftest>/tests/test_k.py:26: KeyboardInterrupt
+(to show a full traceback on KeyboardInterrupt use --full-trace)
+1 failed, 3 passed in 0.22s

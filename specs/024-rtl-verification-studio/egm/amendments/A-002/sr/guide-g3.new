@@ -1,0 +1,15 @@
+Use platform source at the **same pinned commit** as the installed SDK
+(`PLATFORM_REVISION`, currently `<F>`). Once that commit is published, clone it
+explicitly; until then, use the local platform checkout that contains it:
+
+```sh
+git clone https://github.com/The-Xverse/xverse-platform.git /path/to/xverse-platform
+git -C /path/to/xverse-platform checkout --detach <F>
+```
+
+`scripts/build_native_bridge.py` refuses any other source with "Explicit native
+source is not the accepted SDK revision." A bridge built for an earlier pin is
+refused at enrollment with `AUTOVERSE_NATIVE_MANIFEST_INVALID`, because its
+manifest's `platformRevision` differs from the pin; rebuild it from this source.
+A host already enrolled under an earlier pin is refused with
+`AUTOVERSE_PLATFORM_INSTALLATION_CHANGED`; rebuild the bridge and re-enroll.

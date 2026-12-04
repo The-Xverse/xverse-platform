@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "1.0",
+  "task": "RV-T003",
+  "status": "task-local evidence only; RV-AC02/03/07 platform portions contribution, no acceptance case closed",
+  "sourceRevision": "d3481120bdc3c22cf04b2c2177b43e1af56e5447",
+  "dirty": false,
+  "environment": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "python": "3.13.13",
+    "pytest": "8.4.2",
+    "RENODE_ROOT": "set (role: pinned Renode 1.17.0 portable root, needed by test_reset_sequence_matches_pinned_integration_library_and_fixture)",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"
+  },
+  "commands": [
+    {
+      "id": "profile-tests",
+      "argv": [
+        "${REPO}/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-v",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_rtl_verification_profile.py"
+      ],
+      "workingDirectoryRole": "repo-root",
+      "startedAt": "2026-11-27T10:13:59.518Z",
+      "finishedAt": "2026-11-27T10:14:20.927Z",
+      "exitCode": 0,
+      "result": {
+        "passed": 72,
+        "skipped": 0,
+        "failed": 0,
+        "summaryLine": "72 passed in 21.16s"
+      },
+      "stdout": {
+        "originalSha256": "sha256:5c8d07cbe6bd31d44d083b786425f4edfc696577b11f14112072dec8b517033f",
+        "originalSizeBytes": 9723,
+        "retainedSha256": "sha256:1078c194b3aba37ae8f21f7792240d69fa8f439269306a1793db229bc80002ff",
+        "retainedSizeBytes": 9499,
+        "transformation": "host prefixes replaced by ${RENODE_ROOT}/${REPO}/${VSDX_ROOT}/${HOME}"
+      },
+      "stderr": {
+        "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalSizeBytes": 0,
+        "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "retainedSizeBytes": 0,
+        "transformation": "host prefixes replaced by ${RENODE_ROOT}/${REPO}/${VSDX_ROOT}/${HOME}"
+      }
+    },
+    {
+      "id": "static-probe",
+      "argv": [
+        "${REPO}/.venv/bin/python",
+        "specs/024-rtl-verification-studio/contracts/reference-xdl/static-probe.py",
+        "--sdk-root",
+        "${REPO}"
+      ],
+      "workingDirectoryRole": "repo-root",
+      "exitCode": 0,
+      "stdout": {
+        "sha256": "sha256:d055760bbfe7ea444a4775b767e982ac411f469d2e7bb335ddeaa0de763a80de",
+        "sizeBytes": 13182,
+        "retainedAs": "static-probe.stdout.json"
+      },
+      "stderr": {
+        "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalSizeBytes": 0,
+        "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "retainedSizeBytes": 0,
+        "transformation": "host prefixes replaced by ${RENODE_ROOT}/${REPO}/${VSDX_ROOT}/${HOME}"
+      },
+      "recordedStdoutSha256": "sha256:d055760bbfe7ea444a4775b767e982ac411f469d2e7bb335ddeaa0de763a80de",
+      "equalsRecorded": true
+    }
+  ]
+}

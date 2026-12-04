@@ -1,0 +1,255 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "xverse.hardware-capture/1.0"
+    },
+    "runId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "snapshotId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "captureNonce": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "planDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "inputSemanticDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "contractRef": {
+      "const": "urn:xverse:verification:m55-apb3-reference:v1"
+    },
+    "caseId": {
+      "enum": [
+        "poll-and-irq",
+        "irq-disconnected"
+      ]
+    },
+    "firmwareDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "modelDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "installationDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "snapshots": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "phase": {
+                  "enum": [
+                    "after-run",
+                    "after-settle"
+                  ]
+                },
+                "requestedVirtualTimeNs": {
+                  "type": "integer",
+                  "enum": [
+                    100000000,
+                    110000000
+                  ]
+                },
+                "raw": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "verdictWord": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4294967295
+                    },
+                    "irqCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4294967295
+                    },
+                    "mailboxResult": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4294967295
+                    },
+                    "stage": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4294967295
+                    },
+                    "ipStatus": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4294967295
+                    },
+                    "ipResult": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4294967295
+                    },
+                    "pending": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4294967295
+                    }
+                  },
+                  "required": [
+                    "verdictWord",
+                    "irqCount",
+                    "mailboxResult",
+                    "stage",
+                    "ipStatus",
+                    "ipResult",
+                    "pending"
+                  ]
+                }
+              },
+              "required": [
+                "phase",
+                "requestedVirtualTimeNs",
+                "raw"
+              ]
+            },
+            {
+              "properties": {
+                "phase": {
+                  "const": "after-run"
+                },
+                "requestedVirtualTimeNs": {
+                  "const": 100000000
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "phase": {
+                  "enum": [
+                    "after-run",
+                    "after-settle"
+                  ]
+                },
+                "requestedVirtualTimeNs": {
+                  "type": "integer",
+                  "enum": [
+                    100000000,
+                    110000000
+                  ]
+                },
+                "raw": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "verdictWord": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4294967295
+                    },
+                    "irqCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4294967295
+                    },
+                    "mailboxResult": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4294967295
+                    },
+                    "stage": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4294967295
+                    },
+                    "ipStatus": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4294967295
+                    },
+                    "ipResult": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4294967295
+                    },
+                    "pending": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 4294967295
+                    }
+                  },
+                  "required": [
+                    "verdictWord",
+                    "irqCount",
+                    "mailboxResult",
+                    "stage",
+                    "ipStatus",
+                    "ipResult",
+                    "pending"
+                  ]
+                }
+              },
+              "required": [
+                "phase",
+                "requestedVirtualTimeNs",
+                "raw"
+              ]
+            },
+            {
+              "properties": {
+                "phase": {
+                  "const": "after-settle"
+                },
+                "requestedVirtualTimeNs": {
+                  "const": 110000000
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "items": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "runId",
+    "snapshotId",
+    "captureNonce",
+    "planDigest",
+    "inputSemanticDigest",
+    "contractRef",
+    "caseId",
+    "firmwareDigest",
+    "modelDigest",
+    "installationDigest",
+    "snapshots"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:xverse:hardware-capture:1.0",
+  "title": "Planned raw in-process hardware capture; no derived verdicts"
+}

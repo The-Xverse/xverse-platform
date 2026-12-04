@@ -1,0 +1,359 @@
+{
+  "schema_version": 1,
+  "operation": "qualify",
+  "run_id": "20261130T013940Z-214071b1",
+  "status": "pass",
+  "claims": [
+    "native-qualification"
+  ],
+  "commands": [],
+  "limitations": [
+    "Reference IP and firmware only; the user's IP/HAL has not been run.",
+    "Cortex-M55 CPU timing is modeled, not RTL cycle accurate.",
+    "APB3 envelope: aligned 32-bit MMIO, 256-byte window, always-ready slave, one IRQ.",
+    "No DMA, full-SoC timing, four-state, power, safety-coverage or Palladium-parity claim.",
+    "Standalone fixture; not an admitted X-Verse runtime provider."
+  ],
+  "host": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "release": "6.8.0-149-generic"
+  },
+  "source_sha256": {
+    "CMakeLists.txt": "f4d4a96ab60258a68e53137ac86275c45a0e003077993cb0e8fccfe05a9b1e22",
+    "README.md": "88da2f57a3f433b0c6f26d49adf2b8e455ca0b0912813c19dd1564d3cfce1125",
+    "capture/capture.py.in": "ac94de88b4f466141e5216affda4da6cc249ea619f65cea7dd753ab48e1f6334",
+    "capture/platform-no-irq.repl": "cd07d01804212c6998a43751d9f6a0fa966198967da42e3968c67966ab73981e",
+    "capture/run.resc.in": "9f960e995dae10b36ba83416100e1a979332ab67503840ea3483a93068cabf25",
+    "dependencies.json": "c4aec3460b0437201e3e0aa6dfea456b4477fe6916c434738b77d33b9700b472",
+    "firmware/link.ld": "56ce24631d81c9f1572c6744e5a3b0a1b0efc5e6c28a0b3fbac468ff8c63bde7",
+    "firmware/main.c": "91711434604cb1f811bdd303090939d95da21e4ed93c3990903f32fb885c368a",
+    "firmware/startup.c": "ca7aac830b42dc282e319c3e1e78f9ff9d37f6e36d4399b3f8264b7dd419f58d",
+    "platform.repl": "0b8057bddd1778191e0760dd9bce8eef2f6673f9a760ff4bcc2d60e3f0bfbd10",
+    "reference-provenance.json": "d34a1d7f0152c9c690a7f54bb6fcda66948c41be4d82d0fb373d02776ba79c7a",
+    "rtl/top.sv": "553d9c27d8bd4b9c3d82727391cab37c05bd82ea9259c14f49bf4ed17dd55f0c",
+    "run.py": "2658a43b52273b423ea15c9df9a1acbb8a1916c7f0c3e0c0ba724dc8acc5de51",
+    "sim/renode_adapter.cpp": "5691858c1acce8725231da1b45b20627e9ef627f22240e65eae7e9809927d827",
+    "sim/rtl_test.cpp": "15b752eceb7402895f3fc22a94eab16faf3829cdb79de00c7d5023b47d36bcd6",
+    "tests/firmware.robot": "90caa8c901ecc2748f2932d6abbb6601c25fa2b412f69b3e10470662c50bfee0",
+    "tests/test_direct_capture.py": "aac7e1bd3810334e622aab24d344dc6e0e24575845ea03519475d2b21ca50e76",
+    "tests/test_package.py": "b6b3d299a7fb6756d090cf69789addd1d84bd3a60f7d6894f266d54fc73973a7",
+    "tests/test_runner.py": "a625e86aab64c62b39c57e1891318fb56b22656aa007e54b0603823cbbc3db61",
+    "tests/test_trace_bounds.py": "b6e89e6ded428baaa4028e46b042d29c88f9e0e1339e67e7927eab70bcff6525",
+    "xdl/README.md": "682aa1933a371feccf348d16312490a8c14f7c2d14b34834e4d8d20424176570",
+    "xdl/component.xdl.yaml": "703ec39ce21eb36a5ba0cfc8191c3db330b4f43f706fce441f81050bbc179d3d",
+    "xdl/deployment.xdl.yaml": "49649d7f48fa91cf380040282f81293b388f5c3a25f09d14656c214858a3a7da",
+    "xdl/experiment-lite-profile.xdl.yaml": "6d37615b15fb8897e9f0b40c5a987c086ca672ce74d904eb7e7f749b2dcf05a8",
+    "xdl/mailbox.schema.json": "c2ad182045dbdeb3a493ac9f46233145c3e59b9c1da635d84155a58028034a33",
+    "xdl/rtl-verification-profile.xdl.yaml": "569591ce7fd1ce71676980801db08b8d1b661aef144481365ec95cb2717c6098",
+    "xdl/scenario.xdl.yaml": "adf827d99eec8566e667d976b51fdedb8f9e83a8c40121280a37ea8c85ef729f",
+    "xdl/system.xdl.yaml": "4810453b3426761b74a79e87bb016b73662923cbb206553c5222caaaf3154a62"
+  },
+  "tools": {
+    "arm-none-eabi-gcc": "arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 14.2.1 20241119",
+    "cmake": "cmake version 3.31.6",
+    "ctest": "ctest version 3.31.6",
+    "g++": "x86_64-linux-gnu-g++-11 (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+    "gcc": "x86_64-linux-gnu-gcc-11 (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+    "git": "git version 2.34.1",
+    "make": "GNU Make 4.3",
+    "verilator": "Verilator 5.032 2025-01-01 rev UNKNOWN.REV",
+    "renode": "Renode v1.17.0; build: 1.17.0+20260907gitf1dd1b4af; build type: Release; runtime: .NET 8.0.12",
+    "renode-test": "Renode v1.17.0; build: 1.17.0+20260907gitf1dd1b4af; build type: Release; runtime: .NET 8.0.12",
+    "python": "3.13.13 (main, May 29 2026, 21:59:41) [GCC 11.4.0]",
+    "robot": "6.1"
+  },
+  "qualificationCommands": [
+    {
+      "commandId": "configure",
+      "argv": [
+        "${TOOL:cmake}",
+        "--fresh",
+        "-G",
+        "Unix Makefiles",
+        "-S",
+        "${REPO}/examples/rtl-cosim/m55-apb3",
+        "-B",
+        "${BUILD}",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DRENODE_ROOT=${RENODE_ROOT}",
+        "-DRVI_ROOT=${RVI_ROOT}",
+        "-DCMAKE_C_COMPILER=${TOOL:gcc}",
+        "-DCMAKE_CXX_COMPILER=${TOOL:g++}",
+        "-DCMAKE_MAKE_PROGRAM=${TOOL:make}",
+        "-DGIT_EXECUTABLE=${TOOL:git}",
+        "-DARM_GCC=${TOOL:arm-none-eabi-gcc}",
+        "-DVERILATOR_BIN=${TOOL:verilator}",
+        "-DXVERSE_TRACE_MODE=vcd"
+      ],
+      "workingDirectoryRole": "repo-root",
+      "startedAt": "2026-11-30T01:39:42.337Z",
+      "finishedAt": "2026-11-30T01:39:44.006Z",
+      "exitCode": 0,
+      "timedOut": false,
+      "cancelled": false,
+      "stdout": {
+        "sha256": "sha256:a27e19b9abe9737f78b629adc66c68152b704d7c158263b5b8cf5c7a08d6f9b0",
+        "sizeBytes": 3403,
+        "truncatedBytes": 0
+      },
+      "stderr": {
+        "sha256": "sha256:bdf037dd506d41236096ea1c047ef1cc2c66c51e940a200cfb79a6bc324f79b7",
+        "sizeBytes": 1102,
+        "truncatedBytes": 0
+      }
+    },
+    {
+      "commandId": "compile",
+      "argv": [
+        "${TOOL:cmake}",
+        "--build",
+        "${BUILD}",
+        "--clean-first",
+        "--parallel",
+        "2"
+      ],
+      "workingDirectoryRole": "repo-root",
+      "startedAt": "2026-11-30T01:39:44.007Z",
+      "finishedAt": "2026-11-30T01:39:55.411Z",
+      "exitCode": 0,
+      "timedOut": false,
+      "cancelled": false,
+      "stdout": {
+        "sha256": "sha256:f82062f08a4f742d0e30cfeab3011daf9376060b492164673265f6c74acdbb94",
+        "sizeBytes": 6777,
+        "truncatedBytes": 0
+      },
+      "stderr": {
+        "sha256": "sha256:49c2e6e0d36485ada7a797abbb59bfa7a7a755cd532e9f654eb143e7cfd2368a",
+        "sizeBytes": 651644,
+        "truncatedBytes": 0
+      }
+    },
+    {
+      "commandId": "rtl",
+      "argv": [
+        "${TOOL:ctest}",
+        "--test-dir",
+        "${BUILD}",
+        "-R",
+        "^rtl_contract$",
+        "--output-on-failure",
+        "--no-tests=error",
+        "--output-junit",
+        "${QUALIFICATION}/rtl/ctest-junit.xml"
+      ],
+      "workingDirectoryRole": "repo-root",
+      "startedAt": "2026-11-30T01:39:56.038Z",
+      "finishedAt": "2026-11-30T01:39:56.072Z",
+      "exitCode": 0,
+      "timedOut": false,
+      "cancelled": false,
+      "stdout": {
+        "sha256": "sha256:7d9fae655498ebdea8efb984e9a434922a9e57c631bb02806e36d0b09c32d051",
+        "sizeBytes": 541,
+        "truncatedBytes": 0
+      },
+      "stderr": {
+        "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sizeBytes": 0,
+        "truncatedBytes": 0
+      }
+    },
+    {
+      "commandId": "runner",
+      "argv": [
+        "${PYTHON}",
+        "${REPO}/examples/rtl-cosim/m55-apb3/tests/test_runner.py",
+        "--result-json",
+        "${QUALIFICATION}/results/runner.json"
+      ],
+      "workingDirectoryRole": "repo-root",
+      "startedAt": "2026-11-30T01:39:56.072Z",
+      "finishedAt": "2026-11-30T01:40:03.104Z",
+      "exitCode": 0,
+      "timedOut": false,
+      "cancelled": false,
+      "stdout": {
+        "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sizeBytes": 0,
+        "truncatedBytes": 0
+      },
+      "stderr": {
+        "sha256": "sha256:0ffb7359fb2a11a613b3b2e5d98b4a97ade985f5714b2f62e3bfaf488b917a1c",
+        "sizeBytes": 1329,
+        "truncatedBytes": 0
+      }
+    },
+    {
+      "commandId": "robot",
+      "argv": [
+        "${RENODE_ROOT}/renode-test",
+        "${REPO}/examples/rtl-cosim/m55-apb3/tests/firmware.robot",
+        "--save-logs",
+        "always",
+        "--test-timeout",
+        "60",
+        "--variable",
+        "PLATFORM:${REPO}/examples/rtl-cosim/m55-apb3/platform.repl",
+        "--variable",
+        "NO_IRQ_PLATFORM:${REPO}/examples/rtl-cosim/m55-apb3/capture/platform-no-irq.repl",
+        "--variable",
+        "FIRMWARE:${BUILD}/firmware.elf",
+        "--variable",
+        "LIBRARY:${BUILD}/libVtop.so"
+      ],
+      "workingDirectoryRole": "qualification-root",
+      "startedAt": "2026-11-30T01:40:03.105Z",
+      "finishedAt": "2026-11-30T01:40:07.631Z",
+      "exitCode": 0,
+      "timedOut": false,
+      "cancelled": false,
+      "stdout": {
+        "sha256": "sha256:258794055f39561674fa75f87fa2b651f21488d0d0d2f99b385aa4c52c78acb9",
+        "sizeBytes": 2551,
+        "truncatedBytes": 0
+      },
+      "stderr": {
+        "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sizeBytes": 0,
+        "truncatedBytes": 0
+      }
+    },
+    {
+      "commandId": "direct-capture",
+      "argv": [
+        "${PYTHON}",
+        "${REPO}/examples/rtl-cosim/m55-apb3/tests/test_direct_capture.py",
+        "--test-class",
+        "DirectCaptureTests",
+        "--result-json",
+        "${QUALIFICATION}/results/direct-capture.json",
+        "--qualification-context",
+        "${QUALIFICATION}/direct/context.json"
+      ],
+      "workingDirectoryRole": "repo-root",
+      "startedAt": "2026-11-30T01:40:08.092Z",
+      "finishedAt": "2026-11-30T01:40:54.599Z",
+      "exitCode": 0,
+      "timedOut": false,
+      "cancelled": false,
+      "stdout": {
+        "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sizeBytes": 0,
+        "truncatedBytes": 0
+      },
+      "stderr": {
+        "sha256": "sha256:6c9acc9a12a10f15049fcec60be5091d7abfee4bfa629ab99c823242b957b199",
+        "sizeBytes": 788,
+        "truncatedBytes": 0
+      }
+    },
+    {
+      "commandId": "package-validator",
+      "argv": [
+        "${PYTHON}",
+        "${REPO}/examples/rtl-cosim/m55-apb3/tests/test_package.py",
+        "--result-json",
+        "${QUALIFICATION}/results/package-validator.json"
+      ],
+      "workingDirectoryRole": "repo-root",
+      "startedAt": "2026-11-30T01:40:54.601Z",
+      "finishedAt": "2026-11-30T01:40:55.669Z",
+      "exitCode": 0,
+      "timedOut": false,
+      "cancelled": false,
+      "stdout": {
+        "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sizeBytes": 0,
+        "truncatedBytes": 0
+      },
+      "stderr": {
+        "sha256": "sha256:e2a363686b126af6607002c88fb723cbae64505a1b9df8ced14c688e5b9bf40d",
+        "sizeBytes": 902,
+        "truncatedBytes": 0
+      }
+    },
+    {
+      "commandId": "trace",
+      "argv": [
+        "${PYTHON}",
+        "${REPO}/examples/rtl-cosim/m55-apb3/tests/test_trace_bounds.py",
+        "--result-json",
+        "${QUALIFICATION}/results/trace.json",
+        "--qualification-context",
+        "${QUALIFICATION}/direct/context.json"
+      ],
+      "workingDirectoryRole": "repo-root",
+      "startedAt": "2026-11-30T01:40:55.670Z",
+      "finishedAt": "2026-11-30T01:41:10.531Z",
+      "exitCode": 0,
+      "timedOut": false,
+      "cancelled": false,
+      "stdout": {
+        "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sizeBytes": 0,
+        "truncatedBytes": 0
+      },
+      "stderr": {
+        "sha256": "sha256:75ee461fb142613214c8a5e92da99d6d2fcb4ebe830753c5526cb5f8214db331",
+        "sizeBytes": 775,
+        "truncatedBytes": 0
+      }
+    }
+  ],
+  "failedCommands": [],
+  "inputs": {
+    "sourceRevision": "a0a14557f183cdc411909577e9e86503509feca1",
+    "dirtyDiffDigest": null,
+    "sourceFilesDigest": "sha256:b72528cd72ad848d5f18e47d02c8139448afe26996c0ea89709eeb244c1a6cd7",
+    "toolIdentityDigest": "sha256:e0cb4e3dbb6641ba31b5053dff8fe9bffff0c41737cf57df05df2794245b7003",
+    "helperRevision": "c9692ca32c8c160e0c268bd0f5207359cee1626d",
+    "integrationSourceDigest": "sha256:3f68578cce359fb8ac98132d42ec0d6eb4abe623b57ebf1bf5db413b1d9b164b",
+    "compatibilitySourceDigest": "sha256:85e868d6105479d96f2a750d4e0de785097442946b3f2c4835c58a6c22178e32",
+    "renodeClosureDigest": "sha256:8bcd7f3042f02e7263c7965d863d48bc8b37c0206ff37df82f042dcb9824228e",
+    "firmwareDigest": "sha256:fded9c7380c374a46a77b1f694dcd68b8385cc87cb1a98fcdb160abd75ef29b4",
+    "modelDigest": "sha256:6521e8297d97386cd53193a66d29cf3204cb9a6202c242d76221e7181a0e2478",
+    "rtlTestDigest": "sha256:aaf393c629033176be91e13c8ebd2ae73b071ffc8b134e6b8f8cc4dc5d53cc91",
+    "templateDigest": "sha256:b24f7d31159ecde8aa5dd31489e6b56d74203db8fd70804cc273171f68d105be",
+    "traceCapability": "vcd"
+  },
+  "supplementaryCommands": [
+    {
+      "commandId": "direct-regression",
+      "argv": [
+        "${PYTHON}",
+        "${REPO}/examples/rtl-cosim/m55-apb3/tests/test_direct_capture.py",
+        "--test-class",
+        "DirectRecipeRegressionTests",
+        "--result-json",
+        "${QUALIFICATION}/results/direct-regression.json",
+        "--qualification-context",
+        "${QUALIFICATION}/direct/context.json"
+      ],
+      "workingDirectoryRole": "repo-root",
+      "startedAt": "2026-11-30T01:41:10.531Z",
+      "finishedAt": "2026-11-30T01:41:43.333Z",
+      "exitCode": 0,
+      "timedOut": false,
+      "cancelled": false,
+      "stdout": {
+        "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sizeBytes": 0,
+        "truncatedBytes": 0
+      },
+      "stderr": {
+        "sha256": "sha256:38aa27a1b3e997339e6e25b873c2fe9e225ad347e67b79ff57f3799b00166da1",
+        "sizeBytes": 2884,
+        "truncatedBytes": 0
+      }
+    }
+  ],
+  "failedSupplementaryCommands": [],
+  "verificationReceipt": {
+    "path": "verification-receipt.json",
+    "sha256": "sha256:aaa3826707fd2296b652b514b446288ea9663ec67eca39d65f0956d479797916",
+    "verificationReceiptDigest": "sha256:aaa3826707fd2296b652b514b446288ea9663ec67eca39d65f0956d479797916",
+    "sizeBytes": 15174
+  }
+}

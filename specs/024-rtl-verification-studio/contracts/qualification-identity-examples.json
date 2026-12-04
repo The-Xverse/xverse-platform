@@ -1,0 +1,474 @@
+{
+  "schemaVersion": "xverse.native-qualification-identity-examples/1.0",
+  "fixtureNotice": "SYNTHETIC DOCUMENT FIXTURES ONLY. Hash calculations and deterministic mutations are format checks, not executed qualification or application tests. No randomness, liveness, successful build, trusted enrollment or runtime permit is attested. Introduced as an author repair after cycle 1; see ../egm/review-status.md for the current independent disposition.",
+  "verificationExample": "verification-receipt-examples.json",
+  "qualificationId": "20261127T000000Z-1234abcd",
+  "verificationReceiptDigest": "sha256:912c6309909a069f03023147ef54605b7932c0d7a6171fc2047cd6deb9177c9a",
+  "canonicalReceiptSizeBytes": 12465,
+  "installation": {
+    "preimage": {
+      "schemaVersion": "xverse.native-qualification-installation/1.0",
+      "inputs": {
+        "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "dirtyDiffDigest": null,
+        "sourceFilesDigest": "sha256:e159dbb266c374d4b9fc8b65a39e4e6df0593fb3abd41ad7cac10a4b73efa221",
+        "toolIdentityDigest": "sha256:385218e3590d33a36cd6b9db0ec81b56ca74ed637ff5cea39e2f6edd2e58051f",
+        "helperRevision": "c9692ca32c8c160e0c268bd0f5207359cee1626d",
+        "integrationSourceDigest": "sha256:3f68578cce359fb8ac98132d42ec0d6eb4abe623b57ebf1bf5db413b1d9b164b",
+        "compatibilitySourceDigest": "sha256:85e868d6105479d96f2a750d4e0de785097442946b3f2c4835c58a6c22178e32",
+        "renodeClosureDigest": "sha256:21edcf0c379683b13ed3f6bf3308a6bbe3634abd9108748e28256b6a0568f51e",
+        "firmwareDigest": "sha256:27b3688df482c94c91c087b92195f021300d622bbbcbdf6951689f6958615717",
+        "modelDigest": "sha256:98c0ed477a4e814dabcdfe55fdf84928366b4146a684c6d72c747c8c19f8f6bd",
+        "rtlTestDigest": "sha256:9db29261e2bd1fbba49a3f06ad97ec1f6ee3765bf527168fb51b1297520b6672",
+        "templateDigest": "sha256:b4446e5e3a225faf81baf9ed25d0313fe59ad6426fc6adf4287a8b6eee082202",
+        "traceCapability": "none"
+      }
+    },
+    "canonicalSizeBytes": 1090,
+    "sha256": "sha256:ba99b028ada11fbd4e4ae0c5442aa7c1a5225959368247510b0b6ad36c3ca2f9"
+  },
+  "cases": [
+    {
+      "caseId": "poll-and-irq",
+      "captureNonce": "11111111111111111111111111111111",
+      "expectedFields": {
+        "installationDigest": "sha256:ba99b028ada11fbd4e4ae0c5442aa7c1a5225959368247510b0b6ad36c3ca2f9",
+        "inputSemanticDigest": "sha256:d84993399f4d6b53360dfd06b5076658c2d77c85756c0a4715099ab24e8db315",
+        "planDigest": "sha256:39008e3cdcd91b802f2f380941f5068530a042c7aa7136a6a1be9a0fc0e9757a",
+        "runId": "nq-run-6a8506b1072e7ffe599bd2d654225503e2cc17cf4b92db30f3cfd94d7cb2059e",
+        "snapshotId": "nq-snapshot-00b7e20daa13c3d04190fd82960349692a9156689e940858cf4ffe4d579532d3",
+        "captureNonce": "11111111111111111111111111111111",
+        "firmwareDigest": "sha256:27b3688df482c94c91c087b92195f021300d622bbbcbdf6951689f6958615717",
+        "modelDigest": "sha256:98c0ed477a4e814dabcdfe55fdf84928366b4146a684c6d72c747c8c19f8f6bd"
+      },
+      "inputSemantic": {
+        "preimage": {
+          "schemaVersion": "xverse.native-qualification-input/1.0",
+          "installationDigest": "sha256:ba99b028ada11fbd4e4ae0c5442aa7c1a5225959368247510b0b6ad36c3ca2f9",
+          "recipe": {
+            "schemaVersion": "xverse.native-qualification-recipe/1.0",
+            "contractRef": "urn:xverse:verification:m55-apb3-reference:v1",
+            "cpu": {
+              "model": "cortex-m55",
+              "endian": "little",
+              "performanceMips": 100
+            },
+            "memory": {
+              "rom": {
+                "base": 0,
+                "size": 65536
+              },
+              "ram": {
+                "base": 536870912,
+                "size": 65536
+              },
+              "mailbox": {
+                "base": 536870912,
+                "size": 16
+              }
+            },
+            "bus": {
+              "kind": "apb3",
+              "base": 1073741824,
+              "size": 256,
+              "dataBits": 32,
+              "addressBits": 8,
+              "alignment": 4,
+              "waitStates": false,
+              "errorResponse": false
+            },
+            "clock": {
+              "ipHz": 1000000,
+              "resetPolarity": "active-high",
+              "assertedResetCycles": 1,
+              "releasedResetCycles": 1
+            },
+            "irq": {
+              "modelLine": 0,
+              "nvicLine": 0
+            },
+            "phases": [
+              {
+                "phase": "after-run",
+                "runForDecimalSeconds": "0.1",
+                "requestedVirtualTimeNs": 100000000
+              },
+              {
+                "phase": "after-settle",
+                "runForDecimalSeconds": "0.01",
+                "requestedVirtualTimeNs": 110000000
+              }
+            ],
+            "reads": [
+              {
+                "name": "verdictWord",
+                "address": 536870912
+              },
+              {
+                "name": "irqCount",
+                "address": 536870916
+              },
+              {
+                "name": "mailboxResult",
+                "address": 536870920
+              },
+              {
+                "name": "stage",
+                "address": 536870924
+              },
+              {
+                "name": "ipStatus",
+                "address": 1073741840
+              },
+              {
+                "name": "ipResult",
+                "address": 1073741844
+              },
+              {
+                "name": "pending",
+                "address": 1073741848
+              }
+            ],
+            "captureLifecycle": {
+              "stopSchemaVersion": "xverse.hardware-stop/1.0",
+              "pollIntervalMs": 10,
+              "ownerWatchdogSeconds": 30,
+              "normalStopMaximumNs": "1000000000"
+            },
+            "trace": {
+              "maxBytes": 8388608,
+              "maxCycles": 110000,
+              "signalSet": "reference-public-v1",
+              "closeWhen": "vcd-after-second-snapshot-last-read",
+              "closeAddress": 1073742076,
+              "closeWidthBits": 32,
+              "closeValue": 1482052675
+            }
+          },
+          "case": {
+            "caseId": "poll-and-irq",
+            "platformTemplate": "platform.repl",
+            "irqConnected": true
+          },
+          "traceMode": "none"
+        },
+        "canonicalSizeBytes": 1685,
+        "sha256": "sha256:d84993399f4d6b53360dfd06b5076658c2d77c85756c0a4715099ab24e8db315"
+      },
+      "plan": {
+        "preimage": {
+          "schemaVersion": "xverse.native-qualification-plan/1.0",
+          "inputSemanticDigest": "sha256:d84993399f4d6b53360dfd06b5076658c2d77c85756c0a4715099ab24e8db315",
+          "qualificationId": "20261127T000000Z-1234abcd",
+          "captureNonce": "11111111111111111111111111111111"
+        },
+        "canonicalSizeBytes": 248,
+        "sha256": "sha256:39008e3cdcd91b802f2f380941f5068530a042c7aa7136a6a1be9a0fc0e9757a"
+      },
+      "run": {
+        "preimage": {
+          "schemaVersion": "xverse.native-qualification-run/1.0",
+          "qualificationId": "20261127T000000Z-1234abcd",
+          "caseId": "poll-and-irq",
+          "captureNonce": "11111111111111111111111111111111",
+          "planDigest": "sha256:39008e3cdcd91b802f2f380941f5068530a042c7aa7136a6a1be9a0fc0e9757a"
+        },
+        "canonicalSizeBytes": 262,
+        "sha256": "sha256:6a8506b1072e7ffe599bd2d654225503e2cc17cf4b92db30f3cfd94d7cb2059e",
+        "runId": "nq-run-6a8506b1072e7ffe599bd2d654225503e2cc17cf4b92db30f3cfd94d7cb2059e"
+      },
+      "snapshot": {
+        "preimage": {
+          "schemaVersion": "xverse.native-qualification-snapshot/1.0",
+          "runId": "nq-run-6a8506b1072e7ffe599bd2d654225503e2cc17cf4b92db30f3cfd94d7cb2059e",
+          "planDigest": "sha256:39008e3cdcd91b802f2f380941f5068530a042c7aa7136a6a1be9a0fc0e9757a"
+        },
+        "canonicalSizeBytes": 229,
+        "sha256": "sha256:00b7e20daa13c3d04190fd82960349692a9156689e940858cf4ffe4d579532d3",
+        "snapshotId": "nq-snapshot-00b7e20daa13c3d04190fd82960349692a9156689e940858cf4ffe4d579532d3"
+      },
+      "originalWitnesses": {
+        "ready": {
+          "sha256": "sha256:cdcbfd4e54154162668ad5b2370f2f13b37013cf7f871e505fd256f28603dba9",
+          "sizeBytes": 726
+        },
+        "capture": {
+          "sha256": "sha256:2cccb9c0a24b256a89b95a379aa234f0c861adaab3c848393ee5ca15a7745b24",
+          "sizeBytes": 1201
+        }
+      }
+    },
+    {
+      "caseId": "irq-disconnected",
+      "captureNonce": "22222222222222222222222222222222",
+      "expectedFields": {
+        "installationDigest": "sha256:ba99b028ada11fbd4e4ae0c5442aa7c1a5225959368247510b0b6ad36c3ca2f9",
+        "inputSemanticDigest": "sha256:15a36b85623daaa54f7c258cc45a674cf975224578ba522426d0080f037dd434",
+        "planDigest": "sha256:68c08d0303766cfe8e8bf2793c643158ca205c058a08d30b97211204f045a2b6",
+        "runId": "nq-run-8cbc8996bf6ba9a7952ec820ce2a970817e4177401bcaa1175c125f89ceeab57",
+        "snapshotId": "nq-snapshot-ddd1734d59cb617c0bbca816c8fc759811b6ae4847a722a12e4b2bf0bdca1d48",
+        "captureNonce": "22222222222222222222222222222222",
+        "firmwareDigest": "sha256:27b3688df482c94c91c087b92195f021300d622bbbcbdf6951689f6958615717",
+        "modelDigest": "sha256:98c0ed477a4e814dabcdfe55fdf84928366b4146a684c6d72c747c8c19f8f6bd"
+      },
+      "inputSemantic": {
+        "preimage": {
+          "schemaVersion": "xverse.native-qualification-input/1.0",
+          "installationDigest": "sha256:ba99b028ada11fbd4e4ae0c5442aa7c1a5225959368247510b0b6ad36c3ca2f9",
+          "recipe": {
+            "schemaVersion": "xverse.native-qualification-recipe/1.0",
+            "contractRef": "urn:xverse:verification:m55-apb3-reference:v1",
+            "cpu": {
+              "model": "cortex-m55",
+              "endian": "little",
+              "performanceMips": 100
+            },
+            "memory": {
+              "rom": {
+                "base": 0,
+                "size": 65536
+              },
+              "ram": {
+                "base": 536870912,
+                "size": 65536
+              },
+              "mailbox": {
+                "base": 536870912,
+                "size": 16
+              }
+            },
+            "bus": {
+              "kind": "apb3",
+              "base": 1073741824,
+              "size": 256,
+              "dataBits": 32,
+              "addressBits": 8,
+              "alignment": 4,
+              "waitStates": false,
+              "errorResponse": false
+            },
+            "clock": {
+              "ipHz": 1000000,
+              "resetPolarity": "active-high",
+              "assertedResetCycles": 1,
+              "releasedResetCycles": 1
+            },
+            "irq": {
+              "modelLine": 0,
+              "nvicLine": 0
+            },
+            "phases": [
+              {
+                "phase": "after-run",
+                "runForDecimalSeconds": "0.1",
+                "requestedVirtualTimeNs": 100000000
+              },
+              {
+                "phase": "after-settle",
+                "runForDecimalSeconds": "0.01",
+                "requestedVirtualTimeNs": 110000000
+              }
+            ],
+            "reads": [
+              {
+                "name": "verdictWord",
+                "address": 536870912
+              },
+              {
+                "name": "irqCount",
+                "address": 536870916
+              },
+              {
+                "name": "mailboxResult",
+                "address": 536870920
+              },
+              {
+                "name": "stage",
+                "address": 536870924
+              },
+              {
+                "name": "ipStatus",
+                "address": 1073741840
+              },
+              {
+                "name": "ipResult",
+                "address": 1073741844
+              },
+              {
+                "name": "pending",
+                "address": 1073741848
+              }
+            ],
+            "captureLifecycle": {
+              "stopSchemaVersion": "xverse.hardware-stop/1.0",
+              "pollIntervalMs": 10,
+              "ownerWatchdogSeconds": 30,
+              "normalStopMaximumNs": "1000000000"
+            },
+            "trace": {
+              "maxBytes": 8388608,
+              "maxCycles": 110000,
+              "signalSet": "reference-public-v1",
+              "closeWhen": "vcd-after-second-snapshot-last-read",
+              "closeAddress": 1073742076,
+              "closeWidthBits": 32,
+              "closeValue": 1482052675
+            }
+          },
+          "case": {
+            "caseId": "irq-disconnected",
+            "platformTemplate": "platform-no-irq.repl",
+            "irqConnected": false
+          },
+          "traceMode": "none"
+        },
+        "canonicalSizeBytes": 1697,
+        "sha256": "sha256:15a36b85623daaa54f7c258cc45a674cf975224578ba522426d0080f037dd434"
+      },
+      "plan": {
+        "preimage": {
+          "schemaVersion": "xverse.native-qualification-plan/1.0",
+          "inputSemanticDigest": "sha256:15a36b85623daaa54f7c258cc45a674cf975224578ba522426d0080f037dd434",
+          "qualificationId": "20261127T000000Z-1234abcd",
+          "captureNonce": "22222222222222222222222222222222"
+        },
+        "canonicalSizeBytes": 248,
+        "sha256": "sha256:68c08d0303766cfe8e8bf2793c643158ca205c058a08d30b97211204f045a2b6"
+      },
+      "run": {
+        "preimage": {
+          "schemaVersion": "xverse.native-qualification-run/1.0",
+          "qualificationId": "20261127T000000Z-1234abcd",
+          "caseId": "irq-disconnected",
+          "captureNonce": "22222222222222222222222222222222",
+          "planDigest": "sha256:68c08d0303766cfe8e8bf2793c643158ca205c058a08d30b97211204f045a2b6"
+        },
+        "canonicalSizeBytes": 266,
+        "sha256": "sha256:8cbc8996bf6ba9a7952ec820ce2a970817e4177401bcaa1175c125f89ceeab57",
+        "runId": "nq-run-8cbc8996bf6ba9a7952ec820ce2a970817e4177401bcaa1175c125f89ceeab57"
+      },
+      "snapshot": {
+        "preimage": {
+          "schemaVersion": "xverse.native-qualification-snapshot/1.0",
+          "runId": "nq-run-8cbc8996bf6ba9a7952ec820ce2a970817e4177401bcaa1175c125f89ceeab57",
+          "planDigest": "sha256:68c08d0303766cfe8e8bf2793c643158ca205c058a08d30b97211204f045a2b6"
+        },
+        "canonicalSizeBytes": 229,
+        "sha256": "sha256:ddd1734d59cb617c0bbca816c8fc759811b6ae4847a722a12e4b2bf0bdca1d48",
+        "snapshotId": "nq-snapshot-ddd1734d59cb617c0bbca816c8fc759811b6ae4847a722a12e4b2bf0bdca1d48"
+      },
+      "originalWitnesses": {
+        "ready": {
+          "sha256": "sha256:db09cca409fd079587288862f9e677678bb5be6d3ec8a7d5ac317eeeffe9e22f",
+          "sizeBytes": 726
+        },
+        "capture": {
+          "sha256": "sha256:a74518a344b03e5dbf07d169eec54dd96a061b10a291ddd0abfa436943fee472",
+          "sizeBytes": 1189
+        }
+      }
+    }
+  ],
+  "mutationConvention": "Each case starts from the complete base verification example independently. Apply the named operation, canonical-serialize any modified ready/capture object, then recompute its sizeBytes/sha256/contentBase64. Recompute the outer canonical verification digest as well: rejection still follows from exact native derivation or nonce uniqueness, before independent trust comparison. The recipe substitution derives every first-case field with the changed recipe; the reader still uses the fixed recipe. No mutation is executed against native or application code.",
+  "refusalCases": [
+    {
+      "id": "stale-qualification-markers",
+      "operation": "replace-qualification-id",
+      "replacement": "20261127T000001Z-1234abce",
+      "reason": "the unchanged original ready/capture identities derive from the earlier qualificationId",
+      "expected": "REFUSE_PACKAGE_OR_ENROLLMENT",
+      "rewrapModifiedBlobs": true
+    },
+    {
+      "id": "wrong-native-plan-domain",
+      "operation": "replace-both-marker-fields",
+      "caseId": "poll-and-irq",
+      "replacements": {
+        "planDigest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "reason": "an opaque Studio/other-domain plan value is not H(the exact native plan preimage)",
+      "expected": "REFUSE_PACKAGE_OR_ENROLLMENT",
+      "rewrapModifiedBlobs": true
+    },
+    {
+      "id": "wrong-native-installation",
+      "operation": "replace-both-marker-fields",
+      "caseId": "poll-and-irq",
+      "replacements": {
+        "installationDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      },
+      "reason": "the substituted installation value is not H(the exact complete verification.inputs preimage)",
+      "expected": "REFUSE_PACKAGE_OR_ENROLLMENT",
+      "rewrapModifiedBlobs": true
+    },
+    {
+      "id": "stale-nonce-with-rehashed-blobs",
+      "operation": "replace-both-marker-fields",
+      "caseId": "poll-and-irq",
+      "replacements": {
+        "captureNonce": "33333333333333333333333333333333"
+      },
+      "reason": "changing the nonce requires different plan/run/snapshot identities; recomputing blob hashes does not repair that binding",
+      "expected": "REFUSE_PACKAGE_OR_ENROLLMENT",
+      "rewrapModifiedBlobs": true
+    },
+    {
+      "id": "wrong-case-with-rehashed-blob",
+      "operation": "replace-capture-fields",
+      "caseId": "poll-and-irq",
+      "replacements": {
+        "caseId": "irq-disconnected"
+      },
+      "reason": "capture case must equal its direct case and fixed case-derived semantic identity",
+      "expected": "REFUSE_PACKAGE_OR_ENROLLMENT",
+      "rewrapModifiedBlobs": true
+    },
+    {
+      "id": "duplicate-nonce-with-all-identities-recomputed",
+      "operation": "derive-second-case-with-first-nonce",
+      "reason": "all hashes can be internally consistent yet the qualification must reject duplicate per-case nonces",
+      "expected": "REFUSE_PACKAGE_OR_ENROLLMENT",
+      "rewrapModifiedBlobs": true
+    },
+    {
+      "id": "changed-prelaunch-input-with-stale-markers",
+      "operation": "replace-input",
+      "field": "rtlTestDigest",
+      "replacement": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "reason": "every native installation/semantic/plan/run/snapshot value must bind the current complete inputs",
+      "expected": "REFUSE_PACKAGE_OR_ENROLLMENT",
+      "rewrapModifiedBlobs": true
+    },
+    {
+      "id": "caller-recipe-substitution",
+      "operation": "derive-first-case-with-changed-recipe",
+      "field": "cpu.performanceMips",
+      "replacement": 101,
+      "reason": "reader reconstructs the fixed recipe constants; caller-selected constants cannot be substituted",
+      "expected": "REFUSE_PACKAGE_OR_ENROLLMENT",
+      "rewrapModifiedBlobs": true
+    },
+    {
+      "id": "wrong-run-id-with-rehashed-blobs",
+      "operation": "replace-both-marker-fields",
+      "caseId": "poll-and-irq",
+      "replacements": {
+        "runId": "nq-run-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "reason": "runId must be derived from the exact native run preimage, not accepted merely because both markers agree",
+      "expected": "REFUSE_PACKAGE_OR_ENROLLMENT",
+      "rewrapModifiedBlobs": true
+    },
+    {
+      "id": "wrong-snapshot-id-with-rehashed-blobs",
+      "operation": "replace-both-marker-fields",
+      "caseId": "poll-and-irq",
+      "replacements": {
+        "snapshotId": "nq-snapshot-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "reason": "snapshotId must be derived from the exact native snapshot preimage",
+      "expected": "REFUSE_PACKAGE_OR_ENROLLMENT",
+      "rewrapModifiedBlobs": true
+    }
+  ]
+}

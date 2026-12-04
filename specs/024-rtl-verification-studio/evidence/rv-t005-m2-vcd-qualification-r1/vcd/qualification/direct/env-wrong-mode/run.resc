@@ -1,0 +1,9 @@
+:name: X-Verse M55/APB3 reference direct capture (fixed template v1)
+:description: Loads the staged platform, native RTL model and firmware, then hands control to the fixed in-process capture script. No Robot, monitor port, GUI or network bridge is used.
+
+mach create "m55-rtl-reference"
+using sysbus
+machine LoadPlatformDescription @${QUALIFICATION}/direct/env-wrong-mode/staging/platform.repl
+ip SimulationFilePathLinux @${QUALIFICATION}/direct/env-wrong-mode/staging/libVtop.so
+sysbus LoadELF @${QUALIFICATION}/direct/env-wrong-mode/staging/firmware.elf
+include @${QUALIFICATION}/direct/env-wrong-mode/capture.py

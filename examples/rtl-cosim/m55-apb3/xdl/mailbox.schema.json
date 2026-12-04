@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Feature 024 reference test mailbox observation",
+  "description": "Descriptive shape of four 32-bit RAM words at 0x20000000. This schema does not implement a transport or a platform observer.",
+  "type": "object",
+  "required": ["status", "irqCount", "result", "stage"],
+  "properties": {
+    "status": {"$ref": "#/$defs/word"},
+    "irqCount": {"$ref": "#/$defs/word"},
+    "result": {"$ref": "#/$defs/word"},
+    "stage": {"$ref": "#/$defs/word"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "word": {"type": "integer", "minimum": 0, "maximum": 4294967295}
+  }
+}

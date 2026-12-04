@@ -1,0 +1,1541 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Rebot 6.1 (Python 3.13.13 on linux)" generated="20261128 15:33:01.197" rpa="false" schemaversion="4">
+<suite id="s1" name="Test Suite" source="${REPO}/examples/rtl-cosim/m55-apb3/tests/firmware.robot">
+<kw name="Setup" library="renode-keywords" type="SETUP">
+<msg timestamp="20261128 15:32:59.683" level="TRACE">Arguments: [  ]</msg>
+<kw name="Evaluate" library="BuiltIn">
+<var>${SYSTEM}</var>
+<arg>platform.system()</arg>
+<arg>modules=platform</arg>
+<doc>Evaluates the given expression in Python and returns the result.</doc>
+<msg timestamp="20261128 15:32:59.683" level="TRACE">Arguments: [ 'platform.system()' | modules='platform' ]</msg>
+<msg timestamp="20261128 15:32:59.690" level="TRACE">Return: 'Linux'</msg>
+<msg timestamp="20261128 15:32:59.690" level="INFO">${SYSTEM} = Linux</msg>
+<status status="PASS" starttime="20261128 15:32:59.683" endtime="20261128 15:32:59.690"/>
+</kw>
+<kw name="Set Variable If" library="BuiltIn">
+<var>${CONFIGURATION}</var>
+<arg>not ${SKIP_RUNNING_SERVER} and ${SERVER_REMOTE_DEBUG}</arg>
+<arg>Debug</arg>
+<arg>${CONFIGURATION}</arg>
+<doc>Sets variable based on the given condition.</doc>
+<msg timestamp="20261128 15:32:59.690" level="TRACE">Arguments: [ 'not True and False' | 'Debug' | '${CONFIGURATION}' ]</msg>
+<msg timestamp="20261128 15:32:59.690" level="TRACE">Return: 'Release'</msg>
+<msg timestamp="20261128 15:32:59.690" level="INFO">${CONFIGURATION} = Release</msg>
+<status status="PASS" starttime="20261128 15:32:59.690" endtime="20261128 15:32:59.690"/>
+</kw>
+<kw name="Create List" library="BuiltIn">
+<var>@{PARAMS}</var>
+<arg>--robot-server-port</arg>
+<arg>${PORT_NUMBER}</arg>
+<arg>--hide-log</arg>
+<doc>Returns a list containing given items.</doc>
+<msg timestamp="20261128 15:32:59.690" level="TRACE">Arguments: [ '--robot-server-port' | '49152' | '--hide-log' ]</msg>
+<msg timestamp="20261128 15:32:59.690" level="TRACE">Return: ['--robot-server-port', '49152', '--hide-log']</msg>
+<msg timestamp="20261128 15:32:59.690" level="INFO">@{PARAMS} = [ --robot-server-port | 49152 | --hide-log ]</msg>
+<status status="PASS" starttime="20261128 15:32:59.690" endtime="20261128 15:32:59.690"/>
+</kw>
+<if>
+<branch type="IF" condition="${DISABLE_GUI}">
+<kw name="Insert Into List" library="Collections">
+<arg>${PARAMS}</arg>
+<arg>0</arg>
+<arg>--disable-gui</arg>
+<doc>Inserts ``value`` into ``list`` to the position specified with ``index``.</doc>
+<status status="NOT RUN" starttime="20261128 15:32:59.691" endtime="20261128 15:32:59.691"/>
+</kw>
+<status status="NOT RUN" starttime="20261128 15:32:59.690" endtime="20261128 15:32:59.691"/>
+</branch>
+<status status="PASS" starttime="20261128 15:32:59.690" endtime="20261128 15:32:59.691"/>
+</if>
+<if>
+<branch type="IF" condition="not ${SKIP_RUNNING_SERVER}">
+<kw name="File Should Exist" library="OperatingSystem">
+<arg>${DIRECTORY}/${BINARY_NAME}</arg>
+<arg>msg=Robot Framework remote server binary not found (${DIRECTORY}/${BINARY_NAME}). Did you forget to build it in ${CONFIGURATION} configuration?</arg>
+<doc>Fails unless the given ``path`` points to an existing file.</doc>
+<status status="NOT RUN" starttime="20261128 15:32:59.691" endtime="20261128 15:32:59.691"/>
+</kw>
+<status status="NOT RUN" starttime="20261128 15:32:59.691" endtime="20261128 15:32:59.691"/>
+</branch>
+<status status="PASS" starttime="20261128 15:32:59.691" endtime="20261128 15:32:59.691"/>
+</if>
+<if>
+<branch type="IF" condition="not ${SKIP_RUNNING_SERVER} and ${SERVER_REMOTE_DEBUG} and '${SYSTEM}' == 'Windows'">
+<kw name="Fatal Error" library="BuiltIn">
+<arg>Windows doesn't support server remote debug option.</arg>
+<doc>Stops the whole test execution.</doc>
+<status status="NOT RUN" starttime="20261128 15:32:59.691" endtime="20261128 15:32:59.691"/>
+</kw>
+<status status="NOT RUN" starttime="20261128 15:32:59.691" endtime="20261128 15:32:59.691"/>
+</branch>
+<status status="PASS" starttime="20261128 15:32:59.691" endtime="20261128 15:32:59.691"/>
+</if>
+<if>
+<branch type="IF" condition="not '${SYSTEM}' == 'Windows'">
+<kw name="Wait Until Keyword Succeeds" library="BuiltIn">
+<arg>60s</arg>
+<arg>1s</arg>
+<arg>Import Library</arg>
+<arg>Remote</arg>
+<arg>http://127.0.0.1:${PORT_NUMBER}/</arg>
+<arg>AS</arg>
+<arg>Renode</arg>
+<doc>Runs the specified keyword and retries if it fails.</doc>
+<msg timestamp="20261128 15:32:59.691" level="TRACE">Arguments: [ '60s' | '1s' | 'Import Library' | 'Remote' | 'http://127.0.0.1:${PORT_NUMBER}/' | 'AS' | 'Renode' ]</msg>
+<kw name="Import Library" library="BuiltIn">
+<arg>Remote</arg>
+<arg>http://127.0.0.1:${PORT_NUMBER}/</arg>
+<arg>AS</arg>
+<arg>Renode</arg>
+<doc>Imports a library with the given name and optional arguments.</doc>
+<msg timestamp="20261128 15:32:59.691" level="TRACE">Arguments: [ 'Remote' | 'http://127.0.0.1:${PORT_NUMBER}/' | 'AS' | 'Renode' ]</msg>
+<msg timestamp="20261128 15:32:59.926" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:32:59.691" endtime="20261128 15:32:59.926"/>
+</kw>
+<msg timestamp="20261128 15:32:59.926" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:32:59.691" endtime="20261128 15:32:59.926"/>
+</kw>
+<status status="PASS" starttime="20261128 15:32:59.691" endtime="20261128 15:32:59.926"/>
+</branch>
+<status status="PASS" starttime="20261128 15:32:59.691" endtime="20261128 15:32:59.926"/>
+</if>
+<if>
+<branch type="IF" condition="'${SYSTEM}' == 'Windows'">
+<kw name="Wait Until Keyword Succeeds" library="BuiltIn">
+<arg>60s</arg>
+<arg>1s</arg>
+<arg>Import Library</arg>
+<arg>Remote</arg>
+<arg>http://localhost:${PORT_NUMBER}/</arg>
+<arg>AS</arg>
+<arg>Renode</arg>
+<doc>Runs the specified keyword and retries if it fails.</doc>
+<status status="NOT RUN" starttime="20261128 15:32:59.926" endtime="20261128 15:32:59.926"/>
+</kw>
+<status status="NOT RUN" starttime="20261128 15:32:59.926" endtime="20261128 15:32:59.926"/>
+</branch>
+<status status="PASS" starttime="20261128 15:32:59.926" endtime="20261128 15:32:59.926"/>
+</if>
+<kw name="Setup Renode" library="renode-keywords">
+<msg timestamp="20261128 15:32:59.926" level="TRACE">Arguments: [  ]</msg>
+<kw name="Set Default Uart Timeout" library="Renode">
+<arg>${DEFAULT_UART_TIMEOUT}</arg>
+<msg timestamp="20261128 15:32:59.926" level="TRACE">Arguments: [ '8' ]</msg>
+<msg timestamp="20261128 15:32:59.938" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:32:59.926" endtime="20261128 15:32:59.938"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${allowed_chars}</var>
+<arg>abcdefghijklmnopqrstuvwxyz01234567890_-</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261128 15:32:59.938" level="TRACE">Arguments: [ 'abcdefghijklmnopqrstuvwxyz01234567890_-' ]</msg>
+<msg timestamp="20261128 15:32:59.939" level="TRACE">Return: 'abcdefghijklmnopqrstuvwxyz01234567890_-'</msg>
+<msg timestamp="20261128 15:32:59.939" level="INFO">${allowed_chars} = abcdefghijklmnopqrstuvwxyz01234567890_-</msg>
+<status status="PASS" starttime="20261128 15:32:59.938" endtime="20261128 15:32:59.939"/>
+</kw>
+<kw name="Convert To Lower Case" library="String">
+<var>${metrics_fname}</var>
+<arg>${SUITE_NAME}</arg>
+<doc>Converts string to lower case.</doc>
+<msg timestamp="20261128 15:32:59.939" level="TRACE">Arguments: [ 'firmware' ]</msg>
+<msg timestamp="20261128 15:32:59.939" level="TRACE">Return: 'firmware'</msg>
+<msg timestamp="20261128 15:32:59.939" level="INFO">${metrics_fname} = firmware</msg>
+<status status="PASS" starttime="20261128 15:32:59.939" endtime="20261128 15:32:59.939"/>
+</kw>
+<kw name="Replace String" library="String">
+<var>${metrics_fname}</var>
+<arg>${metrics_fname}</arg>
+<arg>${SPACE}</arg>
+<arg>_</arg>
+<doc>Replaces ``search_for`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261128 15:32:59.939" level="TRACE">Arguments: [ 'firmware' | ' ' | '_' ]</msg>
+<msg timestamp="20261128 15:32:59.939" level="TRACE">Return: 'firmware'</msg>
+<msg timestamp="20261128 15:32:59.939" level="INFO">${metrics_fname} = firmware</msg>
+<status status="PASS" starttime="20261128 15:32:59.939" endtime="20261128 15:32:59.939"/>
+</kw>
+<kw name="Replace String Using Regexp" library="String">
+<var>${metrics_fname}</var>
+<arg>${metrics_fname}</arg>
+<arg>[^${allowed_chars}]+</arg>
+<arg>${EMPTY}</arg>
+<doc>Replaces ``pattern`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261128 15:32:59.940" level="TRACE">Arguments: [ 'firmware' | '[^abcdefghijklmnopqrstuvwxyz01234567890_-]+' | '' ]</msg>
+<msg timestamp="20261128 15:32:59.940" level="TRACE">Return: 'firmware'</msg>
+<msg timestamp="20261128 15:32:59.940" level="INFO">${metrics_fname} = firmware</msg>
+<status status="PASS" starttime="20261128 15:32:59.939" endtime="20261128 15:32:59.940"/>
+</kw>
+<kw name="Join Path" library="OperatingSystem">
+<var>${metrics_path}</var>
+<arg>${RESULTS_DIRECTORY}</arg>
+<arg>profiler-${metrics_fname}</arg>
+<doc>Joins the given path part(s) to the given base path.</doc>
+<msg timestamp="20261128 15:32:59.940" level="TRACE">Arguments: [ '${QUALIFICATION}/robot/' | 'profiler-firmware' ]</msg>
+<msg timestamp="20261128 15:32:59.940" level="TRACE">Return: '${QUALIFICATION}/robot/profiler-firmware'</msg>
+<msg timestamp="20261128 15:32:59.940" level="INFO">${metrics_path} = ${QUALIFICATION}/robot/profiler-firmwar...</msg>
+<status status="PASS" starttime="20261128 15:32:59.940" endtime="20261128 15:32:59.940"/>
+</kw>
+<if>
+<branch type="IF" condition="${CREATE_EXECUTION_METRICS}">
+<kw name="Execute Command" library="Renode">
+<arg>EnableProfilerGlobally "${metrics_path}"</arg>
+<status status="NOT RUN" starttime="20261128 15:32:59.940" endtime="20261128 15:32:59.940"/>
+</kw>
+<status status="NOT RUN" starttime="20261128 15:32:59.940" endtime="20261128 15:32:59.940"/>
+</branch>
+<status status="PASS" starttime="20261128 15:32:59.940" endtime="20261128 15:32:59.940"/>
+</if>
+<kw name="Reset Emulation" library="Renode">
+<msg timestamp="20261128 15:32:59.940" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261128 15:32:59.949" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:32:59.940" endtime="20261128 15:32:59.949"/>
+</kw>
+<msg timestamp="20261128 15:32:59.949" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:32:59.926" endtime="20261128 15:32:59.949"/>
+</kw>
+<msg timestamp="20261128 15:32:59.949" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:32:59.683" endtime="20261128 15:32:59.949"/>
+</kw>
+<test id="s1-t1" name="Firmware Should Verify Registers And Receive RTL Interrupt" line="16">
+<kw name="Test Setup" library="renode-keywords" type="SETUP">
+<msg timestamp="20261128 15:32:59.950" level="TRACE">Arguments: [  ]</msg>
+<if>
+<branch type="IF" condition="'profiling' in @{TEST TAGS}">
+<kw name="Start Profiler" library="renode-keywords">
+<status status="NOT RUN" starttime="20261128 15:32:59.950" endtime="20261128 15:32:59.950"/>
+</kw>
+<status status="NOT RUN" starttime="20261128 15:32:59.950" endtime="20261128 15:32:59.950"/>
+</branch>
+<status status="PASS" starttime="20261128 15:32:59.950" endtime="20261128 15:32:59.950"/>
+</if>
+<if>
+<branch type="IF" condition="${SAVE_LOGS}">
+<kw name="Get Test Log Path" library="renode-keywords">
+<var>${log_path}</var>
+<msg timestamp="20261128 15:32:59.950" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Sanitized Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<msg timestamp="20261128 15:32:59.950" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Variable Value" library="BuiltIn">
+<var>${retry_index}</var>
+<arg>\${RETRYFAILED_RETRY_INDEX}</arg>
+<arg>0</arg>
+<doc>Returns variable value or ``default`` if the variable does not exist.</doc>
+<msg timestamp="20261128 15:32:59.950" level="TRACE">Arguments: [ '\\${RETRYFAILED_RETRY_INDEX}' | '0' ]</msg>
+<msg timestamp="20261128 15:32:59.951" level="TRACE">Return: '0'</msg>
+<msg timestamp="20261128 15:32:59.951" level="INFO">${retry_index} = 0</msg>
+<status status="PASS" starttime="20261128 15:32:59.950" endtime="20261128 15:32:59.951"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${test_name}</var>
+<arg>${SUITE NAME}.${TEST NAME}.fail${retry_index}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261128 15:32:59.951" level="TRACE">Arguments: [ 'firmware.Firmware Should Verify Registers And Receive RTL Interrupt.fail0' ]</msg>
+<msg timestamp="20261128 15:32:59.951" level="DEBUG">Test timeout 1 minute active. 59.998 seconds left.</msg>
+<msg timestamp="20261128 15:32:59.951" level="TRACE">Return: 'firmware.Firmware Should Verify Registers And Receive RTL Interrupt.fail0'</msg>
+<msg timestamp="20261128 15:32:59.951" level="INFO">${test_name} = firmware.Firmware Should Verify Registers And Receive RTL Interrupt.fail0</msg>
+<status status="PASS" starttime="20261128 15:32:59.951" endtime="20261128 15:32:59.951"/>
+</kw>
+<kw name="Sanitize Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<msg timestamp="20261128 15:32:59.951" level="TRACE">Arguments: [ ${test_name}='firmware.Firmware Should Verify Registers And Receive RTL Interrupt.fail0' ]</msg>
+<kw name="Replace String" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>${SPACE}</arg>
+<arg>_</arg>
+<doc>Replaces ``search_for`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261128 15:32:59.952" level="TRACE">Arguments: [ 'firmware.Firmware Should Verify Registers And Receive RTL Interrupt.fail0' | ' ' | '_' ]</msg>
+<msg timestamp="20261128 15:32:59.952" level="DEBUG">Test timeout 1 minute active. 59.998 seconds left.</msg>
+<msg timestamp="20261128 15:32:59.952" level="TRACE">Return: 'firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0'</msg>
+<msg timestamp="20261128 15:32:59.952" level="INFO">${test_name} = firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0</msg>
+<status status="PASS" starttime="20261128 15:32:59.952" endtime="20261128 15:32:59.952"/>
+</kw>
+<kw name="Replace String Using Regexp" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>[/""]</arg>
+<arg>-</arg>
+<doc>Replaces ``pattern`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261128 15:32:59.952" level="TRACE">Arguments: [ 'firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0' | '[/""]' | '-' ]</msg>
+<msg timestamp="20261128 15:32:59.952" level="DEBUG">Test timeout 1 minute active. 59.997 seconds left.</msg>
+<msg timestamp="20261128 15:32:59.952" level="TRACE">Return: 'firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0'</msg>
+<msg timestamp="20261128 15:32:59.952" level="INFO">${test_name} = firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0</msg>
+<status status="PASS" starttime="20261128 15:32:59.952" endtime="20261128 15:32:59.952"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261128 15:32:59.952" endtime="20261128 15:32:59.952"/>
+</return>
+<msg timestamp="20261128 15:32:59.952" level="TRACE">Return: 'firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0'</msg>
+<msg timestamp="20261128 15:32:59.952" level="INFO">${test_name} = firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0</msg>
+<status status="PASS" starttime="20261128 15:32:59.951" endtime="20261128 15:32:59.952"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261128 15:32:59.952" endtime="20261128 15:32:59.952"/>
+</return>
+<msg timestamp="20261128 15:32:59.952" level="TRACE">Return: 'firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0'</msg>
+<msg timestamp="20261128 15:32:59.952" level="INFO">${test_name} = firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0</msg>
+<status status="PASS" starttime="20261128 15:32:59.950" endtime="20261128 15:32:59.952"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${logs_dir}</var>
+<arg>${RESULTS_DIRECTORY}/logs</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261128 15:32:59.953" level="TRACE">Arguments: [ '${QUALIFICATION}/robot//logs' ]</msg>
+<msg timestamp="20261128 15:32:59.953" level="DEBUG">Test timeout 1 minute active. 59.997 seconds left.</msg>
+<msg timestamp="20261128 15:32:59.953" level="TRACE">Return: '${QUALIFICATION}/robot//logs'</msg>
+<msg timestamp="20261128 15:32:59.953" level="INFO">${logs_dir} = ${QUALIFICATION}/robot//logs</msg>
+<status status="PASS" starttime="20261128 15:32:59.953" endtime="20261128 15:32:59.953"/>
+</kw>
+<kw name="Create Directory" library="OperatingSystem">
+<arg>${logs_dir}</arg>
+<doc>Creates the specified directory.</doc>
+<msg timestamp="20261128 15:32:59.953" level="TRACE">Arguments: [ '${QUALIFICATION}/robot//logs' ]</msg>
+<msg timestamp="20261128 15:32:59.953" level="DEBUG">Test timeout 1 minute active. 59.996 seconds left.</msg>
+<msg timestamp="20261128 15:32:59.953" level="INFO" html="true">Created directory '&lt;a href="file://${QUALIFICATION}/robot/logs"&gt;${QUALIFICATION}/robot/logs&lt;/a&gt;'.</msg>
+<msg timestamp="20261128 15:32:59.953" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:32:59.953" endtime="20261128 15:32:59.953"/>
+</kw>
+<return>
+<value>${logs_dir}/${test_name}.log</value>
+<status status="PASS" starttime="20261128 15:32:59.953" endtime="20261128 15:32:59.953"/>
+</return>
+<msg timestamp="20261128 15:32:59.953" level="TRACE">Return: '${QUALIFICATION}/robot//logs/firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0.log'</msg>
+<msg timestamp="20261128 15:32:59.953" level="INFO">${log_path} = ${QUALIFICATION}/robot//logs/firmware.F...</msg>
+<status status="PASS" starttime="20261128 15:32:59.950" endtime="20261128 15:32:59.953"/>
+</kw>
+<kw name="Open Log File" library="Renode">
+<arg>${log_path}</arg>
+<msg timestamp="20261128 15:32:59.953" level="TRACE">Arguments: [ '${QUALIFICATION}/robot//logs/firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0.log' ]</msg>
+<msg timestamp="20261128 15:32:59.953" level="DEBUG">Test timeout 1 minute active. 59.996 seconds left.</msg>
+<msg timestamp="20261128 15:32:59.955" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:32:59.953" endtime="20261128 15:32:59.955"/>
+</kw>
+<status status="PASS" starttime="20261128 15:32:59.950" endtime="20261128 15:32:59.955"/>
+</branch>
+<status status="PASS" starttime="20261128 15:32:59.950" endtime="20261128 15:32:59.955"/>
+</if>
+<kw name="Reset Emulation" library="Renode">
+<msg timestamp="20261128 15:32:59.956" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261128 15:32:59.956" level="DEBUG">Test timeout 1 minute active. 59.994 seconds left.</msg>
+<msg timestamp="20261128 15:32:59.957" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:32:59.955" endtime="20261128 15:32:59.957"/>
+</kw>
+<kw name="Set Crash On Abort" library="Renode">
+<arg>True</arg>
+<msg timestamp="20261128 15:32:59.958" level="TRACE">Arguments: [ 'True' ]</msg>
+<msg timestamp="20261128 15:32:59.958" level="DEBUG">Test timeout 1 minute active. 59.992 seconds left.</msg>
+<msg timestamp="20261128 15:32:59.959" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:32:59.957" endtime="20261128 15:32:59.959"/>
+</kw>
+<msg timestamp="20261128 15:32:59.959" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:32:59.950" endtime="20261128 15:32:59.959"/>
+</kw>
+<kw name="Create Reference Machine">
+<arg>${PLATFORM}</arg>
+<msg timestamp="20261128 15:32:59.959" level="TRACE">Arguments: [ ${platform}='${REPO}/examples/rtl-cosim/m55-apb3/platform.repl' ]</msg>
+<kw name="Execute Command" library="Renode">
+<arg>mach create "m55-rtl-reference"</arg>
+<msg timestamp="20261128 15:32:59.959" level="TRACE">Arguments: [ 'mach create "m55-rtl-reference"' ]</msg>
+<msg timestamp="20261128 15:32:59.959" level="DEBUG">Test timeout 1 minute active. 59.99 seconds left.</msg>
+<msg timestamp="20261128 15:32:59.984" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:32:59.959" endtime="20261128 15:32:59.984"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>using sysbus</arg>
+<msg timestamp="20261128 15:32:59.984" level="TRACE">Arguments: [ 'using sysbus' ]</msg>
+<msg timestamp="20261128 15:32:59.984" level="DEBUG">Test timeout 1 minute active. 59.965 seconds left.</msg>
+<msg timestamp="20261128 15:32:59.986" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:32:59.984" endtime="20261128 15:32:59.986"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>machine LoadPlatformDescription @${platform}</arg>
+<msg timestamp="20261128 15:32:59.986" level="TRACE">Arguments: [ 'machine LoadPlatformDescription @${REPO}/examples/rtl-cosim/m55-apb3/platform.repl' ]</msg>
+<msg timestamp="20261128 15:32:59.986" level="DEBUG">Test timeout 1 minute active. 59.963 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.399" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:32:59.986" endtime="20261128 15:33:00.399"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>ip SimulationFilePathLinux @${LIBRARY}</arg>
+<msg timestamp="20261128 15:33:00.400" level="TRACE">Arguments: [ 'ip SimulationFilePathLinux @${BUILD}/libVtop.so' ]</msg>
+<msg timestamp="20261128 15:33:00.400" level="DEBUG">Test timeout 1 minute active. 59.55 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.494" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:33:00.400" endtime="20261128 15:33:00.494"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>sysbus LoadELF @${FIRMWARE}</arg>
+<msg timestamp="20261128 15:33:00.494" level="TRACE">Arguments: [ 'sysbus LoadELF @${BUILD}/firmware.elf' ]</msg>
+<msg timestamp="20261128 15:33:00.494" level="DEBUG">Test timeout 1 minute active. 59.455 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.675" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:33:00.494" endtime="20261128 15:33:00.675"/>
+</kw>
+<msg timestamp="20261128 15:33:00.675" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:32:59.959" endtime="20261128 15:33:00.675"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>emulation RunFor "0.1"</arg>
+<msg timestamp="20261128 15:33:00.675" level="TRACE">Arguments: [ 'emulation RunFor "0.1"' ]</msg>
+<msg timestamp="20261128 15:33:00.675" level="DEBUG">Test timeout 1 minute active. 59.274 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.865" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:33:00.675" endtime="20261128 15:33:00.865"/>
+</kw>
+<kw name="Word Should Equal">
+<arg>0x20000000</arg>
+<arg>0x600d600d</arg>
+<msg timestamp="20261128 15:33:00.866" level="TRACE">Arguments: [ ${address}='0x20000000' | ${expected}='0x600d600d' ]</msg>
+<kw name="Execute Command" library="Renode">
+<var>${actual}</var>
+<arg>sysbus ReadDoubleWord ${address}</arg>
+<msg timestamp="20261128 15:33:00.866" level="TRACE">Arguments: [ 'sysbus ReadDoubleWord 0x20000000' ]</msg>
+<msg timestamp="20261128 15:33:00.866" level="DEBUG">Test timeout 1 minute active. 59.084 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.876" level="TRACE">Return: '0x600D600D\n\n'</msg>
+<msg timestamp="20261128 15:33:00.876" level="INFO">${actual} = 0x600D600D
+
+</msg>
+<status status="PASS" starttime="20261128 15:33:00.866" endtime="20261128 15:33:00.876"/>
+</kw>
+<kw name="Should Be Equal As Integers" library="BuiltIn">
+<arg>${actual}</arg>
+<arg>${expected}</arg>
+<doc>Fails if objects are unequal after converting them to integers.</doc>
+<msg timestamp="20261128 15:33:00.876" level="TRACE">Arguments: [ '0x600D600D\n\n' | '0x600d600d' ]</msg>
+<msg timestamp="20261128 15:33:00.876" level="DEBUG">Test timeout 1 minute active. 59.073 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.876" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<msg timestamp="20261128 15:33:00.876" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.876" endtime="20261128 15:33:00.876"/>
+</kw>
+<msg timestamp="20261128 15:33:00.876" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.865" endtime="20261128 15:33:00.876"/>
+</kw>
+<kw name="Word Should Equal">
+<arg>0x20000004</arg>
+<arg>1</arg>
+<msg timestamp="20261128 15:33:00.876" level="TRACE">Arguments: [ ${address}='0x20000004' | ${expected}='1' ]</msg>
+<kw name="Execute Command" library="Renode">
+<var>${actual}</var>
+<arg>sysbus ReadDoubleWord ${address}</arg>
+<msg timestamp="20261128 15:33:00.877" level="TRACE">Arguments: [ 'sysbus ReadDoubleWord 0x20000004' ]</msg>
+<msg timestamp="20261128 15:33:00.877" level="DEBUG">Test timeout 1 minute active. 59.073 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.878" level="TRACE">Return: '0x00000001\n\n'</msg>
+<msg timestamp="20261128 15:33:00.878" level="INFO">${actual} = 0x00000001
+
+</msg>
+<status status="PASS" starttime="20261128 15:33:00.877" endtime="20261128 15:33:00.878"/>
+</kw>
+<kw name="Should Be Equal As Integers" library="BuiltIn">
+<arg>${actual}</arg>
+<arg>${expected}</arg>
+<doc>Fails if objects are unequal after converting them to integers.</doc>
+<msg timestamp="20261128 15:33:00.878" level="TRACE">Arguments: [ '0x00000001\n\n' | '1' ]</msg>
+<msg timestamp="20261128 15:33:00.878" level="DEBUG">Test timeout 1 minute active. 59.071 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.878" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<msg timestamp="20261128 15:33:00.878" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.878" endtime="20261128 15:33:00.878"/>
+</kw>
+<msg timestamp="20261128 15:33:00.878" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.876" endtime="20261128 15:33:00.878"/>
+</kw>
+<kw name="Word Should Equal">
+<arg>0x20000008</arg>
+<arg>0x23456789</arg>
+<msg timestamp="20261128 15:33:00.879" level="TRACE">Arguments: [ ${address}='0x20000008' | ${expected}='0x23456789' ]</msg>
+<kw name="Execute Command" library="Renode">
+<var>${actual}</var>
+<arg>sysbus ReadDoubleWord ${address}</arg>
+<msg timestamp="20261128 15:33:00.879" level="TRACE">Arguments: [ 'sysbus ReadDoubleWord 0x20000008' ]</msg>
+<msg timestamp="20261128 15:33:00.879" level="DEBUG">Test timeout 1 minute active. 59.071 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.880" level="TRACE">Return: '0x23456789\n\n'</msg>
+<msg timestamp="20261128 15:33:00.880" level="INFO">${actual} = 0x23456789
+
+</msg>
+<status status="PASS" starttime="20261128 15:33:00.879" endtime="20261128 15:33:00.880"/>
+</kw>
+<kw name="Should Be Equal As Integers" library="BuiltIn">
+<arg>${actual}</arg>
+<arg>${expected}</arg>
+<doc>Fails if objects are unequal after converting them to integers.</doc>
+<msg timestamp="20261128 15:33:00.880" level="TRACE">Arguments: [ '0x23456789\n\n' | '0x23456789' ]</msg>
+<msg timestamp="20261128 15:33:00.880" level="DEBUG">Test timeout 1 minute active. 59.069 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.880" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<msg timestamp="20261128 15:33:00.880" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.880" endtime="20261128 15:33:00.880"/>
+</kw>
+<msg timestamp="20261128 15:33:00.880" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.878" endtime="20261128 15:33:00.880"/>
+</kw>
+<kw name="Word Should Equal">
+<arg>0x40000014</arg>
+<arg>0x23456789</arg>
+<msg timestamp="20261128 15:33:00.881" level="TRACE">Arguments: [ ${address}='0x40000014' | ${expected}='0x23456789' ]</msg>
+<kw name="Execute Command" library="Renode">
+<var>${actual}</var>
+<arg>sysbus ReadDoubleWord ${address}</arg>
+<msg timestamp="20261128 15:33:00.881" level="TRACE">Arguments: [ 'sysbus ReadDoubleWord 0x40000014' ]</msg>
+<msg timestamp="20261128 15:33:00.881" level="DEBUG">Test timeout 1 minute active. 59.068 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.882" level="TRACE">Return: '0x23456789\n\n'</msg>
+<msg timestamp="20261128 15:33:00.882" level="INFO">${actual} = 0x23456789
+
+</msg>
+<status status="PASS" starttime="20261128 15:33:00.881" endtime="20261128 15:33:00.882"/>
+</kw>
+<kw name="Should Be Equal As Integers" library="BuiltIn">
+<arg>${actual}</arg>
+<arg>${expected}</arg>
+<doc>Fails if objects are unequal after converting them to integers.</doc>
+<msg timestamp="20261128 15:33:00.882" level="TRACE">Arguments: [ '0x23456789\n\n' | '0x23456789' ]</msg>
+<msg timestamp="20261128 15:33:00.882" level="DEBUG">Test timeout 1 minute active. 59.067 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.882" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<msg timestamp="20261128 15:33:00.882" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.882" endtime="20261128 15:33:00.882"/>
+</kw>
+<msg timestamp="20261128 15:33:00.882" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.881" endtime="20261128 15:33:00.882"/>
+</kw>
+<kw name="Word Should Equal">
+<arg>0x40000018</arg>
+<arg>0</arg>
+<msg timestamp="20261128 15:33:00.883" level="TRACE">Arguments: [ ${address}='0x40000018' | ${expected}='0' ]</msg>
+<kw name="Execute Command" library="Renode">
+<var>${actual}</var>
+<arg>sysbus ReadDoubleWord ${address}</arg>
+<msg timestamp="20261128 15:33:00.883" level="TRACE">Arguments: [ 'sysbus ReadDoubleWord 0x40000018' ]</msg>
+<msg timestamp="20261128 15:33:00.883" level="DEBUG">Test timeout 1 minute active. 59.067 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.884" level="TRACE">Return: '0x00000000\n\n'</msg>
+<msg timestamp="20261128 15:33:00.884" level="INFO">${actual} = 0x00000000
+
+</msg>
+<status status="PASS" starttime="20261128 15:33:00.883" endtime="20261128 15:33:00.884"/>
+</kw>
+<kw name="Should Be Equal As Integers" library="BuiltIn">
+<arg>${actual}</arg>
+<arg>${expected}</arg>
+<doc>Fails if objects are unequal after converting them to integers.</doc>
+<msg timestamp="20261128 15:33:00.884" level="TRACE">Arguments: [ '0x00000000\n\n' | '0' ]</msg>
+<msg timestamp="20261128 15:33:00.884" level="DEBUG">Test timeout 1 minute active. 59.065 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.884" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<msg timestamp="20261128 15:33:00.884" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.884" endtime="20261128 15:33:00.884"/>
+</kw>
+<msg timestamp="20261128 15:33:00.884" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.882" endtime="20261128 15:33:00.884"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>emulation RunFor "0.01"</arg>
+<msg timestamp="20261128 15:33:00.884" level="TRACE">Arguments: [ 'emulation RunFor "0.01"' ]</msg>
+<msg timestamp="20261128 15:33:00.885" level="DEBUG">Test timeout 1 minute active. 59.065 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.896" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:33:00.884" endtime="20261128 15:33:00.896"/>
+</kw>
+<kw name="Word Should Equal">
+<arg>0x20000000</arg>
+<arg>0x600d600d</arg>
+<msg timestamp="20261128 15:33:00.896" level="TRACE">Arguments: [ ${address}='0x20000000' | ${expected}='0x600d600d' ]</msg>
+<kw name="Execute Command" library="Renode">
+<var>${actual}</var>
+<arg>sysbus ReadDoubleWord ${address}</arg>
+<msg timestamp="20261128 15:33:00.896" level="TRACE">Arguments: [ 'sysbus ReadDoubleWord 0x20000000' ]</msg>
+<msg timestamp="20261128 15:33:00.896" level="DEBUG">Test timeout 1 minute active. 59.053 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.897" level="TRACE">Return: '0x600D600D\n\n'</msg>
+<msg timestamp="20261128 15:33:00.897" level="INFO">${actual} = 0x600D600D
+
+</msg>
+<status status="PASS" starttime="20261128 15:33:00.896" endtime="20261128 15:33:00.898"/>
+</kw>
+<kw name="Should Be Equal As Integers" library="BuiltIn">
+<arg>${actual}</arg>
+<arg>${expected}</arg>
+<doc>Fails if objects are unequal after converting them to integers.</doc>
+<msg timestamp="20261128 15:33:00.898" level="TRACE">Arguments: [ '0x600D600D\n\n' | '0x600d600d' ]</msg>
+<msg timestamp="20261128 15:33:00.898" level="DEBUG">Test timeout 1 minute active. 59.052 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.898" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<msg timestamp="20261128 15:33:00.898" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.898" endtime="20261128 15:33:00.898"/>
+</kw>
+<msg timestamp="20261128 15:33:00.898" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.896" endtime="20261128 15:33:00.898"/>
+</kw>
+<kw name="Word Should Equal">
+<arg>0x20000004</arg>
+<arg>1</arg>
+<msg timestamp="20261128 15:33:00.898" level="TRACE">Arguments: [ ${address}='0x20000004' | ${expected}='1' ]</msg>
+<kw name="Execute Command" library="Renode">
+<var>${actual}</var>
+<arg>sysbus ReadDoubleWord ${address}</arg>
+<msg timestamp="20261128 15:33:00.898" level="TRACE">Arguments: [ 'sysbus ReadDoubleWord 0x20000004' ]</msg>
+<msg timestamp="20261128 15:33:00.898" level="DEBUG">Test timeout 1 minute active. 59.051 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.899" level="TRACE">Return: '0x00000001\n\n'</msg>
+<msg timestamp="20261128 15:33:00.899" level="INFO">${actual} = 0x00000001
+
+</msg>
+<status status="PASS" starttime="20261128 15:33:00.898" endtime="20261128 15:33:00.900"/>
+</kw>
+<kw name="Should Be Equal As Integers" library="BuiltIn">
+<arg>${actual}</arg>
+<arg>${expected}</arg>
+<doc>Fails if objects are unequal after converting them to integers.</doc>
+<msg timestamp="20261128 15:33:00.900" level="TRACE">Arguments: [ '0x00000001\n\n' | '1' ]</msg>
+<msg timestamp="20261128 15:33:00.900" level="DEBUG">Test timeout 1 minute active. 59.05 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.900" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<msg timestamp="20261128 15:33:00.900" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.900" endtime="20261128 15:33:00.900"/>
+</kw>
+<msg timestamp="20261128 15:33:00.900" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.898" endtime="20261128 15:33:00.900"/>
+</kw>
+<kw name="Word Should Equal">
+<arg>0x2000000c</arg>
+<arg>8</arg>
+<msg timestamp="20261128 15:33:00.900" level="TRACE">Arguments: [ ${address}='0x2000000c' | ${expected}='8' ]</msg>
+<kw name="Execute Command" library="Renode">
+<var>${actual}</var>
+<arg>sysbus ReadDoubleWord ${address}</arg>
+<msg timestamp="20261128 15:33:00.900" level="TRACE">Arguments: [ 'sysbus ReadDoubleWord 0x2000000c' ]</msg>
+<msg timestamp="20261128 15:33:00.900" level="DEBUG">Test timeout 1 minute active. 59.049 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.901" level="TRACE">Return: '0x00000008\n\n'</msg>
+<msg timestamp="20261128 15:33:00.902" level="INFO">${actual} = 0x00000008
+
+</msg>
+<status status="PASS" starttime="20261128 15:33:00.900" endtime="20261128 15:33:00.902"/>
+</kw>
+<kw name="Should Be Equal As Integers" library="BuiltIn">
+<arg>${actual}</arg>
+<arg>${expected}</arg>
+<doc>Fails if objects are unequal after converting them to integers.</doc>
+<msg timestamp="20261128 15:33:00.902" level="TRACE">Arguments: [ '0x00000008\n\n' | '8' ]</msg>
+<msg timestamp="20261128 15:33:00.902" level="DEBUG">Test timeout 1 minute active. 59.048 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.902" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<msg timestamp="20261128 15:33:00.902" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.902" endtime="20261128 15:33:00.902"/>
+</kw>
+<msg timestamp="20261128 15:33:00.902" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.900" endtime="20261128 15:33:00.902"/>
+</kw>
+<kw name="Word Should Equal">
+<arg>0x40000018</arg>
+<arg>0</arg>
+<msg timestamp="20261128 15:33:00.902" level="TRACE">Arguments: [ ${address}='0x40000018' | ${expected}='0' ]</msg>
+<kw name="Execute Command" library="Renode">
+<var>${actual}</var>
+<arg>sysbus ReadDoubleWord ${address}</arg>
+<msg timestamp="20261128 15:33:00.902" level="TRACE">Arguments: [ 'sysbus ReadDoubleWord 0x40000018' ]</msg>
+<msg timestamp="20261128 15:33:00.902" level="DEBUG">Test timeout 1 minute active. 59.047 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.904" level="TRACE">Return: '0x00000000\n\n'</msg>
+<msg timestamp="20261128 15:33:00.904" level="INFO">${actual} = 0x00000000
+
+</msg>
+<status status="PASS" starttime="20261128 15:33:00.902" endtime="20261128 15:33:00.904"/>
+</kw>
+<kw name="Should Be Equal As Integers" library="BuiltIn">
+<arg>${actual}</arg>
+<arg>${expected}</arg>
+<doc>Fails if objects are unequal after converting them to integers.</doc>
+<msg timestamp="20261128 15:33:00.904" level="TRACE">Arguments: [ '0x00000000\n\n' | '0' ]</msg>
+<msg timestamp="20261128 15:33:00.904" level="DEBUG">Test timeout 1 minute active. 59.045 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.904" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<msg timestamp="20261128 15:33:00.904" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.904" endtime="20261128 15:33:00.904"/>
+</kw>
+<msg timestamp="20261128 15:33:00.904" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.902" endtime="20261128 15:33:00.904"/>
+</kw>
+<kw name="Test Teardown" library="renode-keywords" type="TEARDOWN">
+<msg timestamp="20261128 15:33:00.904" level="TRACE">Arguments: [  ]</msg>
+<kw name="Stop Profiler" library="renode-keywords">
+<msg timestamp="20261128 15:33:00.904" level="TRACE">Arguments: [  ]</msg>
+<if>
+<branch type="IF" condition="${PROFILER_PROCESS}">
+<kw name="Terminate Process" library="Process">
+<arg>${PROFILER_PROCESS}</arg>
+<doc>Stops the process gracefully or forcefully.</doc>
+<status status="NOT RUN" starttime="20261128 15:33:00.904" endtime="20261128 15:33:00.904"/>
+</kw>
+<kw name="Set Test Variable" library="BuiltIn">
+<arg>${PROFILER_PROCESS}</arg>
+<arg>None</arg>
+<doc>Makes a variable available everywhere within the scope of the current test.</doc>
+<status status="NOT RUN" starttime="20261128 15:33:00.905" endtime="20261128 15:33:00.905"/>
+</kw>
+<status status="NOT RUN" starttime="20261128 15:33:00.904" endtime="20261128 15:33:00.905"/>
+</branch>
+<status status="PASS" starttime="20261128 15:33:00.904" endtime="20261128 15:33:00.905"/>
+</if>
+<msg timestamp="20261128 15:33:00.905" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.904" endtime="20261128 15:33:00.905"/>
+</kw>
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<var>${failed}</var>
+<arg>Set Variable</arg>
+<arg>True</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<msg timestamp="20261128 15:33:00.905" level="TRACE">Arguments: [ 'Set Variable' | 'True' ]</msg>
+<msg timestamp="20261128 15:33:00.905" level="TRACE">Return: None</msg>
+<msg timestamp="20261128 15:33:00.905" level="INFO">${failed} = None</msg>
+<status status="PASS" starttime="20261128 15:33:00.905" endtime="20261128 15:33:00.905"/>
+</kw>
+<if>
+<branch type="IF" condition="${failed}">
+<kw name="Strip String" library="String">
+<var>${message}</var>
+<arg>${TEST_MESSAGE}</arg>
+<arg>mode=right</arg>
+<doc>Remove leading and/or trailing whitespaces from the given string.</doc>
+<status status="NOT RUN" starttime="20261128 15:33:00.905" endtime="20261128 15:33:00.905"/>
+</kw>
+<kw name="Set Test Message" library="BuiltIn">
+<arg>${message}</arg>
+<doc>Sets message for the current test case.</doc>
+<status status="NOT RUN" starttime="20261128 15:33:00.905" endtime="20261128 15:33:00.905"/>
+</kw>
+<status status="NOT RUN" starttime="20261128 15:33:00.905" endtime="20261128 15:33:00.905"/>
+</branch>
+<status status="PASS" starttime="20261128 15:33:00.905" endtime="20261128 15:33:00.905"/>
+</if>
+<kw name="Run Keyword If Timeout Occurred" library="BuiltIn">
+<var>${timed_out}</var>
+<arg>Set Variable</arg>
+<arg>True</arg>
+<doc>Runs the given keyword if either a test or a keyword timeout has occurred.</doc>
+<msg timestamp="20261128 15:33:00.905" level="TRACE">Arguments: [ 'Set Variable' | 'True' ]</msg>
+<msg timestamp="20261128 15:33:00.905" level="TRACE">Return: None</msg>
+<msg timestamp="20261128 15:33:00.905" level="INFO">${timed_out} = None</msg>
+<status status="PASS" starttime="20261128 15:33:00.905" endtime="20261128 15:33:00.905"/>
+</kw>
+<if>
+<branch type="IF" condition="${timed_out}">
+<return>
+<status status="NOT RUN" starttime="20261128 15:33:00.905" endtime="20261128 15:33:00.905"/>
+</return>
+<status status="NOT RUN" starttime="20261128 15:33:00.905" endtime="20261128 15:33:00.905"/>
+</branch>
+<status status="PASS" starttime="20261128 15:33:00.905" endtime="20261128 15:33:00.905"/>
+</if>
+<if>
+<branch type="IF" condition="${CREATE_SNAPSHOT_ON_FAIL}">
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<arg>Create Snapshot Of Failed Test</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<msg timestamp="20261128 15:33:00.906" level="TRACE">Arguments: [ 'Create Snapshot Of Failed Test' ]</msg>
+<msg timestamp="20261128 15:33:00.906" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.906" endtime="20261128 15:33:00.906"/>
+</kw>
+<status status="PASS" starttime="20261128 15:33:00.905" endtime="20261128 15:33:00.906"/>
+</branch>
+<status status="PASS" starttime="20261128 15:33:00.905" endtime="20261128 15:33:00.906"/>
+</if>
+<kw name="Close Log File" library="Renode">
+<msg timestamp="20261128 15:33:00.906" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261128 15:33:00.910" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:33:00.906" endtime="20261128 15:33:00.910"/>
+</kw>
+<if>
+<branch type="IF" condition="&quot;${SAVE_LOGS_WHEN}&quot; == &quot;Always&quot; or ${failed}">
+<kw name="Print Log Saved Message" library="renode-keywords">
+<msg timestamp="20261128 15:33:00.910" level="TRACE">Arguments: [  ]</msg>
+<kw name="Return From Keyword If" library="BuiltIn">
+<arg>'skipped' in @{TEST TAGS}</arg>
+<doc>Returns from the enclosing user keyword if ``condition`` is true.</doc>
+<msg timestamp="20261128 15:33:00.911" level="TRACE">Arguments: [ "'skipped' in []" ]</msg>
+<msg timestamp="20261128 15:33:00.911" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.911" endtime="20261128 15:33:00.911"/>
+</kw>
+<kw name="Return From Keyword If" library="BuiltIn">
+<arg>not ${SAVE_LOGS}</arg>
+<doc>Returns from the enclosing user keyword if ``condition`` is true.</doc>
+<msg timestamp="20261128 15:33:00.911" level="TRACE">Arguments: [ 'not True' ]</msg>
+<msg timestamp="20261128 15:33:00.911" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.911" endtime="20261128 15:33:00.911"/>
+</kw>
+<kw name="Get Test Log Path" library="renode-keywords">
+<var>${log_path}</var>
+<msg timestamp="20261128 15:33:00.911" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Sanitized Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<msg timestamp="20261128 15:33:00.911" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Variable Value" library="BuiltIn">
+<var>${retry_index}</var>
+<arg>\${RETRYFAILED_RETRY_INDEX}</arg>
+<arg>0</arg>
+<doc>Returns variable value or ``default`` if the variable does not exist.</doc>
+<msg timestamp="20261128 15:33:00.911" level="TRACE">Arguments: [ '\\${RETRYFAILED_RETRY_INDEX}' | '0' ]</msg>
+<msg timestamp="20261128 15:33:00.912" level="TRACE">Return: '0'</msg>
+<msg timestamp="20261128 15:33:00.912" level="INFO">${retry_index} = 0</msg>
+<status status="PASS" starttime="20261128 15:33:00.911" endtime="20261128 15:33:00.912"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${test_name}</var>
+<arg>${SUITE NAME}.${TEST NAME}.fail${retry_index}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261128 15:33:00.912" level="TRACE">Arguments: [ 'firmware.Firmware Should Verify Registers And Receive RTL Interrupt.fail0' ]</msg>
+<msg timestamp="20261128 15:33:00.912" level="TRACE">Return: 'firmware.Firmware Should Verify Registers And Receive RTL Interrupt.fail0'</msg>
+<msg timestamp="20261128 15:33:00.912" level="INFO">${test_name} = firmware.Firmware Should Verify Registers And Receive RTL Interrupt.fail0</msg>
+<status status="PASS" starttime="20261128 15:33:00.912" endtime="20261128 15:33:00.912"/>
+</kw>
+<kw name="Sanitize Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<msg timestamp="20261128 15:33:00.912" level="TRACE">Arguments: [ ${test_name}='firmware.Firmware Should Verify Registers And Receive RTL Interrupt.fail0' ]</msg>
+<kw name="Replace String" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>${SPACE}</arg>
+<arg>_</arg>
+<doc>Replaces ``search_for`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261128 15:33:00.912" level="TRACE">Arguments: [ 'firmware.Firmware Should Verify Registers And Receive RTL Interrupt.fail0' | ' ' | '_' ]</msg>
+<msg timestamp="20261128 15:33:00.912" level="TRACE">Return: 'firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0'</msg>
+<msg timestamp="20261128 15:33:00.913" level="INFO">${test_name} = firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0</msg>
+<status status="PASS" starttime="20261128 15:33:00.912" endtime="20261128 15:33:00.913"/>
+</kw>
+<kw name="Replace String Using Regexp" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>[/""]</arg>
+<arg>-</arg>
+<doc>Replaces ``pattern`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261128 15:33:00.913" level="TRACE">Arguments: [ 'firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0' | '[/""]' | '-' ]</msg>
+<msg timestamp="20261128 15:33:00.913" level="TRACE">Return: 'firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0'</msg>
+<msg timestamp="20261128 15:33:00.913" level="INFO">${test_name} = firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0</msg>
+<status status="PASS" starttime="20261128 15:33:00.913" endtime="20261128 15:33:00.913"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261128 15:33:00.913" endtime="20261128 15:33:00.913"/>
+</return>
+<msg timestamp="20261128 15:33:00.913" level="TRACE">Return: 'firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0'</msg>
+<msg timestamp="20261128 15:33:00.913" level="INFO">${test_name} = firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0</msg>
+<status status="PASS" starttime="20261128 15:33:00.912" endtime="20261128 15:33:00.913"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261128 15:33:00.913" endtime="20261128 15:33:00.913"/>
+</return>
+<msg timestamp="20261128 15:33:00.913" level="TRACE">Return: 'firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0'</msg>
+<msg timestamp="20261128 15:33:00.913" level="INFO">${test_name} = firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0</msg>
+<status status="PASS" starttime="20261128 15:33:00.911" endtime="20261128 15:33:00.913"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${logs_dir}</var>
+<arg>${RESULTS_DIRECTORY}/logs</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261128 15:33:00.913" level="TRACE">Arguments: [ '${QUALIFICATION}/robot//logs' ]</msg>
+<msg timestamp="20261128 15:33:00.913" level="TRACE">Return: '${QUALIFICATION}/robot//logs'</msg>
+<msg timestamp="20261128 15:33:00.913" level="INFO">${logs_dir} = ${QUALIFICATION}/robot//logs</msg>
+<status status="PASS" starttime="20261128 15:33:00.913" endtime="20261128 15:33:00.913"/>
+</kw>
+<kw name="Create Directory" library="OperatingSystem">
+<arg>${logs_dir}</arg>
+<doc>Creates the specified directory.</doc>
+<msg timestamp="20261128 15:33:00.913" level="TRACE">Arguments: [ '${QUALIFICATION}/robot//logs' ]</msg>
+<msg timestamp="20261128 15:33:00.913" level="INFO" html="true">Directory '&lt;a href="file://${QUALIFICATION}/robot/logs"&gt;${QUALIFICATION}/robot/logs&lt;/a&gt;' already exists.</msg>
+<msg timestamp="20261128 15:33:00.913" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.913" endtime="20261128 15:33:00.914"/>
+</kw>
+<return>
+<value>${logs_dir}/${test_name}.log</value>
+<status status="PASS" starttime="20261128 15:33:00.914" endtime="20261128 15:33:00.914"/>
+</return>
+<msg timestamp="20261128 15:33:00.914" level="TRACE">Return: '${QUALIFICATION}/robot//logs/firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0.log'</msg>
+<msg timestamp="20261128 15:33:00.914" level="INFO">${log_path} = ${QUALIFICATION}/robot//logs/firmware.F...</msg>
+<status status="PASS" starttime="20261128 15:33:00.911" endtime="20261128 15:33:00.914"/>
+</kw>
+<kw name="Log To Console" library="BuiltIn">
+<arg>!!!!! Log saved to "${log_path}"</arg>
+<doc>Logs the given message to the console.</doc>
+<msg timestamp="20261128 15:33:00.914" level="TRACE">Arguments: [ '!!!!! Log saved to "${QUALIFICATION}/robot//logs/firmware.Firmware_Should_Verify_Registers_And_Receive_RTL_Interrupt.fail0.log"' ]</msg>
+<msg timestamp="20261128 15:33:00.914" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.914" endtime="20261128 15:33:00.914"/>
+</kw>
+<msg timestamp="20261128 15:33:00.914" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.910" endtime="20261128 15:33:00.914"/>
+</kw>
+<status status="PASS" starttime="20261128 15:33:00.910" endtime="20261128 15:33:00.914"/>
+</branch>
+<branch type="ELSE">
+<kw name="Remove Log" library="renode-keywords">
+<status status="NOT RUN" starttime="20261128 15:33:00.914" endtime="20261128 15:33:00.914"/>
+</kw>
+<status status="NOT RUN" starttime="20261128 15:33:00.914" endtime="20261128 15:33:00.914"/>
+</branch>
+<status status="PASS" starttime="20261128 15:33:00.910" endtime="20261128 15:33:00.914"/>
+</if>
+<if>
+<branch type="IF" condition="${HOLD_ON_ERROR}">
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<var>${res}</var>
+<arg>Run Keyword And Ignore Error</arg>
+<arg>Import Library</arg>
+<arg>Dialogs</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<status status="NOT RUN" starttime="20261128 15:33:00.914" endtime="20261128 15:33:00.914"/>
+</kw>
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<arg>Run Keywords</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' == 'FAIL'</arg>
+<arg>Log</arg>
+<arg>Couldn't load the Dialogs library - interactive debugging is not possible</arg>
+<arg>console=True</arg>
+<arg>AND</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' != 'FAIL'</arg>
+<arg>Open GUI</arg>
+<arg>AND</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' != 'FAIL'</arg>
+<arg>Pause Execution</arg>
+<arg>Test failed. Press OK once done debugging.</arg>
+<arg>AND</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' != 'FAIL'</arg>
+<arg>Close GUI</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<status status="NOT RUN" starttime="20261128 15:33:00.914" endtime="20261128 15:33:00.914"/>
+</kw>
+<status status="NOT RUN" starttime="20261128 15:33:00.914" endtime="20261128 15:33:00.914"/>
+</branch>
+<status status="PASS" starttime="20261128 15:33:00.914" endtime="20261128 15:33:00.914"/>
+</if>
+<kw name="Reset Emulation" library="Renode">
+<msg timestamp="20261128 15:33:00.914" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261128 15:33:00.931" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:33:00.914" endtime="20261128 15:33:00.931"/>
+</kw>
+<msg timestamp="20261128 15:33:00.931" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.904" endtime="20261128 15:33:00.931"/>
+</kw>
+<timeout value="1 minute"/>
+<status status="PASS" starttime="20261128 15:32:59.949" endtime="20261128 15:33:00.931"/>
+</test>
+<test id="s1-t2" name="Disconnected RTL Interrupt Should Fail Firmware" line="31">
+<kw name="Test Setup" library="renode-keywords" type="SETUP">
+<msg timestamp="20261128 15:33:00.931" level="TRACE">Arguments: [  ]</msg>
+<if>
+<branch type="IF" condition="'profiling' in @{TEST TAGS}">
+<kw name="Start Profiler" library="renode-keywords">
+<status status="NOT RUN" starttime="20261128 15:33:00.931" endtime="20261128 15:33:00.931"/>
+</kw>
+<status status="NOT RUN" starttime="20261128 15:33:00.931" endtime="20261128 15:33:00.931"/>
+</branch>
+<status status="PASS" starttime="20261128 15:33:00.931" endtime="20261128 15:33:00.931"/>
+</if>
+<if>
+<branch type="IF" condition="${SAVE_LOGS}">
+<kw name="Get Test Log Path" library="renode-keywords">
+<var>${log_path}</var>
+<msg timestamp="20261128 15:33:00.932" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Sanitized Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<msg timestamp="20261128 15:33:00.932" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Variable Value" library="BuiltIn">
+<var>${retry_index}</var>
+<arg>\${RETRYFAILED_RETRY_INDEX}</arg>
+<arg>0</arg>
+<doc>Returns variable value or ``default`` if the variable does not exist.</doc>
+<msg timestamp="20261128 15:33:00.932" level="TRACE">Arguments: [ '\\${RETRYFAILED_RETRY_INDEX}' | '0' ]</msg>
+<msg timestamp="20261128 15:33:00.933" level="TRACE">Return: '0'</msg>
+<msg timestamp="20261128 15:33:00.933" level="INFO">${retry_index} = 0</msg>
+<status status="PASS" starttime="20261128 15:33:00.932" endtime="20261128 15:33:00.933"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${test_name}</var>
+<arg>${SUITE NAME}.${TEST NAME}.fail${retry_index}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261128 15:33:00.933" level="TRACE">Arguments: [ 'firmware.Disconnected RTL Interrupt Should Fail Firmware.fail0' ]</msg>
+<msg timestamp="20261128 15:33:00.933" level="DEBUG">Test timeout 1 minute active. 59.998 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.933" level="TRACE">Return: 'firmware.Disconnected RTL Interrupt Should Fail Firmware.fail0'</msg>
+<msg timestamp="20261128 15:33:00.933" level="INFO">${test_name} = firmware.Disconnected RTL Interrupt Should Fail Firmware.fail0</msg>
+<status status="PASS" starttime="20261128 15:33:00.933" endtime="20261128 15:33:00.933"/>
+</kw>
+<kw name="Sanitize Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<msg timestamp="20261128 15:33:00.933" level="TRACE">Arguments: [ ${test_name}='firmware.Disconnected RTL Interrupt Should Fail Firmware.fail0' ]</msg>
+<kw name="Replace String" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>${SPACE}</arg>
+<arg>_</arg>
+<doc>Replaces ``search_for`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261128 15:33:00.933" level="TRACE">Arguments: [ 'firmware.Disconnected RTL Interrupt Should Fail Firmware.fail0' | ' ' | '_' ]</msg>
+<msg timestamp="20261128 15:33:00.933" level="DEBUG">Test timeout 1 minute active. 59.998 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.933" level="TRACE">Return: 'firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0'</msg>
+<msg timestamp="20261128 15:33:00.933" level="INFO">${test_name} = firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0</msg>
+<status status="PASS" starttime="20261128 15:33:00.933" endtime="20261128 15:33:00.933"/>
+</kw>
+<kw name="Replace String Using Regexp" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>[/""]</arg>
+<arg>-</arg>
+<doc>Replaces ``pattern`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261128 15:33:00.933" level="TRACE">Arguments: [ 'firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0' | '[/""]' | '-' ]</msg>
+<msg timestamp="20261128 15:33:00.933" level="DEBUG">Test timeout 1 minute active. 59.998 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.934" level="TRACE">Return: 'firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0'</msg>
+<msg timestamp="20261128 15:33:00.934" level="INFO">${test_name} = firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0</msg>
+<status status="PASS" starttime="20261128 15:33:00.933" endtime="20261128 15:33:00.934"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261128 15:33:00.934" endtime="20261128 15:33:00.934"/>
+</return>
+<msg timestamp="20261128 15:33:00.934" level="TRACE">Return: 'firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0'</msg>
+<msg timestamp="20261128 15:33:00.934" level="INFO">${test_name} = firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0</msg>
+<status status="PASS" starttime="20261128 15:33:00.933" endtime="20261128 15:33:00.934"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261128 15:33:00.934" endtime="20261128 15:33:00.934"/>
+</return>
+<msg timestamp="20261128 15:33:00.934" level="TRACE">Return: 'firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0'</msg>
+<msg timestamp="20261128 15:33:00.934" level="INFO">${test_name} = firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0</msg>
+<status status="PASS" starttime="20261128 15:33:00.932" endtime="20261128 15:33:00.934"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${logs_dir}</var>
+<arg>${RESULTS_DIRECTORY}/logs</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261128 15:33:00.934" level="TRACE">Arguments: [ '${QUALIFICATION}/robot//logs' ]</msg>
+<msg timestamp="20261128 15:33:00.934" level="DEBUG">Test timeout 1 minute active. 59.997 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.934" level="TRACE">Return: '${QUALIFICATION}/robot//logs'</msg>
+<msg timestamp="20261128 15:33:00.934" level="INFO">${logs_dir} = ${QUALIFICATION}/robot//logs</msg>
+<status status="PASS" starttime="20261128 15:33:00.934" endtime="20261128 15:33:00.934"/>
+</kw>
+<kw name="Create Directory" library="OperatingSystem">
+<arg>${logs_dir}</arg>
+<doc>Creates the specified directory.</doc>
+<msg timestamp="20261128 15:33:00.934" level="TRACE">Arguments: [ '${QUALIFICATION}/robot//logs' ]</msg>
+<msg timestamp="20261128 15:33:00.934" level="DEBUG">Test timeout 1 minute active. 59.997 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.934" level="INFO" html="true">Directory '&lt;a href="file://${QUALIFICATION}/robot/logs"&gt;${QUALIFICATION}/robot/logs&lt;/a&gt;' already exists.</msg>
+<msg timestamp="20261128 15:33:00.934" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.934" endtime="20261128 15:33:00.934"/>
+</kw>
+<return>
+<value>${logs_dir}/${test_name}.log</value>
+<status status="PASS" starttime="20261128 15:33:00.934" endtime="20261128 15:33:00.934"/>
+</return>
+<msg timestamp="20261128 15:33:00.934" level="TRACE">Return: '${QUALIFICATION}/robot//logs/firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0.log'</msg>
+<msg timestamp="20261128 15:33:00.934" level="INFO">${log_path} = ${QUALIFICATION}/robot//logs/firmware.D...</msg>
+<status status="PASS" starttime="20261128 15:33:00.932" endtime="20261128 15:33:00.934"/>
+</kw>
+<kw name="Open Log File" library="Renode">
+<arg>${log_path}</arg>
+<msg timestamp="20261128 15:33:00.935" level="TRACE">Arguments: [ '${QUALIFICATION}/robot//logs/firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0.log' ]</msg>
+<msg timestamp="20261128 15:33:00.935" level="DEBUG">Test timeout 1 minute active. 59.996 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.936" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:33:00.935" endtime="20261128 15:33:00.936"/>
+</kw>
+<status status="PASS" starttime="20261128 15:33:00.932" endtime="20261128 15:33:00.936"/>
+</branch>
+<status status="PASS" starttime="20261128 15:33:00.931" endtime="20261128 15:33:00.936"/>
+</if>
+<kw name="Reset Emulation" library="Renode">
+<msg timestamp="20261128 15:33:00.936" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261128 15:33:00.936" level="DEBUG">Test timeout 1 minute active. 59.995 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.938" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:33:00.936" endtime="20261128 15:33:00.938"/>
+</kw>
+<kw name="Set Crash On Abort" library="Renode">
+<arg>True</arg>
+<msg timestamp="20261128 15:33:00.938" level="TRACE">Arguments: [ 'True' ]</msg>
+<msg timestamp="20261128 15:33:00.938" level="DEBUG">Test timeout 1 minute active. 59.993 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.940" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:33:00.938" endtime="20261128 15:33:00.940"/>
+</kw>
+<msg timestamp="20261128 15:33:00.940" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.931" endtime="20261128 15:33:00.940"/>
+</kw>
+<kw name="Create Reference Machine">
+<arg>${NO_IRQ_PLATFORM}</arg>
+<msg timestamp="20261128 15:33:00.940" level="TRACE">Arguments: [ ${platform}='${REPO}/examples/rtl-cosim/m55-apb3/capture/platform-no-irq.repl' ]</msg>
+<kw name="Execute Command" library="Renode">
+<arg>mach create "m55-rtl-reference"</arg>
+<msg timestamp="20261128 15:33:00.940" level="TRACE">Arguments: [ 'mach create "m55-rtl-reference"' ]</msg>
+<msg timestamp="20261128 15:33:00.940" level="DEBUG">Test timeout 1 minute active. 59.991 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.941" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:33:00.940" endtime="20261128 15:33:00.941"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>using sysbus</arg>
+<msg timestamp="20261128 15:33:00.942" level="TRACE">Arguments: [ 'using sysbus' ]</msg>
+<msg timestamp="20261128 15:33:00.942" level="DEBUG">Test timeout 1 minute active. 59.989 seconds left.</msg>
+<msg timestamp="20261128 15:33:00.943" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:33:00.941" endtime="20261128 15:33:00.943"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>machine LoadPlatformDescription @${platform}</arg>
+<msg timestamp="20261128 15:33:00.943" level="TRACE">Arguments: [ 'machine LoadPlatformDescription @${REPO}/examples/rtl-cosim/m55-apb3/capture/platform-no-irq.repl' ]</msg>
+<msg timestamp="20261128 15:33:00.943" level="DEBUG">Test timeout 1 minute active. 59.988 seconds left.</msg>
+<msg timestamp="20261128 15:33:01.012" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:33:00.943" endtime="20261128 15:33:01.012"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>ip SimulationFilePathLinux @${LIBRARY}</arg>
+<msg timestamp="20261128 15:33:01.012" level="TRACE">Arguments: [ 'ip SimulationFilePathLinux @${BUILD}/libVtop.so' ]</msg>
+<msg timestamp="20261128 15:33:01.012" level="DEBUG">Test timeout 1 minute active. 59.919 seconds left.</msg>
+<msg timestamp="20261128 15:33:01.025" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:33:01.012" endtime="20261128 15:33:01.025"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>sysbus LoadELF @${FIRMWARE}</arg>
+<msg timestamp="20261128 15:33:01.025" level="TRACE">Arguments: [ 'sysbus LoadELF @${BUILD}/firmware.elf' ]</msg>
+<msg timestamp="20261128 15:33:01.025" level="DEBUG">Test timeout 1 minute active. 59.906 seconds left.</msg>
+<msg timestamp="20261128 15:33:01.028" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:33:01.025" endtime="20261128 15:33:01.028"/>
+</kw>
+<msg timestamp="20261128 15:33:01.028" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:00.940" endtime="20261128 15:33:01.028"/>
+</kw>
+<kw name="Execute Command" library="Renode">
+<arg>emulation RunFor "0.1"</arg>
+<msg timestamp="20261128 15:33:01.028" level="TRACE">Arguments: [ 'emulation RunFor "0.1"' ]</msg>
+<msg timestamp="20261128 15:33:01.028" level="DEBUG">Test timeout 1 minute active. 59.903 seconds left.</msg>
+<msg timestamp="20261128 15:33:01.130" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:33:01.028" endtime="20261128 15:33:01.130"/>
+</kw>
+<kw name="Word Should Equal">
+<arg>0x20000000</arg>
+<arg>0xbad00008</arg>
+<msg timestamp="20261128 15:33:01.130" level="TRACE">Arguments: [ ${address}='0x20000000' | ${expected}='0xbad00008' ]</msg>
+<kw name="Execute Command" library="Renode">
+<var>${actual}</var>
+<arg>sysbus ReadDoubleWord ${address}</arg>
+<msg timestamp="20261128 15:33:01.131" level="TRACE">Arguments: [ 'sysbus ReadDoubleWord 0x20000000' ]</msg>
+<msg timestamp="20261128 15:33:01.131" level="DEBUG">Test timeout 1 minute active. 59.8 seconds left.</msg>
+<msg timestamp="20261128 15:33:01.132" level="TRACE">Return: '0xBAD00008\n\n'</msg>
+<msg timestamp="20261128 15:33:01.132" level="INFO">${actual} = 0xBAD00008
+
+</msg>
+<status status="PASS" starttime="20261128 15:33:01.131" endtime="20261128 15:33:01.132"/>
+</kw>
+<kw name="Should Be Equal As Integers" library="BuiltIn">
+<arg>${actual}</arg>
+<arg>${expected}</arg>
+<doc>Fails if objects are unequal after converting them to integers.</doc>
+<msg timestamp="20261128 15:33:01.133" level="TRACE">Arguments: [ '0xBAD00008\n\n' | '0xbad00008' ]</msg>
+<msg timestamp="20261128 15:33:01.133" level="DEBUG">Test timeout 1 minute active. 59.798 seconds left.</msg>
+<msg timestamp="20261128 15:33:01.133" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<msg timestamp="20261128 15:33:01.133" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:01.132" endtime="20261128 15:33:01.133"/>
+</kw>
+<msg timestamp="20261128 15:33:01.133" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:01.130" endtime="20261128 15:33:01.133"/>
+</kw>
+<kw name="Word Should Equal">
+<arg>0x20000004</arg>
+<arg>0</arg>
+<msg timestamp="20261128 15:33:01.133" level="TRACE">Arguments: [ ${address}='0x20000004' | ${expected}='0' ]</msg>
+<kw name="Execute Command" library="Renode">
+<var>${actual}</var>
+<arg>sysbus ReadDoubleWord ${address}</arg>
+<msg timestamp="20261128 15:33:01.133" level="TRACE">Arguments: [ 'sysbus ReadDoubleWord 0x20000004' ]</msg>
+<msg timestamp="20261128 15:33:01.133" level="DEBUG">Test timeout 1 minute active. 59.798 seconds left.</msg>
+<msg timestamp="20261128 15:33:01.135" level="TRACE">Return: '0x00000000\n\n'</msg>
+<msg timestamp="20261128 15:33:01.135" level="INFO">${actual} = 0x00000000
+
+</msg>
+<status status="PASS" starttime="20261128 15:33:01.133" endtime="20261128 15:33:01.135"/>
+</kw>
+<kw name="Should Be Equal As Integers" library="BuiltIn">
+<arg>${actual}</arg>
+<arg>${expected}</arg>
+<doc>Fails if objects are unequal after converting them to integers.</doc>
+<msg timestamp="20261128 15:33:01.135" level="TRACE">Arguments: [ '0x00000000\n\n' | '0' ]</msg>
+<msg timestamp="20261128 15:33:01.135" level="DEBUG">Test timeout 1 minute active. 59.796 seconds left.</msg>
+<msg timestamp="20261128 15:33:01.135" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<msg timestamp="20261128 15:33:01.135" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:01.135" endtime="20261128 15:33:01.135"/>
+</kw>
+<msg timestamp="20261128 15:33:01.135" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:01.133" endtime="20261128 15:33:01.135"/>
+</kw>
+<kw name="Word Should Equal">
+<arg>0x40000014</arg>
+<arg>0x23456789</arg>
+<msg timestamp="20261128 15:33:01.135" level="TRACE">Arguments: [ ${address}='0x40000014' | ${expected}='0x23456789' ]</msg>
+<kw name="Execute Command" library="Renode">
+<var>${actual}</var>
+<arg>sysbus ReadDoubleWord ${address}</arg>
+<msg timestamp="20261128 15:33:01.135" level="TRACE">Arguments: [ 'sysbus ReadDoubleWord 0x40000014' ]</msg>
+<msg timestamp="20261128 15:33:01.135" level="DEBUG">Test timeout 1 minute active. 59.796 seconds left.</msg>
+<msg timestamp="20261128 15:33:01.137" level="TRACE">Return: '0x23456789\n\n'</msg>
+<msg timestamp="20261128 15:33:01.137" level="INFO">${actual} = 0x23456789
+
+</msg>
+<status status="PASS" starttime="20261128 15:33:01.135" endtime="20261128 15:33:01.137"/>
+</kw>
+<kw name="Should Be Equal As Integers" library="BuiltIn">
+<arg>${actual}</arg>
+<arg>${expected}</arg>
+<doc>Fails if objects are unequal after converting them to integers.</doc>
+<msg timestamp="20261128 15:33:01.137" level="TRACE">Arguments: [ '0x23456789\n\n' | '0x23456789' ]</msg>
+<msg timestamp="20261128 15:33:01.137" level="DEBUG">Test timeout 1 minute active. 59.794 seconds left.</msg>
+<msg timestamp="20261128 15:33:01.137" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<msg timestamp="20261128 15:33:01.137" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:01.137" endtime="20261128 15:33:01.137"/>
+</kw>
+<msg timestamp="20261128 15:33:01.137" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:01.135" endtime="20261128 15:33:01.137"/>
+</kw>
+<kw name="Word Should Equal">
+<arg>0x40000018</arg>
+<arg>1</arg>
+<msg timestamp="20261128 15:33:01.137" level="TRACE">Arguments: [ ${address}='0x40000018' | ${expected}='1' ]</msg>
+<kw name="Execute Command" library="Renode">
+<var>${actual}</var>
+<arg>sysbus ReadDoubleWord ${address}</arg>
+<msg timestamp="20261128 15:33:01.138" level="TRACE">Arguments: [ 'sysbus ReadDoubleWord 0x40000018' ]</msg>
+<msg timestamp="20261128 15:33:01.138" level="DEBUG">Test timeout 1 minute active. 59.793 seconds left.</msg>
+<msg timestamp="20261128 15:33:01.139" level="TRACE">Return: '0x00000001\n\n'</msg>
+<msg timestamp="20261128 15:33:01.139" level="INFO">${actual} = 0x00000001
+
+</msg>
+<status status="PASS" starttime="20261128 15:33:01.137" endtime="20261128 15:33:01.139"/>
+</kw>
+<kw name="Should Be Equal As Integers" library="BuiltIn">
+<arg>${actual}</arg>
+<arg>${expected}</arg>
+<doc>Fails if objects are unequal after converting them to integers.</doc>
+<msg timestamp="20261128 15:33:01.139" level="TRACE">Arguments: [ '0x00000001\n\n' | '1' ]</msg>
+<msg timestamp="20261128 15:33:01.139" level="DEBUG">Test timeout 1 minute active. 59.792 seconds left.</msg>
+<msg timestamp="20261128 15:33:01.139" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<msg timestamp="20261128 15:33:01.139" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:01.139" endtime="20261128 15:33:01.139"/>
+</kw>
+<msg timestamp="20261128 15:33:01.139" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:01.137" endtime="20261128 15:33:01.139"/>
+</kw>
+<kw name="Test Teardown" library="renode-keywords" type="TEARDOWN">
+<msg timestamp="20261128 15:33:01.140" level="TRACE">Arguments: [  ]</msg>
+<kw name="Stop Profiler" library="renode-keywords">
+<msg timestamp="20261128 15:33:01.140" level="TRACE">Arguments: [  ]</msg>
+<if>
+<branch type="IF" condition="${PROFILER_PROCESS}">
+<kw name="Terminate Process" library="Process">
+<arg>${PROFILER_PROCESS}</arg>
+<doc>Stops the process gracefully or forcefully.</doc>
+<status status="NOT RUN" starttime="20261128 15:33:01.140" endtime="20261128 15:33:01.140"/>
+</kw>
+<kw name="Set Test Variable" library="BuiltIn">
+<arg>${PROFILER_PROCESS}</arg>
+<arg>None</arg>
+<doc>Makes a variable available everywhere within the scope of the current test.</doc>
+<status status="NOT RUN" starttime="20261128 15:33:01.140" endtime="20261128 15:33:01.140"/>
+</kw>
+<status status="NOT RUN" starttime="20261128 15:33:01.140" endtime="20261128 15:33:01.140"/>
+</branch>
+<status status="PASS" starttime="20261128 15:33:01.140" endtime="20261128 15:33:01.140"/>
+</if>
+<msg timestamp="20261128 15:33:01.140" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:01.140" endtime="20261128 15:33:01.140"/>
+</kw>
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<var>${failed}</var>
+<arg>Set Variable</arg>
+<arg>True</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<msg timestamp="20261128 15:33:01.140" level="TRACE">Arguments: [ 'Set Variable' | 'True' ]</msg>
+<msg timestamp="20261128 15:33:01.140" level="TRACE">Return: None</msg>
+<msg timestamp="20261128 15:33:01.140" level="INFO">${failed} = None</msg>
+<status status="PASS" starttime="20261128 15:33:01.140" endtime="20261128 15:33:01.140"/>
+</kw>
+<if>
+<branch type="IF" condition="${failed}">
+<kw name="Strip String" library="String">
+<var>${message}</var>
+<arg>${TEST_MESSAGE}</arg>
+<arg>mode=right</arg>
+<doc>Remove leading and/or trailing whitespaces from the given string.</doc>
+<status status="NOT RUN" starttime="20261128 15:33:01.140" endtime="20261128 15:33:01.140"/>
+</kw>
+<kw name="Set Test Message" library="BuiltIn">
+<arg>${message}</arg>
+<doc>Sets message for the current test case.</doc>
+<status status="NOT RUN" starttime="20261128 15:33:01.141" endtime="20261128 15:33:01.141"/>
+</kw>
+<status status="NOT RUN" starttime="20261128 15:33:01.140" endtime="20261128 15:33:01.141"/>
+</branch>
+<status status="PASS" starttime="20261128 15:33:01.140" endtime="20261128 15:33:01.141"/>
+</if>
+<kw name="Run Keyword If Timeout Occurred" library="BuiltIn">
+<var>${timed_out}</var>
+<arg>Set Variable</arg>
+<arg>True</arg>
+<doc>Runs the given keyword if either a test or a keyword timeout has occurred.</doc>
+<msg timestamp="20261128 15:33:01.141" level="TRACE">Arguments: [ 'Set Variable' | 'True' ]</msg>
+<msg timestamp="20261128 15:33:01.141" level="TRACE">Return: None</msg>
+<msg timestamp="20261128 15:33:01.141" level="INFO">${timed_out} = None</msg>
+<status status="PASS" starttime="20261128 15:33:01.141" endtime="20261128 15:33:01.141"/>
+</kw>
+<if>
+<branch type="IF" condition="${timed_out}">
+<return>
+<status status="NOT RUN" starttime="20261128 15:33:01.141" endtime="20261128 15:33:01.141"/>
+</return>
+<status status="NOT RUN" starttime="20261128 15:33:01.141" endtime="20261128 15:33:01.141"/>
+</branch>
+<status status="PASS" starttime="20261128 15:33:01.141" endtime="20261128 15:33:01.141"/>
+</if>
+<if>
+<branch type="IF" condition="${CREATE_SNAPSHOT_ON_FAIL}">
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<arg>Create Snapshot Of Failed Test</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<msg timestamp="20261128 15:33:01.141" level="TRACE">Arguments: [ 'Create Snapshot Of Failed Test' ]</msg>
+<msg timestamp="20261128 15:33:01.141" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:01.141" endtime="20261128 15:33:01.141"/>
+</kw>
+<status status="PASS" starttime="20261128 15:33:01.141" endtime="20261128 15:33:01.141"/>
+</branch>
+<status status="PASS" starttime="20261128 15:33:01.141" endtime="20261128 15:33:01.141"/>
+</if>
+<kw name="Close Log File" library="Renode">
+<msg timestamp="20261128 15:33:01.141" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261128 15:33:01.142" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:33:01.141" endtime="20261128 15:33:01.142"/>
+</kw>
+<if>
+<branch type="IF" condition="&quot;${SAVE_LOGS_WHEN}&quot; == &quot;Always&quot; or ${failed}">
+<kw name="Print Log Saved Message" library="renode-keywords">
+<msg timestamp="20261128 15:33:01.143" level="TRACE">Arguments: [  ]</msg>
+<kw name="Return From Keyword If" library="BuiltIn">
+<arg>'skipped' in @{TEST TAGS}</arg>
+<doc>Returns from the enclosing user keyword if ``condition`` is true.</doc>
+<msg timestamp="20261128 15:33:01.143" level="TRACE">Arguments: [ "'skipped' in []" ]</msg>
+<msg timestamp="20261128 15:33:01.143" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:01.143" endtime="20261128 15:33:01.143"/>
+</kw>
+<kw name="Return From Keyword If" library="BuiltIn">
+<arg>not ${SAVE_LOGS}</arg>
+<doc>Returns from the enclosing user keyword if ``condition`` is true.</doc>
+<msg timestamp="20261128 15:33:01.143" level="TRACE">Arguments: [ 'not True' ]</msg>
+<msg timestamp="20261128 15:33:01.143" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:01.143" endtime="20261128 15:33:01.143"/>
+</kw>
+<kw name="Get Test Log Path" library="renode-keywords">
+<var>${log_path}</var>
+<msg timestamp="20261128 15:33:01.143" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Sanitized Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<msg timestamp="20261128 15:33:01.143" level="TRACE">Arguments: [  ]</msg>
+<kw name="Get Variable Value" library="BuiltIn">
+<var>${retry_index}</var>
+<arg>\${RETRYFAILED_RETRY_INDEX}</arg>
+<arg>0</arg>
+<doc>Returns variable value or ``default`` if the variable does not exist.</doc>
+<msg timestamp="20261128 15:33:01.144" level="TRACE">Arguments: [ '\\${RETRYFAILED_RETRY_INDEX}' | '0' ]</msg>
+<msg timestamp="20261128 15:33:01.145" level="TRACE">Return: '0'</msg>
+<msg timestamp="20261128 15:33:01.145" level="INFO">${retry_index} = 0</msg>
+<status status="PASS" starttime="20261128 15:33:01.144" endtime="20261128 15:33:01.145"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${test_name}</var>
+<arg>${SUITE NAME}.${TEST NAME}.fail${retry_index}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261128 15:33:01.145" level="TRACE">Arguments: [ 'firmware.Disconnected RTL Interrupt Should Fail Firmware.fail0' ]</msg>
+<msg timestamp="20261128 15:33:01.145" level="TRACE">Return: 'firmware.Disconnected RTL Interrupt Should Fail Firmware.fail0'</msg>
+<msg timestamp="20261128 15:33:01.145" level="INFO">${test_name} = firmware.Disconnected RTL Interrupt Should Fail Firmware.fail0</msg>
+<status status="PASS" starttime="20261128 15:33:01.145" endtime="20261128 15:33:01.145"/>
+</kw>
+<kw name="Sanitize Test Name" library="renode-keywords">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<msg timestamp="20261128 15:33:01.145" level="TRACE">Arguments: [ ${test_name}='firmware.Disconnected RTL Interrupt Should Fail Firmware.fail0' ]</msg>
+<kw name="Replace String" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>${SPACE}</arg>
+<arg>_</arg>
+<doc>Replaces ``search_for`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261128 15:33:01.145" level="TRACE">Arguments: [ 'firmware.Disconnected RTL Interrupt Should Fail Firmware.fail0' | ' ' | '_' ]</msg>
+<msg timestamp="20261128 15:33:01.145" level="TRACE">Return: 'firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0'</msg>
+<msg timestamp="20261128 15:33:01.145" level="INFO">${test_name} = firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0</msg>
+<status status="PASS" starttime="20261128 15:33:01.145" endtime="20261128 15:33:01.145"/>
+</kw>
+<kw name="Replace String Using Regexp" library="String">
+<var>${test_name}</var>
+<arg>${test_name}</arg>
+<arg>[/""]</arg>
+<arg>-</arg>
+<doc>Replaces ``pattern`` in the given ``string`` with ``replace_with``.</doc>
+<msg timestamp="20261128 15:33:01.146" level="TRACE">Arguments: [ 'firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0' | '[/""]' | '-' ]</msg>
+<msg timestamp="20261128 15:33:01.146" level="TRACE">Return: 'firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0'</msg>
+<msg timestamp="20261128 15:33:01.146" level="INFO">${test_name} = firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0</msg>
+<status status="PASS" starttime="20261128 15:33:01.145" endtime="20261128 15:33:01.146"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261128 15:33:01.146" endtime="20261128 15:33:01.146"/>
+</return>
+<msg timestamp="20261128 15:33:01.146" level="TRACE">Return: 'firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0'</msg>
+<msg timestamp="20261128 15:33:01.146" level="INFO">${test_name} = firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0</msg>
+<status status="PASS" starttime="20261128 15:33:01.145" endtime="20261128 15:33:01.146"/>
+</kw>
+<return>
+<value>${test_name}</value>
+<status status="PASS" starttime="20261128 15:33:01.146" endtime="20261128 15:33:01.146"/>
+</return>
+<msg timestamp="20261128 15:33:01.146" level="TRACE">Return: 'firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0'</msg>
+<msg timestamp="20261128 15:33:01.146" level="INFO">${test_name} = firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0</msg>
+<status status="PASS" starttime="20261128 15:33:01.143" endtime="20261128 15:33:01.146"/>
+</kw>
+<kw name="Set Variable" library="BuiltIn">
+<var>${logs_dir}</var>
+<arg>${RESULTS_DIRECTORY}/logs</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<msg timestamp="20261128 15:33:01.146" level="TRACE">Arguments: [ '${QUALIFICATION}/robot//logs' ]</msg>
+<msg timestamp="20261128 15:33:01.146" level="TRACE">Return: '${QUALIFICATION}/robot//logs'</msg>
+<msg timestamp="20261128 15:33:01.146" level="INFO">${logs_dir} = ${QUALIFICATION}/robot//logs</msg>
+<status status="PASS" starttime="20261128 15:33:01.146" endtime="20261128 15:33:01.146"/>
+</kw>
+<kw name="Create Directory" library="OperatingSystem">
+<arg>${logs_dir}</arg>
+<doc>Creates the specified directory.</doc>
+<msg timestamp="20261128 15:33:01.146" level="TRACE">Arguments: [ '${QUALIFICATION}/robot//logs' ]</msg>
+<msg timestamp="20261128 15:33:01.146" level="INFO" html="true">Directory '&lt;a href="file://${QUALIFICATION}/robot/logs"&gt;${QUALIFICATION}/robot/logs&lt;/a&gt;' already exists.</msg>
+<msg timestamp="20261128 15:33:01.146" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:01.146" endtime="20261128 15:33:01.146"/>
+</kw>
+<return>
+<value>${logs_dir}/${test_name}.log</value>
+<status status="PASS" starttime="20261128 15:33:01.146" endtime="20261128 15:33:01.146"/>
+</return>
+<msg timestamp="20261128 15:33:01.146" level="TRACE">Return: '${QUALIFICATION}/robot//logs/firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0.log'</msg>
+<msg timestamp="20261128 15:33:01.146" level="INFO">${log_path} = ${QUALIFICATION}/robot//logs/firmware.D...</msg>
+<status status="PASS" starttime="20261128 15:33:01.143" endtime="20261128 15:33:01.146"/>
+</kw>
+<kw name="Log To Console" library="BuiltIn">
+<arg>!!!!! Log saved to "${log_path}"</arg>
+<doc>Logs the given message to the console.</doc>
+<msg timestamp="20261128 15:33:01.147" level="TRACE">Arguments: [ '!!!!! Log saved to "${QUALIFICATION}/robot//logs/firmware.Disconnected_RTL_Interrupt_Should_Fail_Firmware.fail0.log"' ]</msg>
+<msg timestamp="20261128 15:33:01.147" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:01.146" endtime="20261128 15:33:01.147"/>
+</kw>
+<msg timestamp="20261128 15:33:01.147" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:01.143" endtime="20261128 15:33:01.147"/>
+</kw>
+<status status="PASS" starttime="20261128 15:33:01.143" endtime="20261128 15:33:01.147"/>
+</branch>
+<branch type="ELSE">
+<kw name="Remove Log" library="renode-keywords">
+<status status="NOT RUN" starttime="20261128 15:33:01.147" endtime="20261128 15:33:01.147"/>
+</kw>
+<status status="NOT RUN" starttime="20261128 15:33:01.147" endtime="20261128 15:33:01.147"/>
+</branch>
+<status status="PASS" starttime="20261128 15:33:01.143" endtime="20261128 15:33:01.147"/>
+</if>
+<if>
+<branch type="IF" condition="${HOLD_ON_ERROR}">
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<var>${res}</var>
+<arg>Run Keyword And Ignore Error</arg>
+<arg>Import Library</arg>
+<arg>Dialogs</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<status status="NOT RUN" starttime="20261128 15:33:01.147" endtime="20261128 15:33:01.147"/>
+</kw>
+<kw name="Run Keyword If Test Failed" library="BuiltIn">
+<arg>Run Keywords</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' == 'FAIL'</arg>
+<arg>Log</arg>
+<arg>Couldn't load the Dialogs library - interactive debugging is not possible</arg>
+<arg>console=True</arg>
+<arg>AND</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' != 'FAIL'</arg>
+<arg>Open GUI</arg>
+<arg>AND</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' != 'FAIL'</arg>
+<arg>Pause Execution</arg>
+<arg>Test failed. Press OK once done debugging.</arg>
+<arg>AND</arg>
+<arg>Run Keyword If</arg>
+<arg>'${res[0]}' != 'FAIL'</arg>
+<arg>Close GUI</arg>
+<doc>Runs the given keyword with the given arguments, if the test failed.</doc>
+<status status="NOT RUN" starttime="20261128 15:33:01.147" endtime="20261128 15:33:01.147"/>
+</kw>
+<status status="NOT RUN" starttime="20261128 15:33:01.147" endtime="20261128 15:33:01.147"/>
+</branch>
+<status status="PASS" starttime="20261128 15:33:01.147" endtime="20261128 15:33:01.147"/>
+</if>
+<kw name="Reset Emulation" library="Renode">
+<msg timestamp="20261128 15:33:01.147" level="TRACE">Arguments: [  ]</msg>
+<msg timestamp="20261128 15:33:01.154" level="TRACE">Return: ''</msg>
+<status status="PASS" starttime="20261128 15:33:01.147" endtime="20261128 15:33:01.154"/>
+</kw>
+<msg timestamp="20261128 15:33:01.154" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:01.140" endtime="20261128 15:33:01.154"/>
+</kw>
+<timeout value="1 minute"/>
+<status status="PASS" starttime="20261128 15:33:00.931" endtime="20261128 15:33:01.154"/>
+</test>
+<kw name="Teardown" library="renode-keywords" type="TEARDOWN">
+<msg timestamp="20261128 15:33:01.154" level="TRACE">Arguments: [  ]</msg>
+<if>
+<branch type="IF" condition="not ${SKIP_RUNNING_SERVER}">
+<kw name="Stop Remote Server" library="Renode">
+<status status="NOT RUN" starttime="20261128 15:33:01.154" endtime="20261128 15:33:01.154"/>
+</kw>
+<status status="NOT RUN" starttime="20261128 15:33:01.154" endtime="20261128 15:33:01.154"/>
+</branch>
+<status status="PASS" starttime="20261128 15:33:01.154" endtime="20261128 15:33:01.154"/>
+</if>
+<if>
+<branch type="IF" condition="not ${SKIP_RUNNING_SERVER}">
+<kw name="Wait For Process" library="Process">
+<doc>Waits for the process to complete or to reach the given timeout.</doc>
+<status status="NOT RUN" starttime="20261128 15:33:01.155" endtime="20261128 15:33:01.155"/>
+</kw>
+<status status="NOT RUN" starttime="20261128 15:33:01.154" endtime="20261128 15:33:01.155"/>
+</branch>
+<status status="PASS" starttime="20261128 15:33:01.154" endtime="20261128 15:33:01.155"/>
+</if>
+<msg timestamp="20261128 15:33:01.155" level="TRACE">Return: None</msg>
+<status status="PASS" starttime="20261128 15:33:01.154" endtime="20261128 15:33:01.155"/>
+</kw>
+<meta name="HotSpot_Action">-</meta>
+<status status="PASS" starttime="20261128 15:32:59.620" endtime="20261128 15:33:01.155"/>
+</suite>
+<statistics>
+<total>
+<stat pass="2" fail="0" skip="0">All Tests</stat>
+</total>
+<tag>
+</tag>
+<suite>
+<stat pass="2" fail="0" skip="0" id="s1" name="Test Suite">Test Suite</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>

@@ -1,0 +1,149 @@
+# Platform feature 024 reference XDL resource; normative values: specs/024-rtl-verification-studio/contracts/reference-xdl.md.
+# Static form: the six artifact tokens remain unresolved until host enrollment supplies actual byte
+# identities, so this document deliberately fails XDL validation and cannot be admitted as written.
+apiVersion: xverse.io/xdl/v1alpha1
+kind: Deployment
+metadata:
+  namespace: org.xverse.studio.rtl
+  name: local-reference
+  version: 1.0.0
+  provenance:
+    source: urn:xverse:verification:m55-apb3-reference:v1
+    revision: '1.0'
+    maturity: prototype
+    limitations:
+      - Reference-only contract; requires independently enrolled native artifacts.
+      - Static compilation is not execution or runtime acceptance.
+spec:
+  systemRef:
+    apiVersion: xverse.io/xdl/v1alpha1
+    kind: System
+    namespace: org.xverse.studio.rtl
+    name: m55-reference
+  targets:
+    - id: rtl-process-target
+      targetClass: process
+      capabilities:
+        - reference-renode-verilator
+      lifecycle:
+        prepare: rtl-reference-prepare
+        ready: rtl-reference-ready
+        start: rtl-reference-start
+        stop: rtl-reference-stop
+        failure: rtl-reference-failure
+        ownership: original-public-maestro-service
+  artifacts:
+    - id: firmware
+      artifactKind: firmware
+      version: 1.0.0
+      sourceRef: '{{FIRMWARE_URI}}'
+      digest: '{{FIRMWARE_DIGEST}}'
+      maturity: prototype
+    - id: model
+      artifactKind: model
+      version: 1.0.0
+      sourceRef: '{{MODEL_URI}}'
+      digest: '{{MODEL_DIGEST}}'
+      maturity: prototype
+    - id: receipt
+      artifactKind: data
+      version: 1.0.0
+      sourceRef: '{{BUILD_RECEIPT_URI}}'
+      digest: '{{BUILD_RECEIPT_DIGEST}}'
+      maturity: prototype
+  bindings:
+    - id: cpu-binding
+      logicalRef:
+        apiVersion: xverse.io/xdl/v1alpha1
+        kind: System
+        namespace: org.xverse.studio.rtl
+        name: m55-reference
+        element: cpu
+      realizationClass: simulated
+      targetId: rtl-process-target
+      artifactIds:
+        - firmware
+        - model
+        - receipt
+      lifecycle:
+        prepare: rtl-reference-prepare
+        ready: rtl-reference-ready
+        start: rtl-reference-start
+        stop: rtl-reference-stop
+        failure: rtl-reference-failure
+        ownership: original-public-maestro-service
+      extensions:
+        io.xverse.experiment:
+          schemaVersion: '0.1'
+          kind: realization-intent
+          target:
+            apiVersion: xverse.io/xdl/v1alpha1
+            kind: Deployment
+            namespace: org.xverse.studio.rtl
+            name: local-reference
+            element: cpu-binding
+          delivery: staged
+    - id: firmware-binding
+      logicalRef:
+        apiVersion: xverse.io/xdl/v1alpha1
+        kind: System
+        namespace: org.xverse.studio.rtl
+        name: m55-reference
+        element: firmware
+      realizationClass: simulated
+      targetId: rtl-process-target
+      artifactIds:
+        - firmware
+      lifecycle:
+        prepare: rtl-reference-prepare
+        ready: rtl-reference-ready
+        start: rtl-reference-start
+        stop: rtl-reference-stop
+        failure: rtl-reference-failure
+        ownership: original-public-maestro-service
+      extensions:
+        io.xverse.experiment:
+          schemaVersion: '0.1'
+          kind: realization-intent
+          target:
+            apiVersion: xverse.io/xdl/v1alpha1
+            kind: Deployment
+            namespace: org.xverse.studio.rtl
+            name: local-reference
+            element: firmware-binding
+          delivery: staged
+    - id: ip-binding
+      logicalRef:
+        apiVersion: xverse.io/xdl/v1alpha1
+        kind: System
+        namespace: org.xverse.studio.rtl
+        name: m55-reference
+        element: ip
+      realizationClass: simulated
+      targetId: rtl-process-target
+      artifactIds:
+        - model
+      lifecycle:
+        prepare: rtl-reference-prepare
+        ready: rtl-reference-ready
+        start: rtl-reference-start
+        stop: rtl-reference-stop
+        failure: rtl-reference-failure
+        ownership: original-public-maestro-service
+      extensions:
+        io.xverse.experiment:
+          schemaVersion: '0.1'
+          kind: realization-intent
+          target:
+            apiVersion: xverse.io/xdl/v1alpha1
+            kind: Deployment
+            namespace: org.xverse.studio.rtl
+            name: local-reference
+            element: ip-binding
+          delivery: staged
+  readiness:
+    requiredConditions:
+      - owned-reference-enrolled
+      - current-byte-identities-match
+      - execution-capacity-available
+    failurePolicy: fail-fast

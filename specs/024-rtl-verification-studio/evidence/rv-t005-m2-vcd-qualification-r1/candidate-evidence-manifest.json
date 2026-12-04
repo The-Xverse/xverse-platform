@@ -1,0 +1,1785 @@
+{
+ "schemaVersion": "1.0",
+ "title": "RV-T005 successor r1 (review round 1 repairs): trace-off and trace-capable native qualification and packages (candidate evidence manifest, design_draft.md section 12)",
+ "status": "Task-local evidence for the native portion of RV-AC16 (and RV-AC23 contribution). Supersedes evidence/rv-t005-m2-vcd-qualification/. No acceptance case is closed and no user acceptance is implied; amendments A-003 and A-004 are author decisions to be presented at candidate acceptance.",
+ "supersedes": {
+  "evidence": "specs/024-rtl-verification-studio/evidence/rv-t005-m2-vcd-qualification/",
+  "qualificationIds": [
+   "20261128T121934Z-6a574428",
+   "20261128T122122Z-96e60747"
+  ],
+  "bundles": [
+   "build/rtl-verification/bundles/m2-none",
+   "build/rtl-verification/bundles/m2-vcd"
+  ]
+ },
+ "abortedAttempts": "Before the recorded commands, on the same clean tree, an author shell error passed an empty qualificationId to package (refused: 'must be inside the selected build root's evidence/<qualificationId>'), after a passing qualify none 20261128T152718Z-92a78ccb; the following qualify vcd 20261128T152904Z-93d49b12 was stopped by the author mid-run (no receipt published; its leftover private child-env directory was removed). Both qualifications were then re-run from the start as recorded below; the aborted directories remain under build/rtl-verification/evidence and are not used.",
+ "repositories": {
+  "xverse-platform": {
+   "branch": "feature/024-rtl-verification-studio",
+   "baseRevision": "e1eb2ca51",
+   "codeCommit": "f9a3f9565c2422e4e9005e5310d725e028d51d3e",
+   "provenanceCommit": "694a18dea3c9c98c2df9ee61ab11c8607afea94c",
+   "qualifiedSourceRevision": "694a18dea3c9c98c2df9ee61ab11c8607afea94c",
+   "dirtyDiffDigest": null,
+   "cleanTreeChecks": [
+    "git status --porcelain --untracked-files=all: empty before qualify-none (after git clean -fdX removed examples/rtl-cosim/m55-apb3/__pycache__/ left by an author validation import), before qualify-vcd, before pytest and after pytest",
+    "git clean -ndX examples/rtl-cosim/m55-apb3: empty before both qualifications and after pytest"
+   ]
+  }
+ },
+ "requirements": [
+  "RV-FR-012"
+ ],
+ "tasks": [
+  "RV-T005"
+ ],
+ "acceptanceContributions": [
+  "RV-AC16 (native portion)",
+  "RV-AC23"
+ ],
+ "environment": {
+  "host": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "release": "6.8.0-149-generic"
+  },
+  "environmentFile": "${VSDX_ROOT}/env.sh sourced (pinned Verilator 5.032, Arm GNU 14.2.1, CMake 3.31.6, Renode 1.17.0 at ${RENODE_ROOT}, helper at ${RVI_ROOT}, Robot venv python3; host PYTHONPATH unset; TMPDIR on the build disk)",
+  "tools": [
+   {
+    "executableSha256": "sha256:2e6d1fc0b7709d2fc08278a06bbcbfadb6fafcf5837e13cde01a1fbd07ad6db1",
+    "name": "arm-none-eabi-gcc",
+    "version": "arm-none-eabi-gcc (Arm GNU Toolchain 14.2.Rel1 (Build arm-14.52)) 14.2.1 20241119"
+   },
+   {
+    "executableSha256": "sha256:c4b3b237dc7a013590db9e90f70fca2dfdedde09521e920d3339569ea364230a",
+    "name": "cmake",
+    "version": "cmake version 3.31.6"
+   },
+   {
+    "executableSha256": "sha256:2706cc813046fccae4f7d4c3553fde451ca10e82fda274bf3fa9941fdefbcfa6",
+    "name": "ctest",
+    "version": "ctest version 3.31.6"
+   },
+   {
+    "executableSha256": "sha256:2360901d864cf10bfd6296e261cb2c14053552a80377761ab07146ec9ec9a2c0",
+    "name": "g++",
+    "version": "x86_64-linux-gnu-g++-11 (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+   },
+   {
+    "executableSha256": "sha256:821af3c74506283c179ca413bb33e6b528805a4dd8a5c09df125e5ad560a9e89",
+    "name": "gcc",
+    "version": "x86_64-linux-gnu-gcc-11 (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+   },
+   {
+    "executableSha256": "sha256:07997209f4513fdee3e1eb151b1c37d56cfe37f9915d331ec37d688c6b9d3ce9",
+    "name": "git",
+    "version": "git version 2.34.1"
+   },
+   {
+    "executableSha256": "sha256:92f646030615cd98490a68a94c0aefd87b552be3158b941c02e43b0bfdb576db",
+    "name": "make",
+    "version": "GNU Make 4.3"
+   },
+   {
+    "executableSha256": "sha256:9907c621375bc585b55087a939f30310d5bc6e3b6b15a986f734dc24077cf968",
+    "name": "python",
+    "version": "3.13.13 (main, May 29 2026, 21:59:41) [GCC 11.4.0]"
+   },
+   {
+    "executableSha256": "sha256:822209a27168e2ce2e5e679ed481686b555c8e154745431b25d8b4104c34138f",
+    "name": "renode",
+    "version": "Renode v1.17.0; build: 1.17.0+20260907gitf1dd1b4af; build type: Release; runtime: .NET 8.0.12"
+   },
+   {
+    "executableSha256": "sha256:ca979a411f4fdcd66a96d8debd6ee6801c0365dfbd706ab5914f6d601c427527",
+    "name": "renode-test",
+    "version": "Renode v1.17.0; build: 1.17.0+20260907gitf1dd1b4af; build type: Release; runtime: .NET 8.0.12"
+   },
+   {
+    "executableSha256": "sha256:9907c621375bc585b55087a939f30310d5bc6e3b6b15a986f734dc24077cf968",
+    "name": "robot",
+    "version": "6.1"
+   },
+   {
+    "executableSha256": "sha256:7d5fc777216026d1da97d5aa2a68704fc8470d1300c242ea133d331d81c3aa13",
+    "name": "verilator",
+    "version": "Verilator 5.032 2025-01-01 rev UNKNOWN.REV"
+   }
+  ],
+  "toolsIdenticalForBothQualifications": true
+ },
+ "commands": [
+  {
+   "id": "qualify-none",
+   "argv": [
+    "python3",
+    "examples/rtl-cosim/m55-apb3/run.py",
+    "qualify",
+    "--renode-root",
+    "${RENODE_ROOT}",
+    "--rvi-root",
+    "${RVI_ROOT}",
+    "--build-dir",
+    "build/rtl-verification",
+    "--trace-mode",
+    "none",
+    "--timeout-seconds",
+    "600"
+   ],
+   "workingDirectoryRole": "repo-root (${PLATFORM_WT})",
+   "startedAt": "2026-11-28T15:30:39.620Z",
+   "finishedAt": "2026-11-28T15:32:26.174Z",
+   "timeoutSeconds": 600,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/c1.stdout.log",
+    "originalSha256": "sha256:9ffa359399152c07dd168caa23a5bc87f28b6a7bd096520b10eff8494af66f68",
+    "originalSizeBytes": 562,
+    "retainedSha256": "sha256:ce438680a2e1e7d3be98f6a251abbd74d9bb0c50ea927ddab6ed2ecc63fa2f9e",
+    "retainedSizeBytes": 294
+   },
+   "stderr": {
+    "retained": "commands/c1.stderr.log",
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "originalSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0
+   }
+  },
+  {
+   "id": "package-none",
+   "argv": [
+    "python3",
+    "examples/rtl-cosim/m55-apb3/run.py",
+    "package",
+    "--renode-root",
+    "${RENODE_ROOT}",
+    "--rvi-root",
+    "${RVI_ROOT}",
+    "--build-dir",
+    "build/rtl-verification",
+    "--verification-receipt",
+    "build/rtl-verification/evidence/20261128T153039Z-82bbca34/verification-receipt.json",
+    "--output",
+    "build/rtl-verification/bundles/m2r1-none"
+   ],
+   "workingDirectoryRole": "repo-root (${PLATFORM_WT})",
+   "startedAt": "2026-11-28T15:32:26.480Z",
+   "finishedAt": "2026-11-28T15:32:28.026Z",
+   "timeoutSeconds": null,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/c2.stdout.log",
+    "originalSha256": "sha256:3b07ceb34fe29a0b3e2a85cf9ebf83f77c8d3574ae37159c42fd3ac3b7b12fa4",
+    "originalSizeBytes": 1063,
+    "retainedSha256": "sha256:e31a5fb5b081965e8f1233ee2b638d6377950b938c7d04b7b5f2f4c54d882b1d",
+    "retainedSizeBytes": 661
+   },
+   "stderr": {
+    "retained": "commands/c2.stderr.log",
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "originalSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0
+   },
+   "precedingCommand": [
+    "mkdir",
+    "-p",
+    "build/rtl-verification/bundles"
+   ],
+   "note": "Run before qualify-vcd rebuilt the shared build directory, so the trace-off build was packaged from its own artifacts."
+  },
+  {
+   "id": "qualify-vcd",
+   "argv": [
+    "python3",
+    "examples/rtl-cosim/m55-apb3/run.py",
+    "qualify",
+    "--renode-root",
+    "${RENODE_ROOT}",
+    "--rvi-root",
+    "${RVI_ROOT}",
+    "--build-dir",
+    "build/rtl-verification",
+    "--trace-mode",
+    "vcd",
+    "--timeout-seconds",
+    "600"
+   ],
+   "workingDirectoryRole": "repo-root (${PLATFORM_WT})",
+   "startedAt": "2026-11-28T15:32:34.364Z",
+   "finishedAt": "2026-11-28T15:34:27.921Z",
+   "timeoutSeconds": 600,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/c3.stdout.log",
+    "originalSha256": "sha256:9ced96d5462c2324dd838231305455dd4d0687107d3525e929f2a158c062f96d",
+    "originalSizeBytes": 562,
+    "retainedSha256": "sha256:68f10381e2daef24263bc133eec3b87b0a4af4defc159ecb0bf6db99bfe2a390",
+    "retainedSizeBytes": 294
+   },
+   "stderr": {
+    "retained": "commands/c3.stderr.log",
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "originalSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0
+   }
+  },
+  {
+   "id": "package-vcd",
+   "argv": [
+    "python3",
+    "examples/rtl-cosim/m55-apb3/run.py",
+    "package",
+    "--renode-root",
+    "${RENODE_ROOT}",
+    "--rvi-root",
+    "${RVI_ROOT}",
+    "--build-dir",
+    "build/rtl-verification",
+    "--verification-receipt",
+    "build/rtl-verification/evidence/20261128T153234Z-0c06d6f8/verification-receipt.json",
+    "--output",
+    "build/rtl-verification/bundles/m2r1-vcd"
+   ],
+   "workingDirectoryRole": "repo-root (${PLATFORM_WT})",
+   "startedAt": "2026-11-28T15:34:28.254Z",
+   "finishedAt": "2026-11-28T15:34:29.918Z",
+   "timeoutSeconds": null,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/c4.stdout.log",
+    "originalSha256": "sha256:41617d0af9a339f24857d72f448626907bd8558802a243ba266fbb01f381f0b5",
+    "originalSizeBytes": 1061,
+    "retainedSha256": "sha256:efbc9a1a94083da89c727508f32466aebe2d52dac830d2f5c60b3934caf939f2",
+    "retainedSizeBytes": 659
+   },
+   "stderr": {
+    "retained": "commands/c4.stderr.log",
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "originalSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0
+   }
+  },
+  {
+   "id": "pytest-directory-order",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "examples/rtl-cosim/m55-apb3/tests/"
+   ],
+   "workingDirectoryRole": "repo-root (${PLATFORM_WT})",
+   "startedAt": "2026-11-28T15:34:40.768Z",
+   "finishedAt": "2026-11-28T15:36:12.909Z",
+   "timeoutSeconds": null,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/c5.stdout.log",
+    "originalSha256": "sha256:393cfd484565a651175f60de91a69e9debcf7beee4309049c729a6c16fb5095a",
+    "originalSizeBytes": 110,
+    "retainedSha256": "sha256:393cfd484565a651175f60de91a69e9debcf7beee4309049c729a6c16fb5095a",
+    "retainedSizeBytes": 110
+   },
+   "stderr": {
+    "retained": "commands/c5.stderr.log",
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "originalSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0
+   },
+   "environmentAdditions": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "argv0Executed": ".venv/bin/python (relative to the repository root; the venv interpreter)",
+   "result": "56 passed in 91.79s (0:01:31)",
+   "note": "Ran after both qualifications, so build/rtl-verification held the vcd build: the native direct-capture and trace cases ran in trace mode vcd. None skipped. Default directory collection order (review R5-04)."
+  },
+  {
+   "id": "pytest-evidence-order",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "examples/rtl-cosim/m55-apb3/tests/test_runner.py",
+    "examples/rtl-cosim/m55-apb3/tests/test_package.py",
+    "examples/rtl-cosim/m55-apb3/tests/test_direct_capture.py",
+    "examples/rtl-cosim/m55-apb3/tests/test_trace_bounds.py"
+   ],
+   "workingDirectoryRole": "repo-root (${PLATFORM_WT})",
+   "startedAt": "2026-11-28T15:36:13.220Z",
+   "finishedAt": "2026-11-28T15:37:43.619Z",
+   "timeoutSeconds": null,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/c6.stdout.log",
+    "originalSha256": "sha256:72b4c9268f5b4b454fca6d4c0beaed9c7da275c2e75d54086abf6f8c191836ca",
+    "originalSizeBytes": 110,
+    "retainedSha256": "sha256:72b4c9268f5b4b454fca6d4c0beaed9c7da275c2e75d54086abf6f8c191836ca",
+    "retainedSizeBytes": 110
+   },
+   "stderr": {
+    "retained": "commands/c6.stderr.log",
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "originalSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0
+   },
+   "environmentAdditions": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "argv0Executed": ".venv/bin/python (relative to the repository root; the venv interpreter)",
+   "result": "56 passed in 91.79s (0:01:31)",
+   "note": "Ran after both qualifications, so build/rtl-verification held the vcd build: the native direct-capture and trace cases ran in trace mode vcd. None skipped. The explicit order used by the superseded evidence."
+  }
+ ],
+ "identities": {
+  "none": {
+   "qualificationId": "20261128T153039Z-82bbca34",
+   "packageEvidenceRunId": "20261128T153226Z-02e45b6c",
+   "bundle": "build/rtl-verification/bundles/m2r1-none",
+   "trustCandidate": "build/rtl-verification/bundles/m2r1-none.trust-candidate.json",
+   "checks": [
+    "build",
+    "rtl",
+    "runner",
+    "robot",
+    "direct-capture",
+    "package-validator"
+   ],
+   "commandIds": [
+    "configure",
+    "compile",
+    "rtl",
+    "runner",
+    "robot",
+    "direct-capture",
+    "package-validator"
+   ],
+   "verificationReceiptDigest": "sha256:1f80805529b6d557019ac2b793b5646b16b5afc2a5b7245d73cdb7d2fa93a69f",
+   "verificationReceiptFileSha256": "sha256:1f80805529b6d557019ac2b793b5646b16b5afc2a5b7245d73cdb7d2fa93a69f",
+   "buildReceiptDigest": "sha256:7c45e56789c06ca2601d045551a552b0c662ce92e86fd6cbc9d6c58ce7ed45b6",
+   "bundleManifestDigest": "sha256:c399019fd1126daf013033edd48960edc3cd57bbaf5473878143925b54bc66f3",
+   "trustCandidateFileSha256": "sha256:2c1f8fbfd44fb48b28c2e9455a39b8f88512853c686dbff3b731bc85efb5063f",
+   "rtlSourceDigest": "sha256:caf0a80bb9980e7f3f6efe8b6bdab6764e33d2f43d8cb6f3e454fc9c43d329ec",
+   "inputs": {
+    "compatibilitySourceDigest": "sha256:85e868d6105479d96f2a750d4e0de785097442946b3f2c4835c58a6c22178e32",
+    "dirtyDiffDigest": null,
+    "firmwareDigest": "sha256:0945be9ea768b0b12e466097697bea590062af332de65270e45b0758a72f43ef",
+    "helperRevision": "c9692ca32c8c160e0c268bd0f5207359cee1626d",
+    "integrationSourceDigest": "sha256:3f68578cce359fb8ac98132d42ec0d6eb4abe623b57ebf1bf5db413b1d9b164b",
+    "modelDigest": "sha256:dd0a22d99ee7217c6b6eff9159a4b195e5cf70cd7fb8a1ef3a95bf3f2503e0c4",
+    "renodeClosureDigest": "sha256:8bcd7f3042f02e7263c7965d863d48bc8b37c0206ff37df82f042dcb9824228e",
+    "rtlTestDigest": "sha256:ba08dd90bf2d3f1034c9676f25596766b05a1eb9466a743ca93c5d595fd4effe",
+    "sourceFilesDigest": "sha256:b72528cd72ad848d5f18e47d02c8139448afe26996c0ea89709eeb244c1a6cd7",
+    "sourceRevision": "694a18dea3c9c98c2df9ee61ab11c8607afea94c",
+    "templateDigest": "sha256:b24f7d31159ecde8aa5dd31489e6b56d74203db8fd70804cc273171f68d105be",
+    "toolIdentityDigest": "sha256:e0cb4e3dbb6641ba31b5053dff8fe9bffff0c41737cf57df05df2794245b7003",
+    "traceCapability": "none"
+   },
+   "nativeRunIds": {
+    "poll-and-irq": "nq-run-de595dd0c6460e0d9d6085cd66a445f91e84d92a376a8a2cb70f5cbdd2c3ed35",
+    "irq-disconnected": "nq-run-c1ba29aed1a00a66efa58d97b5977cd98fd6213b71318796ead0481d2418942e"
+   },
+   "buildFacts": {
+    "compatibilitySource": {
+     "path": "compat/renode_bus.cpp",
+     "sha256": "sha256:85e868d6105479d96f2a750d4e0de785097442946b3f2c4835c58a6c22178e32",
+     "sizeBytes": 8878
+    },
+    "firmware": {
+     "path": "firmware.elf",
+     "sha256": "sha256:0945be9ea768b0b12e466097697bea590062af332de65270e45b0758a72f43ef",
+     "sizeBytes": 31400
+    },
+    "model": {
+     "path": "libVtop.so",
+     "sha256": "sha256:dd0a22d99ee7217c6b6eff9159a4b195e5cf70cd7fb8a1ef3a95bf3f2503e0c4",
+     "sizeBytes": 2314192
+    },
+    "rtlTest": {
+     "path": "rtl_test",
+     "sha256": "sha256:ba08dd90bf2d3f1034c9676f25596766b05a1eb9466a743ca93c5d595fd4effe",
+     "sizeBytes": 285024
+    }
+   },
+   "bundleMembers": [
+    {
+     "path": "build-receipt.json",
+     "role": "build-receipt",
+     "sha256": "sha256:7c45e56789c06ca2601d045551a552b0c662ce92e86fd6cbc9d6c58ce7ed45b6",
+     "sizeBytes": 36532
+    },
+    {
+     "path": "capture.py.in",
+     "role": "capture-template",
+     "sha256": "sha256:ac94de88b4f466141e5216affda4da6cc249ea619f65cea7dd753ab48e1f6334",
+     "sizeBytes": 5606
+    },
+    {
+     "path": "firmware.elf",
+     "role": "firmware",
+     "sha256": "sha256:0945be9ea768b0b12e466097697bea590062af332de65270e45b0758a72f43ef",
+     "sizeBytes": 31400
+    },
+    {
+     "path": "libVtop.so",
+     "role": "native-model",
+     "sha256": "sha256:dd0a22d99ee7217c6b6eff9159a4b195e5cf70cd7fb8a1ef3a95bf3f2503e0c4",
+     "sizeBytes": 2314192
+    },
+    {
+     "path": "platform-no-irq.repl",
+     "role": "platform",
+     "sha256": "sha256:cd07d01804212c6998a43751d9f6a0fa966198967da42e3968c67966ab73981e",
+     "sizeBytes": 621
+    },
+    {
+     "path": "platform.repl",
+     "role": "platform",
+     "sha256": "sha256:0b8057bddd1778191e0760dd9bce8eef2f6673f9a760ff4bcc2d60e3f0bfbd10",
+     "sizeBytes": 581
+    },
+    {
+     "path": "reference-provenance.json",
+     "role": "source-provenance",
+     "sha256": "sha256:d34a1d7f0152c9c690a7f54bb6fcda66948c41be4d82d0fb373d02776ba79c7a",
+     "sizeBytes": 7672
+    },
+    {
+     "path": "run.resc.in",
+     "role": "capture-template",
+     "sha256": "sha256:9f960e995dae10b36ba83416100e1a979332ab67503840ea3483a93068cabf25",
+     "sizeBytes": 462
+    }
+   ],
+   "directCases": {
+    "poll-and-irq": {
+     "failure": null,
+     "stopReason": "completed",
+     "launchToExitNs": "2464859567",
+     "readyToCaptureNs": "254007803",
+     "receiptToExitNs": "40646088",
+     "childEnvironment": {
+      "constants": {
+       "DOTNET_EnableDiagnostics": "0"
+      },
+      "extractedLibraryMatchesMeasured": true,
+      "mode": "none",
+      "names": [
+       "DOTNET_EnableDiagnostics",
+       "HOME",
+       "TMPDIR",
+       "XVERSE_TRACE_MODE"
+      ],
+      "perRun": [
+       "HOME",
+       "TMPDIR",
+       "XVERSE_TRACE_MODE"
+      ],
+      "sharedTmpEscape": false,
+      "tmpFiles": [
+       {
+        "sha256": "2e0950d917a7adf862c57907231caa53b28a39590d261c93fd966fb660a4d8ac",
+        "sizeBytes": 1575616
+       }
+      ],
+      "tmpOther": 0,
+      "tmpTruncated": false,
+      "witness": "matched"
+     },
+     "trace": {
+      "mode": "none",
+      "status": "disabled",
+      "reason": null,
+      "filesPresent": [],
+      "statusFile": null,
+      "waveform": null
+     }
+    },
+    "irq-disconnected": {
+     "failure": null,
+     "stopReason": "completed",
+     "launchToExitNs": "2293431547",
+     "readyToCaptureNs": "242007430",
+     "receiptToExitNs": "40497659",
+     "childEnvironment": {
+      "constants": {
+       "DOTNET_EnableDiagnostics": "0"
+      },
+      "extractedLibraryMatchesMeasured": true,
+      "mode": "none",
+      "names": [
+       "DOTNET_EnableDiagnostics",
+       "HOME",
+       "TMPDIR",
+       "XVERSE_TRACE_MODE"
+      ],
+      "perRun": [
+       "HOME",
+       "TMPDIR",
+       "XVERSE_TRACE_MODE"
+      ],
+      "sharedTmpEscape": false,
+      "tmpFiles": [
+       {
+        "sha256": "2e0950d917a7adf862c57907231caa53b28a39590d261c93fd966fb660a4d8ac",
+        "sizeBytes": 1575616
+       }
+      ],
+      "tmpOther": 0,
+      "tmpTruncated": false,
+      "witness": "matched"
+     },
+     "trace": {
+      "mode": "none",
+      "status": "disabled",
+      "reason": null,
+      "filesPresent": [],
+      "statusFile": null,
+      "waveform": null
+     }
+    }
+   },
+   "limitations": [
+    "Reference IP and firmware only; the user's IP/HAL has not been run and no Palladium equivalence is claimed.",
+    "Native qualification identities are test-context identities; they carry no Studio snapshot, Maestro plan, execution permit or Argus admission.",
+    "Host C/C++ compilers are the measured executables recorded in tools (gcc: x86_64-linux-gnu-gcc-11 (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0; g++: x86_64-linux-gnu-g++-11 (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0). The earlier standalone reference proof used host GCC/G++ 14.2.0; no compatibility claim beyond this measured build is made.",
+    "The direct Renode child ran with the closed child environment of runtime-and-evidence.md amendment A-001 (DOTNET_EnableDiagnostics=0, private HOME and TMPDIR, XVERSE_TRACE_MODE); no host environment was inherited.",
+    "Robot XML was validated locally by qualify; this format carries no independent Robot XML digest.",
+    "Trace capability is none; optional VCD tracing is the separate M2 recipe and is not qualified here.",
+    "Renode archive identity is the pinned constant; this qualifier measured the extracted runtime closure, not the archive bytes."
+   ]
+  },
+  "vcd": {
+   "qualificationId": "20261128T153234Z-0c06d6f8",
+   "packageEvidenceRunId": "20261128T153428Z-2abb0a69",
+   "bundle": "build/rtl-verification/bundles/m2r1-vcd",
+   "trustCandidate": "build/rtl-verification/bundles/m2r1-vcd.trust-candidate.json",
+   "checks": [
+    "build",
+    "rtl",
+    "runner",
+    "robot",
+    "direct-capture",
+    "package-validator",
+    "trace"
+   ],
+   "commandIds": [
+    "configure",
+    "compile",
+    "rtl",
+    "runner",
+    "robot",
+    "direct-capture",
+    "package-validator",
+    "trace"
+   ],
+   "verificationReceiptDigest": "sha256:f2f23bfb935dd91738bf7d43ba1aa3a28e836d7c7e40487b4ca17b624894c5d1",
+   "verificationReceiptFileSha256": "sha256:f2f23bfb935dd91738bf7d43ba1aa3a28e836d7c7e40487b4ca17b624894c5d1",
+   "buildReceiptDigest": "sha256:400b4fd5cdb0ea00447fdf66dc7fff588ca86e49bd5e732d97d13cbbd532c292",
+   "bundleManifestDigest": "sha256:c1857abb16f6540ffa3402fb7f47158f906efcde0fcb3deaf464d131366a97e2",
+   "trustCandidateFileSha256": "sha256:9e89d565f8b6c4e8f16821cb0ee93ae7ca83950f97044b0d83330b313d0eca8a",
+   "rtlSourceDigest": "sha256:caf0a80bb9980e7f3f6efe8b6bdab6764e33d2f43d8cb6f3e454fc9c43d329ec",
+   "inputs": {
+    "compatibilitySourceDigest": "sha256:85e868d6105479d96f2a750d4e0de785097442946b3f2c4835c58a6c22178e32",
+    "dirtyDiffDigest": null,
+    "firmwareDigest": "sha256:0945be9ea768b0b12e466097697bea590062af332de65270e45b0758a72f43ef",
+    "helperRevision": "c9692ca32c8c160e0c268bd0f5207359cee1626d",
+    "integrationSourceDigest": "sha256:3f68578cce359fb8ac98132d42ec0d6eb4abe623b57ebf1bf5db413b1d9b164b",
+    "modelDigest": "sha256:af38caea433fbdc72dfb410b996b6ce46625bac7c86e6133a6b1d628f8f723ce",
+    "renodeClosureDigest": "sha256:8bcd7f3042f02e7263c7965d863d48bc8b37c0206ff37df82f042dcb9824228e",
+    "rtlTestDigest": "sha256:ba08dd90bf2d3f1034c9676f25596766b05a1eb9466a743ca93c5d595fd4effe",
+    "sourceFilesDigest": "sha256:b72528cd72ad848d5f18e47d02c8139448afe26996c0ea89709eeb244c1a6cd7",
+    "sourceRevision": "694a18dea3c9c98c2df9ee61ab11c8607afea94c",
+    "templateDigest": "sha256:b24f7d31159ecde8aa5dd31489e6b56d74203db8fd70804cc273171f68d105be",
+    "toolIdentityDigest": "sha256:e0cb4e3dbb6641ba31b5053dff8fe9bffff0c41737cf57df05df2794245b7003",
+    "traceCapability": "vcd"
+   },
+   "nativeRunIds": {
+    "poll-and-irq": "nq-run-fccea09e9b63141628f097cd74d464a3c436207fea7d12959b8d96bbd1f36f4d",
+    "irq-disconnected": "nq-run-b1975aad9253058c74a50d5567be968f7bdb7aa3eb2a55095fd49fa5193b89b2"
+   },
+   "buildFacts": {
+    "compatibilitySource": {
+     "path": "compat/renode_bus.cpp",
+     "sha256": "sha256:85e868d6105479d96f2a750d4e0de785097442946b3f2c4835c58a6c22178e32",
+     "sizeBytes": 8878
+    },
+    "firmware": {
+     "path": "firmware.elf",
+     "sha256": "sha256:0945be9ea768b0b12e466097697bea590062af332de65270e45b0758a72f43ef",
+     "sizeBytes": 31400
+    },
+    "model": {
+     "path": "libVtop.so",
+     "sha256": "sha256:af38caea433fbdc72dfb410b996b6ce46625bac7c86e6133a6b1d628f8f723ce",
+     "sizeBytes": 2441968
+    },
+    "rtlTest": {
+     "path": "rtl_test",
+     "sha256": "sha256:ba08dd90bf2d3f1034c9676f25596766b05a1eb9466a743ca93c5d595fd4effe",
+     "sizeBytes": 285024
+    }
+   },
+   "bundleMembers": [
+    {
+     "path": "build-receipt.json",
+     "role": "build-receipt",
+     "sha256": "sha256:400b4fd5cdb0ea00447fdf66dc7fff588ca86e49bd5e732d97d13cbbd532c292",
+     "sizeBytes": 38943
+    },
+    {
+     "path": "capture.py.in",
+     "role": "capture-template",
+     "sha256": "sha256:ac94de88b4f466141e5216affda4da6cc249ea619f65cea7dd753ab48e1f6334",
+     "sizeBytes": 5606
+    },
+    {
+     "path": "firmware.elf",
+     "role": "firmware",
+     "sha256": "sha256:0945be9ea768b0b12e466097697bea590062af332de65270e45b0758a72f43ef",
+     "sizeBytes": 31400
+    },
+    {
+     "path": "libVtop.so",
+     "role": "native-model",
+     "sha256": "sha256:af38caea433fbdc72dfb410b996b6ce46625bac7c86e6133a6b1d628f8f723ce",
+     "sizeBytes": 2441968
+    },
+    {
+     "path": "platform-no-irq.repl",
+     "role": "platform",
+     "sha256": "sha256:cd07d01804212c6998a43751d9f6a0fa966198967da42e3968c67966ab73981e",
+     "sizeBytes": 621
+    },
+    {
+     "path": "platform.repl",
+     "role": "platform",
+     "sha256": "sha256:0b8057bddd1778191e0760dd9bce8eef2f6673f9a760ff4bcc2d60e3f0bfbd10",
+     "sizeBytes": 581
+    },
+    {
+     "path": "reference-provenance.json",
+     "role": "source-provenance",
+     "sha256": "sha256:d34a1d7f0152c9c690a7f54bb6fcda66948c41be4d82d0fb373d02776ba79c7a",
+     "sizeBytes": 7672
+    },
+    {
+     "path": "run.resc.in",
+     "role": "capture-template",
+     "sha256": "sha256:9f960e995dae10b36ba83416100e1a979332ab67503840ea3483a93068cabf25",
+     "sizeBytes": 462
+    }
+   ],
+   "directCases": {
+    "poll-and-irq": {
+     "failure": null,
+     "stopReason": "completed",
+     "launchToExitNs": "2269709987",
+     "readyToCaptureNs": "312009603",
+     "receiptToExitNs": "50538738",
+     "childEnvironment": {
+      "constants": {
+       "DOTNET_EnableDiagnostics": "0"
+      },
+      "extractedLibraryMatchesMeasured": true,
+      "mode": "vcd",
+      "names": [
+       "DOTNET_EnableDiagnostics",
+       "HOME",
+       "TMPDIR",
+       "XVERSE_TRACE_MODE",
+       "XVERSE_TRACE_NONCE",
+       "XVERSE_TRACE_RUN_ID"
+      ],
+      "perRun": [
+       "HOME",
+       "TMPDIR",
+       "XVERSE_TRACE_MODE",
+       "XVERSE_TRACE_NONCE",
+       "XVERSE_TRACE_RUN_ID"
+      ],
+      "sharedTmpEscape": false,
+      "tmpFiles": [
+       {
+        "sha256": "2e0950d917a7adf862c57907231caa53b28a39590d261c93fd966fb660a4d8ac",
+        "sizeBytes": 1575616
+       }
+      ],
+      "tmpOther": 0,
+      "tmpTruncated": false,
+      "witness": "matched"
+     },
+     "trace": {
+      "mode": "vcd",
+      "status": "partial",
+      "reason": "cycle-cap",
+      "filesPresent": [
+       "trace-status.json",
+       "trace.vcd"
+      ],
+      "statusFile": {
+       "sha256": "sha256:651aa1b05e73028fdadb3b37b0a8394503b2c481f5412e3dc016ce53b5ba9980",
+       "sizeBytes": 479
+      },
+      "waveform": {
+       "sha256": "sha256:270dbe55fed056f89e756a2969093542c10680f705f16926ca009784cd7d54e0",
+       "sizeBytes": 2861415
+      },
+      "native": {
+       "captureNonce": "0891e3935e04d8b32d9ade6477f96471",
+       "clockDomain": "rtl-reference-rising-edges",
+       "includesReset": true,
+       "lastCycle": "110000",
+       "lastObservedCycle": "110066",
+       "origin": "before-first-reset-tick",
+       "reason": "cycle-cap",
+       "runId": "nq-run-fccea09e9b63141628f097cd74d464a3c436207fea7d12959b8d96bbd1f36f4d",
+       "schemaVersion": "xverse.hardware-trace/1.0",
+       "signalSet": "reference-public-v1",
+       "sizeBytes": 2861415,
+       "status": "partial",
+       "tickMeaning": "completed-rising-edge",
+       "vcdTimescale": "1ns"
+      },
+      "vcd": {
+       "leaves": [
+        "busy",
+        "clk",
+        "done",
+        "irq",
+        "irq_enable",
+        "operand_a",
+        "operand_b",
+        "operation_result",
+        "paddr",
+        "penable",
+        "pending",
+        "prdata",
+        "pready",
+        "psel",
+        "pslverr",
+        "pwdata",
+        "pwrite",
+        "remaining",
+        "result",
+        "rst"
+       ],
+       "missing": [],
+       "unexpected": [],
+       "timescale": "1ns",
+       "samples": 220001,
+       "lastTimestamp": 110000000,
+       "contiguous": true
+      }
+     }
+    },
+    "irq-disconnected": {
+     "failure": null,
+     "stopReason": "completed",
+     "launchToExitNs": "2248562716",
+     "readyToCaptureNs": "320009844",
+     "receiptToExitNs": "40863427",
+     "childEnvironment": {
+      "constants": {
+       "DOTNET_EnableDiagnostics": "0"
+      },
+      "extractedLibraryMatchesMeasured": true,
+      "mode": "vcd",
+      "names": [
+       "DOTNET_EnableDiagnostics",
+       "HOME",
+       "TMPDIR",
+       "XVERSE_TRACE_MODE",
+       "XVERSE_TRACE_NONCE",
+       "XVERSE_TRACE_RUN_ID"
+      ],
+      "perRun": [
+       "HOME",
+       "TMPDIR",
+       "XVERSE_TRACE_MODE",
+       "XVERSE_TRACE_NONCE",
+       "XVERSE_TRACE_RUN_ID"
+      ],
+      "sharedTmpEscape": false,
+      "tmpFiles": [
+       {
+        "sha256": "2e0950d917a7adf862c57907231caa53b28a39590d261c93fd966fb660a4d8ac",
+        "sizeBytes": 1575616
+       }
+      ],
+      "tmpOther": 0,
+      "tmpTruncated": false,
+      "witness": "matched"
+     },
+     "trace": {
+      "mode": "vcd",
+      "status": "partial",
+      "reason": "cycle-cap",
+      "filesPresent": [
+       "trace-status.json",
+       "trace.vcd"
+      ],
+      "statusFile": {
+       "sha256": "sha256:796b07e3dcb1ebc4537c3bbf788d64df197618c650d618e328083b4624e731ad",
+       "sizeBytes": 479
+      },
+      "waveform": {
+       "sha256": "sha256:b6dc5046af8c1ac5fc972eec412abacfe57dc889f0498d9d9c37b7f343b07daf",
+       "sizeBytes": 2861043
+      },
+      "native": {
+       "captureNonce": "e34fceab2c0aabcb05b1061518460a3f",
+       "clockDomain": "rtl-reference-rising-edges",
+       "includesReset": true,
+       "lastCycle": "110000",
+       "lastObservedCycle": "110061",
+       "origin": "before-first-reset-tick",
+       "reason": "cycle-cap",
+       "runId": "nq-run-b1975aad9253058c74a50d5567be968f7bdb7aa3eb2a55095fd49fa5193b89b2",
+       "schemaVersion": "xverse.hardware-trace/1.0",
+       "signalSet": "reference-public-v1",
+       "sizeBytes": 2861043,
+       "status": "partial",
+       "tickMeaning": "completed-rising-edge",
+       "vcdTimescale": "1ns"
+      },
+      "vcd": {
+       "leaves": [
+        "busy",
+        "clk",
+        "done",
+        "irq",
+        "irq_enable",
+        "operand_a",
+        "operand_b",
+        "operation_result",
+        "paddr",
+        "penable",
+        "pending",
+        "prdata",
+        "pready",
+        "psel",
+        "pslverr",
+        "pwdata",
+        "pwrite",
+        "remaining",
+        "result",
+        "rst"
+       ],
+       "missing": [],
+       "unexpected": [],
+       "timescale": "1ns",
+       "samples": 220001,
+       "lastTimestamp": 110000000,
+       "contiguous": true
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Reference IP and firmware only; the user's IP/HAL has not been run and no Palladium equivalence is claimed.",
+    "Native qualification identities are test-context identities; they carry no Studio snapshot, Maestro plan, execution permit or Argus admission.",
+    "Host C/C++ compilers are the measured executables recorded in tools (gcc: x86_64-linux-gnu-gcc-11 (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0; g++: x86_64-linux-gnu-g++-11 (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0). The earlier standalone reference proof used host GCC/G++ 14.2.0; no compatibility claim beyond this measured build is made.",
+    "The direct Renode child ran with the closed child environment of runtime-and-evidence.md amendment A-001 in trace mode vcd (DOTNET_EnableDiagnostics=0, private HOME and TMPDIR, XVERSE_TRACE_MODE, XVERSE_TRACE_NONCE, XVERSE_TRACE_RUN_ID); no host environment was inherited.",
+    "Robot XML was validated locally by qualify; this format carries no independent Robot XML digest. The trace-capable model also exports the test-only xverse_trace_probe entry (amendment A-004), which refuses unless XVERSE_TRACE_PROBE=1, a name the closed child environment never contains; the trace group's byte-cap and write-failure cases are proven through it with test caps.",
+    "Trace capability is vcd: the opt-in bounded VCD trace (signal set reference-public-v1, 8 MiB, 110000 rising edges, local 500 ns half-cycle timestamps with no mapping to Renode or CPU time) was qualified natively; Studio trace display and download are not claimed. A normal reference run observes about 110060 rising edges, so its trace stops at the cycle cap during the second RunFor and is reported partial with reason cycle-cap (amendment A-004); the second snapshot's IP reads lie beyond the cap and the HAL capture is unaffected.",
+    "Renode archive identity is the pinned constant; this qualifier measured the extracted runtime closure, not the archive bytes."
+   ]
+  }
+ },
+ "traceFacts": {
+  "signalSet": "reference-public-v1: 20 leaves, each present under TOP and TOP.top; no unexpected leaf",
+  "bounds": {
+   "maxBytes": 8388608,
+   "maxCycles": 110000,
+   "halfPeriodNs": 500,
+   "timescale": "1ns"
+  },
+  "normalRunCoverage": {
+   "poll-and-irq": {
+    "status": "partial",
+    "reason": "cycle-cap",
+    "lastCycle": "110000",
+    "lastObservedCycle": "110066",
+    "samples": 220001,
+    "sizeBytes": 2861415,
+    "waveformSha256": "sha256:270dbe55fed056f89e756a2969093542c10680f705f16926ca009784cd7d54e0"
+   },
+   "irq-disconnected": {
+    "status": "partial",
+    "reason": "cycle-cap",
+    "lastCycle": "110000",
+    "lastObservedCycle": "110061",
+    "samples": 220001,
+    "sizeBytes": 2861043,
+    "waveformSha256": "sha256:b6dc5046af8c1ac5fc972eec412abacfe57dc889f0498d9d9c37b7f343b07daf"
+   }
+  },
+  "determinism": "Both direct-case waveform digests (270dbe55..., b6dc5046...) equal those of the superseded qualification 20261128T122122Z-96e60747: the r1 adapter changes did not alter the trace bytes on this host.",
+  "byteCap": "Probe cases in tests/test_trace_bounds.py: caps 0, 1 and header-1 publish an empty file and status unavailable/byte-cap; cap equal to the header keeps only the header (unavailable, no sample); each cap of a transaction end minus one keeps exactly the previous transactions (partial/byte-cap) as a byte prefix of the uncapped waveform; cap equal to the full size is complete and identical.",
+  "cycleCap": "Probe: max cycles equal to the observed rising edges is complete; one less is partial/cycle-cap ending at the falling edge of that cycle.",
+  "writeFailure": "Probe under RLIMIT_FSIZE: io-error keeps only complete transactions (ftruncate to the last commit); header failure gives unavailable/io-error with 0 bytes; no hang, no fatal handler.",
+  "cancelBeforeClose": "Native user cancel enforced with SIGTERM right after readiness: no status, no trace.vcd, an unfinalized trace.vcd.tmp is present and is classified unavailable/missing-status, never trusted.",
+  "halIndependence": "Every probe case reads the RTL result 0x23456789 and every observed edge whatever the trace outcome; native vcd and none runs give identical seven-word captures equal to the fixed oracle.",
+  "sidebandAndMalformedClose": "Close is idempotent (1, 2 or 3 closes give identical status bytes, waveform and observed cycles); wrong width/range/alignment refused by the existing access check (4 refusals), wrong address or value forwarded as ordinary reserved writes (+3 cycles each), reserved read stays 0; native malformed closes before the first RunFor do not end the trace.",
+  "throughputMeasured": {
+   "readyToCaptureNs (marker mtime interval, covers both RunFor phases and reads)": {
+    "none-build": [
+     "254007803",
+     "242007430"
+    ],
+    "vcd-build-vcd-mode": [
+     "312009603",
+     "320009844"
+    ]
+   },
+   "launchToExitNs": {
+    "none-build": [
+     "2464859567",
+     "2293431547"
+    ],
+    "vcd-build-vcd-mode": [
+     "2269709987",
+     "2248562716"
+    ]
+   },
+   "note": "Single runs on one host; about +75 ms (about 31 %) on the RunFor phase with tracing. Not a performance claim."
+  },
+  "allNativeRuns": {
+   "none": [
+    {
+     "run": "delayed-readiness",
+     "stopReason": "startup-timeout",
+     "failure": "RTL_STARTUP_TIMEOUT",
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": null,
+     "witness": "matched",
+     "tmpFileCount": 0,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": false,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "env-escape-unavailable",
+     "stopReason": "completed",
+     "failure": "RTL_INSPECTION_UNAVAILABLE",
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": "239007345",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": null
+    },
+    {
+     "run": "env-shared-tmp",
+     "stopReason": "completed",
+     "failure": "RTL_INSTALLATION_CHANGED",
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": "242007438",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": true
+    },
+    {
+     "run": "env-witness-mismatch",
+     "stopReason": "result-invalid",
+     "failure": "RTL_INSTALLATION_CHANGED",
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": null,
+     "witness": "mismatched",
+     "tmpFileCount": 0,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": false,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "env-witness-unreadable",
+     "stopReason": "result-invalid",
+     "failure": "RTL_INSPECTION_UNAVAILABLE",
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": null,
+     "witness": "unread",
+     "tmpFileCount": 0,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": false,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "freshness",
+     "stopReason": "completed",
+     "failure": null,
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": "270008299",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "irq-disconnected",
+     "stopReason": "completed",
+     "failure": null,
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": "242007430",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "late-control",
+     "stopReason": "completed",
+     "failure": null,
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": "240007375",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "owner-watchdog",
+     "stopReason": "unexpected-exit",
+     "failure": "RTL_PROCESS_EXITED_UNEXPECTEDLY",
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": "242007430",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "poll-and-irq",
+     "stopReason": "completed",
+     "failure": null,
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": "254007803",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "race-0",
+     "stopReason": "user-cancel",
+     "failure": "RTL_CANCELLED",
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": null,
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "race-1",
+     "stopReason": "user-cancel",
+     "failure": "RTL_CANCELLED",
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": "245007528",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "race-2",
+     "stopReason": "completed",
+     "failure": null,
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": "255007836",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "stale-ready",
+     "stopReason": "result-invalid",
+     "failure": "RTL_RESULT_IDENTITY_MISMATCH",
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": null,
+     "witness": "matched",
+     "tmpFileCount": 0,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": false,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "stale-stop",
+     "stopReason": "completed",
+     "failure": null,
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": "334010267",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "stop-before-ready",
+     "stopReason": "user-stop",
+     "failure": "RTL_CANCELLED",
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": null,
+     "witness": "matched",
+     "tmpFileCount": 0,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": false,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "stop-during-run-for",
+     "stopReason": "user-stop",
+     "failure": "RTL_CANCELLED",
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": null,
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "unexpected-exit",
+     "stopReason": "unexpected-exit",
+     "failure": "RTL_PROCESS_EXITED_UNEXPECTEDLY",
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": "257007895",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "wall-timeout",
+     "stopReason": "wall-timeout",
+     "failure": "RTL_WALL_TIMEOUT",
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": null,
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    }
+   ],
+   "vcd": [
+    {
+     "run": "delayed-readiness",
+     "stopReason": "startup-timeout",
+     "failure": "RTL_STARTUP_TIMEOUT",
+     "traceMode": "vcd",
+     "traceStatus": "unavailable",
+     "traceReason": "missing-status",
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": null,
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "env-escape-unavailable",
+     "stopReason": "completed",
+     "failure": "RTL_INSPECTION_UNAVAILABLE",
+     "traceMode": "vcd",
+     "traceStatus": "partial",
+     "traceReason": "cycle-cap",
+     "lastCycle": "110000",
+     "lastObservedCycle": "110066",
+     "readyToCaptureNs": "320009853",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": null
+    },
+    {
+     "run": "env-shared-tmp",
+     "stopReason": "completed",
+     "failure": "RTL_INSTALLATION_CHANGED",
+     "traceMode": "vcd",
+     "traceStatus": "partial",
+     "traceReason": "cycle-cap",
+     "lastCycle": "110000",
+     "lastObservedCycle": "110066",
+     "readyToCaptureNs": "312009608",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": true
+    },
+    {
+     "run": "env-witness-mismatch",
+     "stopReason": "result-invalid",
+     "failure": "RTL_INSTALLATION_CHANGED",
+     "traceMode": "vcd",
+     "traceStatus": "unavailable",
+     "traceReason": "missing-status",
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": null,
+     "witness": "mismatched",
+     "tmpFileCount": 0,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": false,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "env-witness-unreadable",
+     "stopReason": "result-invalid",
+     "failure": "RTL_INSPECTION_UNAVAILABLE",
+     "traceMode": "vcd",
+     "traceStatus": "unavailable",
+     "traceReason": "missing-status",
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": null,
+     "witness": "unread",
+     "tmpFileCount": 0,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": false,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "freshness",
+     "stopReason": "completed",
+     "failure": null,
+     "traceMode": "vcd",
+     "traceStatus": "partial",
+     "traceReason": "cycle-cap",
+     "lastCycle": "110000",
+     "lastObservedCycle": "110066",
+     "readyToCaptureNs": "313009639",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "irq-disconnected",
+     "stopReason": "completed",
+     "failure": null,
+     "traceMode": "vcd",
+     "traceStatus": "partial",
+     "traceReason": "cycle-cap",
+     "lastCycle": "110000",
+     "lastObservedCycle": "110061",
+     "readyToCaptureNs": "320009844",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "late-control",
+     "stopReason": "completed",
+     "failure": null,
+     "traceMode": "vcd",
+     "traceStatus": "partial",
+     "traceReason": "cycle-cap",
+     "lastCycle": "110000",
+     "lastObservedCycle": "110066",
+     "readyToCaptureNs": "312009606",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "owner-watchdog",
+     "stopReason": "unexpected-exit",
+     "failure": "RTL_PROCESS_EXITED_UNEXPECTEDLY",
+     "traceMode": "vcd",
+     "traceStatus": "partial",
+     "traceReason": "cycle-cap",
+     "lastCycle": "110000",
+     "lastObservedCycle": "110061",
+     "readyToCaptureNs": "346010645",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "poll-and-irq",
+     "stopReason": "completed",
+     "failure": null,
+     "traceMode": "vcd",
+     "traceStatus": "partial",
+     "traceReason": "cycle-cap",
+     "lastCycle": "110000",
+     "lastObservedCycle": "110066",
+     "readyToCaptureNs": "312009603",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "race-0",
+     "stopReason": "user-cancel",
+     "failure": "RTL_CANCELLED",
+     "traceMode": "vcd",
+     "traceStatus": "partial",
+     "traceReason": "cycle-cap",
+     "lastCycle": "110000",
+     "lastObservedCycle": "110066",
+     "readyToCaptureNs": null,
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "race-1",
+     "stopReason": "user-cancel",
+     "failure": "RTL_CANCELLED",
+     "traceMode": "vcd",
+     "traceStatus": "partial",
+     "traceReason": "cycle-cap",
+     "lastCycle": "110000",
+     "lastObservedCycle": "110066",
+     "readyToCaptureNs": "329010129",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "race-2",
+     "stopReason": "completed",
+     "failure": null,
+     "traceMode": "vcd",
+     "traceStatus": "partial",
+     "traceReason": "cycle-cap",
+     "lastCycle": "110000",
+     "lastObservedCycle": "110066",
+     "readyToCaptureNs": "315009699",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "stale-ready",
+     "stopReason": "result-invalid",
+     "failure": "RTL_RESULT_IDENTITY_MISMATCH",
+     "traceMode": "vcd",
+     "traceStatus": "unavailable",
+     "traceReason": "missing-status",
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": null,
+     "witness": "matched",
+     "tmpFileCount": 0,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": false,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "stale-stop",
+     "stopReason": "completed",
+     "failure": null,
+     "traceMode": "vcd",
+     "traceStatus": "partial",
+     "traceReason": "cycle-cap",
+     "lastCycle": "110000",
+     "lastObservedCycle": "110061",
+     "readyToCaptureNs": "312009609",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "stop-before-ready",
+     "stopReason": "user-stop",
+     "failure": "RTL_CANCELLED",
+     "traceMode": "vcd",
+     "traceStatus": "unavailable",
+     "traceReason": "missing-status",
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": null,
+     "witness": "matched",
+     "tmpFileCount": 0,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": false,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "stop-during-run-for",
+     "stopReason": "user-stop",
+     "failure": "RTL_CANCELLED",
+     "traceMode": "vcd",
+     "traceStatus": "partial",
+     "traceReason": "cycle-cap",
+     "lastCycle": "110000",
+     "lastObservedCycle": "110061",
+     "readyToCaptureNs": null,
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "trace-cancel-before-close",
+     "stopReason": "user-cancel",
+     "failure": "RTL_CANCELLED",
+     "traceMode": "vcd",
+     "traceStatus": "unavailable",
+     "traceReason": "missing-status",
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": null,
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "trace-equivalence-none",
+     "stopReason": "completed",
+     "failure": null,
+     "traceMode": "none",
+     "traceStatus": "disabled",
+     "traceReason": null,
+     "lastCycle": null,
+     "lastObservedCycle": null,
+     "readyToCaptureNs": "241007419",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "trace-equivalence-vcd",
+     "stopReason": "completed",
+     "failure": null,
+     "traceMode": "vcd",
+     "traceStatus": "partial",
+     "traceReason": "cycle-cap",
+     "lastCycle": "110000",
+     "lastObservedCycle": "110066",
+     "readyToCaptureNs": "312009605",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "trace-malformed-close",
+     "stopReason": "completed",
+     "failure": null,
+     "traceMode": "vcd",
+     "traceStatus": "partial",
+     "traceReason": "cycle-cap",
+     "lastCycle": "110000",
+     "lastObservedCycle": "110067",
+     "readyToCaptureNs": "313009635",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "trace-repeated-close",
+     "stopReason": "completed",
+     "failure": null,
+     "traceMode": "vcd",
+     "traceStatus": "partial",
+     "traceReason": "cycle-cap",
+     "lastCycle": "110000",
+     "lastObservedCycle": "110066",
+     "readyToCaptureNs": "314009666",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "unexpected-exit",
+     "stopReason": "unexpected-exit",
+     "failure": "RTL_PROCESS_EXITED_UNEXPECTEDLY",
+     "traceMode": "vcd",
+     "traceStatus": "partial",
+     "traceReason": "cycle-cap",
+     "lastCycle": "110000",
+     "lastObservedCycle": "110066",
+     "readyToCaptureNs": "309009511",
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    },
+    {
+     "run": "wall-timeout",
+     "stopReason": "wall-timeout",
+     "failure": "RTL_WALL_TIMEOUT",
+     "traceMode": "vcd",
+     "traceStatus": "partial",
+     "traceReason": "cycle-cap",
+     "lastCycle": "110000",
+     "lastObservedCycle": "110066",
+     "readyToCaptureNs": null,
+     "witness": "matched",
+     "tmpFileCount": 1,
+     "tmpOther": 0,
+     "tmpTruncated": false,
+     "extractedLibraryMatchesMeasured": true,
+     "sharedTmpEscape": false
+    }
+   ]
+  }
+ },
+ "childEnvironmentTmpdirVcdRemeasurement": {
+  "statement": "A-001 extracted-library limit re-measured in trace mode vcd (closed six-entry environment). Non-gating; one host.",
+  "vcdModeRuns": 23,
+  "exactlyOneFileWithMeasuredDigest": 19,
+  "measuredDigest": "2e0950d917a7adf862c57907231caa53b28a39590d261c93fd966fb660a4d8ac",
+  "fileSizesWhenMatched": [
+   1575616
+  ],
+  "runsWithoutTheFile (stopped before extraction; recorded false)": [
+   "env-witness-mismatch",
+   "env-witness-unreadable",
+   "stale-ready",
+   "stop-before-ready"
+  ],
+  "tmpOtherAlwaysZero": true,
+  "tmpTruncatedNever": true,
+  "sharedTmpEscapeNotFalse": {
+   "env-escape-unavailable": null,
+   "env-shared-tmp": true
+  },
+  "comparison": "Same digest and size as the trace mode none qualification and the A-001 measurement."
+ },
+ "amendments": {
+  "A-003": "Trace directory from the fixed final run.resc argument; r1 adds the R5-01 checks (realpath equals the path, i.e. no symlink component; not equal to or inside the runtime root derived as the directory of realpath(/proc/self/exe)); the cwd comparison was removed.",
+  "A-004": "Normal reference runs are partial/cycle-cap at 110000 (accepted); xverse_trace_probe gated by XVERSE_TRACE_PROBE=1; contract notes for A1I-05/06, path grammar, close without a session."
+ },
+ "studioBundleNote": "Studio currently consumes build/rtl-verification/bundles/m0-final (qualification 20261128T101923Z-db0316dd, provenance commit 0f7a50b3b), which was neither modified nor deleted. Because run.py, the adapter and the capture template changed, the new trace-off bundle m2r1-none has a new build identity (model, template and source digests differ). It supersedes m0-final only if and when Studio is re-pointed (orchestrator decision). The vcd bundle m2r1-vcd needs Studio M2 trace admission (traceFormats vcd, STV-T007) before use.",
+ "testCounts": {
+  "qualify-none": {
+   "build": 2,
+   "rtl": 6,
+   "runner": 10,
+   "robot": 2,
+   "direct-capture": 7,
+   "package-validator": 8,
+   "supplementary direct-regression": 23
+  },
+  "qualify-vcd": {
+   "build": 2,
+   "rtl": 6,
+   "runner": 10,
+   "robot": 2,
+   "direct-capture": 7,
+   "package-validator": 8,
+   "trace": 8,
+   "supplementary direct-regression": 23
+  },
+  "pytest-directory-order": "56 passed in 91.79s (0:01:31)",
+  "pytest-evidence-order": "56 passed in 90.21s (0:01:30)",
+  "composition": "10 runner + 8 package + 30 direct-capture + 8 trace, none skipped"
+ },
+ "reviewFindings": {
+  "source": "${VSDX_ROOT}/evidence/reviews/rv-t005-review-round1.md (0 Blocker / 4 Major / 8 Nit)",
+  "dispositions": {
+   "R5-01": "Repaired (renode_adapter.cpp open_command_directory/runtime_root); test in test_trace_disabled_equivalence: nested and equal fake runtime root (copied interpreter) and symlink component refused with no file; same interpreter traces outside its root.",
+   "R5-02": "Cap unchanged per A-004; vcd build-receipt limitation states the partial/cycle-cap outcome and that the second snapshot's IP reads lie beyond the cap.",
+   "R5-03": "Repaired: probe returns 6 and creates nothing without XVERSE_TRACE_PROBE=1 (tested); probe uses the production directory derivation; limitation text mentions it.",
+   "R5-04": "Repaired: run_direct_case restores the previous child-subreaper state; the runner descendant test reaps a re-parented orphan; directory-order pytest recorded (command pytest-directory-order).",
+   "R5-05": "Repaired: native normal-run assertions require exactly partial/cycle-cap, lastCycle 110000, last timestamp 110000000 (direct-capture roster, trace equivalence, repeated close, malformed close).",
+   "R5-06": "Repaired: ~Session clears the global hook; start() idempotent; repeated Init() opens no second directory. Not natively testable (Renode calls Init once).",
+   "R5-07/R5-10/R5-11": "Documented by the orchestrator in contracts/runtime-and-evidence.md (97bc52dd8); no code change.",
+   "R5-08": "Cross-task edits: tests/test_direct_capture.py, tests/test_package.py (r0) and tests/test_runner.py (r1, R5-04 only) are RV-T004-owned; record in RV-T005 traceability (orchestrator).",
+   "R5-09/R5-12": "Records and acceptance presentation: orchestrator."
+  },
+  "independentReview": "NOT_RUN for this successor; a separate read-only review is required before acceptance."
+ },
+ "portableTransformation": "Host prefixes replaced (longest first) by ${QUALIFICATION} (the qualification directory of that file), ${BUILD}, ${RENODE_ROOT}, ${RVI_ROOT}, ${REPO}, ${TMP}, ${VSDX_ROOT}, ${HOME}; original size/hash retained per file. Binary copies and VCD waveforms are omitted with their original size/hash; one VCD is retained xz-compressed.",
+ "retained": "retention-manifest.json lists every retained file (original and retained size/hash) and every omitted file (original size/hash and reason).",
+ "limitations": [
+  "Native qualification only; Studio trace admission, display, download and RV-AC16 Studio clauses remain NOT_RUN.",
+  "Amendments A-003 and A-004 are author-accepted under the autonomy instruction and await user acceptance.",
+  "Normal reference runs are partial (cycle-cap) under the reviewed 110000 bound.",
+  "close-incomplete is defined but no exercised path produced it.",
+  "Probe cases use a test-only exported function of the trace-capable model with caller caps; native Renode cases use the production caps.",
+  "Single host, single measurement of timing and the extracted runtime library digest."
+ ]
+}

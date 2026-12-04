@@ -1,0 +1,9 @@
+:name: X-Verse M55/APB3 reference direct capture (fixed template v1)
+:description: Loads the staged platform, native RTL model and firmware, then hands control to the fixed in-process capture script. No Robot, monitor port, GUI or network bridge is used.
+
+mach create "m55-rtl-reference"
+using sysbus
+machine LoadPlatformDescription @%%PLATFORM_PATH%%
+ip SimulationFilePathLinux @%%MODEL_PATH%%
+sysbus LoadELF @%%FIRMWARE_PATH%%
+include @%%CAPTURE_SCRIPT_PATH%%

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="1" skipped="1" tests="8" time="0.030" timestamp="2026-11-28T21:04:53.296422+00:00" hostname="host-redacted"><testcase classname="tests.pkg_a.test_same" name="test_same_name" time="0.000" /><testcase classname="tests.pkg_b.test_same" name="test_same_name" time="0.000" /><testcase classname="tests.test_collect" name="test_collected" time="0.000" /><testcase classname="tests.test_k" name="test_known_failure" time="0.000"><failure message="AssertionError: assert 'PROFILE_UNRESOLVED' == 'CAPABILITY_UNSUPPORTED'&#10;  &#10;  - CAPABILITY_UNSUPPORTED&#10;  + PROFILE_UNRESOLVED">def test_known_failure():
+        if CASE == "xfail-hide":
+            pytest.xfail("hidden")
+        if CASE == "known-passes":
+            return
+        if CASE == "location-shift":
+            assert 'PROFILE_UNRESOLVED' == 'CAPABILITY_UNSUPPORTED'
+&gt;       assert 'PROFILE_UNRESOLVED' == 'CAPABILITY_UNSUPPORTED'
+E       AssertionError: assert 'PROFILE_UNRESOLVED' == 'CAPABILITY_UNSUPPORTED'
+E         
+E         - CAPABILITY_UNSUPPORTED
+E         + PROFILE_UNRESOLVED
+
+tests/test_k.py:21: AssertionError</failure></testcase><testcase classname="tests.test_k" name="test_pass_a" time="0.000"><error message="failed on setup with &quot;RuntimeError: fixture setup failed&quot;">@pytest.fixture
+    def maybe_broken():
+        if CASE == "setup-error":
+&gt;           raise RuntimeError("fixture setup failed")
+E           RuntimeError: fixture setup failed
+
+tests/test_k.py:11: RuntimeError</error></testcase><testcase classname="tests.test_k" name="test_skip_known" time="0.000"><skipped type="pytest.skip" message="known skip">&lt;selftest&gt;/tests/test_k.py:31: known skip</skipped></testcase><testcase classname="tests.test_k" name="test_xpass_probe" time="0.000" /><testcase classname="tests.test_k.TestKlass" name="test_method" time="0.000" /></testsuite></testsuites>

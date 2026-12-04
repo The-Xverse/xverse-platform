@@ -1,0 +1,32 @@
+{
+ "schemaVersion": "1.0",
+ "amendment": "A-001",
+ "scope": "Bounded measurements supporting the closed child environment; exploratory, not qualification or acceptance.",
+ "host": "Linux x86_64 Ubuntu 22.04; Renode 1.17.0+20260907gitf1dd1b4af portable (archive sha256 4ba7c68b...), cache-free runtime of 1898 files",
+ "probeScript": "self-quitting resc: load platform.repl, libVtop.so, firmware.elf; RunFor 0.1; read 0x20000000 via in-process Python to a file; quit. NOT the normative capture/wait/stop recipe.",
+ "measurements": [
+  {
+   "id": "E1",
+   "environment": "inherited host environment (M0 native harness, RV-T004)",
+   "observation": "apphost opens a listening Unix-domain .NET diagnostics socket unless DOTNET_EnableDiagnostics=0; with it, zero sockets over ~23 /proc inspections per direct case (normative recipe).",
+   "source": "RV-T004 qualification evidence and harness observations"
+  },
+  {
+   "id": "E2",
+   "environment": "env -i DOTNET_EnableDiagnostics=0 HOME=<private> XVERSE_TRACE_MODE=none",
+   "observation": "mailbox 0x600d600d (firmware PASS), exit 0; strace: 0 socket(), 0 connect(), 1 execve (renode); writes HOME/.config/renode/{config,config.lock,history} and /tmp/renode-<pid>/<uuid>.tmp (shared /tmp). The shared-/tmp path is /tmp/renode-<child pid>/ (the child pid of the launched apphost).",
+   "source": "loop29 evidence/a001-measurements/strace.log"
+  },
+  {
+   "id": "E3",
+   "environment": "env -i DOTNET_EnableDiagnostics=0 HOME=<private> TMPDIR=<private> XVERSE_TRACE_MODE=none",
+   "observation": "mailbox 0x600d600d, exit 0; strace: 0 socket(), 0 connect(), 1 execve; all writes confined to HOME (13057 bytes: config, config.lock, history with monitor commands incl. absolute paths) and TMPDIR (renode-<pid>/<uuid>.tmp, 1575616 bytes, a Renode-shipped native library extracted and then loaded; not the RTL model). After the probe's normal quit (exit 0) the extracted file was still present and strace showed no unlink of it; the native harness can therefore observe it after a normal release. Extracted file SHA-256 2e0950d917a7adf862c57907231caa53b28a39590d261c93fd966fb660a4d8ac (1575616 bytes).",
+   "source": "loop29 evidence/a001-measurements/strace2.log"
+  }
+ ],
+ "limits": [
+  "E2/E3 used the self-quitting probe, not the capture/wait/stop recipe",
+  "trace mode vcd not measured (M2)",
+  "single host and run"
+ ]
+}
