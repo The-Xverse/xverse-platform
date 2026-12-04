@@ -1,0 +1,75 @@
+{
+  "apiVersion": "xverse.io/xdl/v1alpha1",
+  "kind": "System",
+  "metadata": {
+    "namespace": "org.xverse.studio.rtl-dev",
+    "name": "m55-reference",
+    "version": "1.0.0",
+    "provenance": {
+      "source": "urn:xverse:verification:m55-apb3-reference:v1",
+      "revision": "1.0",
+      "maturity": "prototype",
+      "limitations": [
+        "Developer session only; exploratory observations, never a verification verdict.",
+        "Static compilation is not execution or runtime acceptance."
+      ]
+    }
+  },
+  "spec": {
+    "nodes": [
+      {
+        "id": "mcu",
+        "roles": [
+          "firmware-rtl-reference"
+        ]
+      }
+    ],
+    "componentInstances": [
+      {
+        "id": "firmware",
+        "componentRef": {
+          "apiVersion": "xverse.io/xdl/v1alpha1",
+          "kind": "Component",
+          "namespace": "org.xverse.studio.rtl-dev",
+          "name": "reference-firmware"
+        },
+        "nodeId": "mcu"
+      }
+    ],
+    "devices": [
+      {
+        "id": "cpu",
+        "nodeId": "mcu",
+        "capabilities": [
+          "cortex-m55-functional"
+        ],
+        "supportedRealizationClasses": [
+          "simulated"
+        ]
+      },
+      {
+        "id": "ip",
+        "nodeId": "mcu",
+        "capabilities": [
+          "reference-apb3-rtl"
+        ],
+        "supportedRealizationClasses": [
+          "simulated"
+        ]
+      }
+    ],
+    "interfaces": [],
+    "endpoints": [],
+    "flows": [],
+    "timeDomains": [
+      {
+        "id": "host-observation",
+        "clockClass": "monotonic",
+        "epoch": "backend-task-entry",
+        "rate": "nanoseconds",
+        "monotonic": true
+      }
+    ],
+    "defaultTimeDomainId": "host-observation"
+  }
+}

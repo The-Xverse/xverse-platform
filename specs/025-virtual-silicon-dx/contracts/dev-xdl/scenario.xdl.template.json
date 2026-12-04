@@ -1,0 +1,123 @@
+{
+  "apiVersion": "xverse.io/xdl/v1alpha1",
+  "kind": "Scenario",
+  "metadata": {
+    "namespace": "org.xverse.studio.rtl-dev",
+    "name": "developer-session",
+    "version": "1.0.0",
+    "provenance": {
+      "source": "urn:xverse:verification:m55-apb3-reference:v1",
+      "revision": "1.0",
+      "maturity": "prototype",
+      "limitations": [
+        "Developer session only; exploratory observations, never a verification verdict.",
+        "Static compilation is not execution or runtime acceptance."
+      ]
+    }
+  },
+  "spec": {
+    "systemRef": {
+      "apiVersion": "xverse.io/xdl/v1alpha1",
+      "kind": "System",
+      "namespace": "org.xverse.studio.rtl-dev",
+      "name": "m55-reference"
+    },
+    "deploymentRef": {
+      "apiVersion": "xverse.io/xdl/v1alpha1",
+      "kind": "Deployment",
+      "namespace": "org.xverse.studio.rtl-dev",
+      "name": "local-reference"
+    },
+    "initialConditions": {
+      "reset": "reference-contract",
+      "sessionKind": "{{SESSION_KIND}}"
+    },
+    "steps": [
+      {
+        "id": "run-developer-session",
+        "actionKind": "start",
+        "targetRef": {
+          "apiVersion": "xverse.io/xdl/v1alpha1",
+          "kind": "System",
+          "namespace": "org.xverse.studio.rtl-dev",
+          "name": "m55-reference",
+          "element": "cpu"
+        },
+        "timeDomainId": "host-observation",
+        "schedule": {
+          "at": 0,
+          "unit": "ns"
+        },
+        "action": {
+          "operation": "run-developer-session"
+        },
+        "extensions": {
+          "io.xverse.experiment": {
+            "schemaVersion": "0.1",
+            "kind": "step-intent",
+            "target": {
+              "apiVersion": "xverse.io/xdl/v1alpha1",
+              "kind": "Scenario",
+              "namespace": "org.xverse.studio.rtl-dev",
+              "name": "developer-session",
+              "element": "run-developer-session"
+            },
+            "phase": "start",
+            "dependsOn": [],
+            "parameters": []
+          }
+        }
+      }
+    ],
+    "observers": [
+      {
+        "id": "developer-observation",
+        "targetRef": {
+          "apiVersion": "xverse.io/xdl/v1alpha1",
+          "kind": "System",
+          "namespace": "org.xverse.studio.rtl-dev",
+          "name": "m55-reference",
+          "element": "firmware"
+        },
+        "timeDomainId": "host-observation",
+        "samplingIntent": "Read the four RAM mailbox words once when the session ends; no MMIO address is read.",
+        "payloadSchema": "urn:xverse:dx-observation:1.0",
+        "unitSemantics": "unsigned-32-bit-words",
+        "evidenceSinkRef": "urn:xverse:dx-argus:1.0"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "developer-observation-record",
+        "observerIds": [
+          "developer-observation"
+        ],
+        "calculationRef": "urn:xverse:development:no-assessment:v1",
+        "unitSemantics": "observation-only",
+        "acceptance": "Exploratory observation only; no firmware verdict or case assessment is computed."
+      }
+    ],
+    "acceptanceIntent": "Exploratory developer session; it never produces a verification verdict."
+  },
+  "extensions": {
+    "io.xverse.experiment": {
+      "schemaVersion": "0.1",
+      "kind": "scenario-intent",
+      "target": {
+        "apiVersion": "xverse.io/xdl/v1alpha1",
+        "kind": "Scenario",
+        "namespace": "org.xverse.studio.rtl-dev",
+        "name": "developer-session"
+      },
+      "seed": {
+        "value": 0,
+        "unitSemantics": "fixed-no-random-stimulus"
+      },
+      "parameters": "{{SESSION_PARAMETERS}}",
+      "fidelityLimitations": [
+        "CPU instruction model is not cycle-accurate.",
+        "No mapping between host, requested virtual time and RTL cycles."
+      ]
+    }
+  }
+}

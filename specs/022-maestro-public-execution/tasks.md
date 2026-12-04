@@ -43,3 +43,14 @@ and3CTest, with the same9SDKmodules, source/test fingerprint and native artifact
 All5 unrelated original local entries remain unchanged. This records integration,
 not publication. T07 actual Studio/Autoverse remains open; the full goal is active.
 Evidence: docs/engineering/maestro-public/evidence/main/verification.json.
+
+2026-12-03 MPX-T04/T08 scoped successor. The Stop-during-launch check now
+synchronizes on the acquired child and verifies cancellation, released cleanup
+and an inert same-key retry. The [owning amendment](verification-amendment-dx11-am-02.md)
+records the earlier three-second failure and the paired verification conditions.
+
+2026-12-03 MPX-T04/T08 owning fixture follow-up. The
+[readiness publication amendment](verification-amendment-dx11-am-04.md)
+requires complete child output at the readiness name and a measured
+running Start before the unknown-cleanup retirement check. The counted
+E-37b outcome and controlled reproductions are retained in the 025 record.

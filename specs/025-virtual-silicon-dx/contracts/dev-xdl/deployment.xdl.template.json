@@ -1,0 +1,192 @@
+{
+  "apiVersion": "xverse.io/xdl/v1alpha1",
+  "kind": "Deployment",
+  "metadata": {
+    "namespace": "org.xverse.studio.rtl-dev",
+    "name": "local-reference",
+    "version": "1.0.0",
+    "provenance": {
+      "source": "urn:xverse:verification:m55-apb3-reference:v1",
+      "revision": "1.0",
+      "maturity": "prototype",
+      "limitations": [
+        "Developer session only; exploratory observations, never a verification verdict.",
+        "Static compilation is not execution or runtime acceptance."
+      ]
+    }
+  },
+  "spec": {
+    "systemRef": {
+      "apiVersion": "xverse.io/xdl/v1alpha1",
+      "kind": "System",
+      "namespace": "org.xverse.studio.rtl-dev",
+      "name": "m55-reference"
+    },
+    "targets": [
+      {
+        "id": "rtl-process-target",
+        "targetClass": "process",
+        "capabilities": [
+          "developer-renode-verilator"
+        ],
+        "lifecycle": {
+          "prepare": "rtl-developer-prepare",
+          "ready": "rtl-developer-ready",
+          "start": "rtl-developer-start",
+          "stop": "rtl-developer-stop",
+          "failure": "rtl-developer-failure",
+          "ownership": "original-public-maestro-service"
+        }
+      }
+    ],
+    "artifacts": [
+      {
+        "id": "firmware",
+        "artifactKind": "firmware",
+        "version": "1.0.0",
+        "sourceRef": "{{FIRMWARE_URI}}",
+        "digest": "{{FIRMWARE_DIGEST}}",
+        "maturity": "prototype"
+      },
+      {
+        "id": "model",
+        "artifactKind": "model",
+        "version": "1.0.0",
+        "sourceRef": "{{MODEL_URI}}",
+        "digest": "{{MODEL_DIGEST}}",
+        "maturity": "prototype"
+      },
+      {
+        "id": "hdk",
+        "artifactKind": "data",
+        "version": "1.0.0",
+        "sourceRef": "{{HDK_URI}}",
+        "digest": "{{HDK_MANIFEST_DIGEST}}",
+        "maturity": "prototype"
+      }
+    ],
+    "bindings": [
+      {
+        "id": "cpu-binding",
+        "logicalRef": {
+          "apiVersion": "xverse.io/xdl/v1alpha1",
+          "kind": "System",
+          "namespace": "org.xverse.studio.rtl-dev",
+          "name": "m55-reference",
+          "element": "cpu"
+        },
+        "realizationClass": "simulated",
+        "targetId": "rtl-process-target",
+        "artifactIds": [
+          "firmware",
+          "model",
+          "hdk"
+        ],
+        "lifecycle": {
+          "prepare": "rtl-developer-prepare",
+          "ready": "rtl-developer-ready",
+          "start": "rtl-developer-start",
+          "stop": "rtl-developer-stop",
+          "failure": "rtl-developer-failure",
+          "ownership": "original-public-maestro-service"
+        },
+        "extensions": {
+          "io.xverse.experiment": {
+            "schemaVersion": "0.1",
+            "kind": "realization-intent",
+            "target": {
+              "apiVersion": "xverse.io/xdl/v1alpha1",
+              "kind": "Deployment",
+              "namespace": "org.xverse.studio.rtl-dev",
+              "name": "local-reference",
+              "element": "cpu-binding"
+            },
+            "delivery": "staged"
+          }
+        }
+      },
+      {
+        "id": "firmware-binding",
+        "logicalRef": {
+          "apiVersion": "xverse.io/xdl/v1alpha1",
+          "kind": "System",
+          "namespace": "org.xverse.studio.rtl-dev",
+          "name": "m55-reference",
+          "element": "firmware"
+        },
+        "realizationClass": "simulated",
+        "targetId": "rtl-process-target",
+        "artifactIds": [
+          "firmware"
+        ],
+        "lifecycle": {
+          "prepare": "rtl-developer-prepare",
+          "ready": "rtl-developer-ready",
+          "start": "rtl-developer-start",
+          "stop": "rtl-developer-stop",
+          "failure": "rtl-developer-failure",
+          "ownership": "original-public-maestro-service"
+        },
+        "extensions": {
+          "io.xverse.experiment": {
+            "schemaVersion": "0.1",
+            "kind": "realization-intent",
+            "target": {
+              "apiVersion": "xverse.io/xdl/v1alpha1",
+              "kind": "Deployment",
+              "namespace": "org.xverse.studio.rtl-dev",
+              "name": "local-reference",
+              "element": "firmware-binding"
+            },
+            "delivery": "staged"
+          }
+        }
+      },
+      {
+        "id": "ip-binding",
+        "logicalRef": {
+          "apiVersion": "xverse.io/xdl/v1alpha1",
+          "kind": "System",
+          "namespace": "org.xverse.studio.rtl-dev",
+          "name": "m55-reference",
+          "element": "ip"
+        },
+        "realizationClass": "simulated",
+        "targetId": "rtl-process-target",
+        "artifactIds": [
+          "model"
+        ],
+        "lifecycle": {
+          "prepare": "rtl-developer-prepare",
+          "ready": "rtl-developer-ready",
+          "start": "rtl-developer-start",
+          "stop": "rtl-developer-stop",
+          "failure": "rtl-developer-failure",
+          "ownership": "original-public-maestro-service"
+        },
+        "extensions": {
+          "io.xverse.experiment": {
+            "schemaVersion": "0.1",
+            "kind": "realization-intent",
+            "target": {
+              "apiVersion": "xverse.io/xdl/v1alpha1",
+              "kind": "Deployment",
+              "namespace": "org.xverse.studio.rtl-dev",
+              "name": "local-reference",
+              "element": "ip-binding"
+            },
+            "delivery": "staged"
+          }
+        }
+      }
+    ],
+    "readiness": {
+      "requiredConditions": [
+        "developer-hdk-enrolled",
+        "admitted-developer-firmware",
+        "execution-capacity-available"
+      ],
+      "failurePolicy": "fail-fast"
+    }
+  }
+}

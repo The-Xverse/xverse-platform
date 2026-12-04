@@ -40,7 +40,9 @@ from pathlib import Path
 data=json.load(sys.stdin)
 parameters={p["id"]:p["value"] for p in data["parameters"]}
 data["result"]=data["initial"]["sample-count"]*parameters["gain"] if parameters["enabled"] else 0
-Path("consumed.json").write_text(json.dumps(data))
+pending = Path("consumed.tmp")
+pending.write_text(json.dumps(data))
+pending.replace("consumed.json")
 while True: time.sleep(.05)
 ''')
         executable = Path(sys.executable).resolve()
@@ -383,37 +385,40 @@ def test_permit_expiry_triggers_owned_cleanup_without_a_browser(runtime):
 
 
 def test_stop_during_launch_never_advances_to_running_or_replays(runtime, monkeypatch):
-    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
     service, prepared, _, _, provider = runtime
-    launched = threading.Event()
-    release = threading.Event()
+    run_id = prepared.submission.run_id
     original = provider.dispatch
-    def paused(phase, configuration, context):
-        receipt = original(phase, configuration, context)
-        if phase.operation == 'start':
-            launched.set()
-            assert release.wait(timeout=2)
-        return receipt
-    monkeypatch.setattr(provider, 'dispatch', paused)
-    starts = []
-    stops = []
-    launch_thread = threading.Thread(target=lambda: starts.append(start(runtime)))
-    launch_thread.start()
-    try:
-        assert launched.wait(timeout=3)
-        current = service.read(prepared.submission.run_id)
-        stop_thread = threading.Thread(target=lambda: stops.append(service.stop(
-            prepared.submission.run_id, expected_version=current['stateVersion'])))
-        stop_thread.start()
-        assert service._runs[prepared.submission.run_id].cancel.wait(timeout=1)
-    finally:
-        release.set()
-        launch_thread.join(timeout=4)
-    stop_thread.join(timeout=4)
-    assert not launch_thread.is_alive() and not stop_thread.is_alive()
-    assert starts[0]['state'] == stops[0]['state'] == 'failed'
+    stop_future = None
+    cancel_observed = False
+
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        def stop_after_launch(phase, configuration, context):
+            nonlocal stop_future, cancel_observed
+            receipt = original(phase, configuration, context)
+            if phase.operation == 'start':
+                # The owned child exists and Start still holds the operation lock.
+                snapshot = service.read(run_id)
+                stop_future = executor.submit(service.stop, run_id, expected_version=snapshot['stateVersion'])
+                cancel_observed = service._runs[run_id].cancel.wait(
+                    timeout=max(0, context.deadline - time.monotonic()))
+            return receipt
+
+        monkeypatch.setattr(provider, 'dispatch', stop_after_launch)
+        started = start(runtime)
+        assert stop_future is not None, started
+        stopped = stop_future.result(timeout=5)
+
+    assert cancel_observed
+    assert started == stopped
+    assert stopped['state'] == 'failed' and stopped['cleanup'] == 'released'
+    assert stopped['failureCode'] == 'MPX-START-CANCELLED'
     assert provider.child.observe() == 'released'
     assert 'ready' not in provider.calls
+    calls = list(provider.calls)
+    assert start(runtime) == stopped
+    assert provider.calls == calls
 
 
 def test_root_replacement_keeps_cleanup_and_evidence_in_original_directory(runtime, monkeypatch):
