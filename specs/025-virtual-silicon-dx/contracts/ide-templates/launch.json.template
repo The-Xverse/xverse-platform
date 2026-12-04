@@ -1,0 +1,28 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "X-Verse DX: attach (M55 + RTL reference HDK)",
+      "type": "cortex-debug",
+      "request": "attach",
+      "servertype": "external",
+      "gdbTarget": "{{GDB_SOCKET_PATH}}",
+      "executable": "${workspaceFolder}/.xverse-dx/session/firmware.elf",
+      "cwd": "${workspaceFolder}",
+      "armToolchainPath": "{{ARM_TOOLCHAIN_DIR}}",
+      "toolchainPrefix": "arm-none-eabi",
+      "debuggerArgs": ["-nx", "-iex", "set remotetimeout 30"],
+      "overrideAttachCommands": [],
+      "postAttachCommands": ["set mem inaccessible-by-default on", "mem 0x00000000 0x00010000 rw", "mem 0x20000000 0x20010000 rw", "monitor start"],
+      "overrideRestartCommands": ["echo xverse-dx: restart is not supported in a developer session; the target was NOT reset. Stop debugging and press F5 for a new session.\\n"],
+      "overrideResetCommands": ["echo xverse-dx: reset is not supported in a developer session; the target was NOT reset. Stop debugging and press F5 for a new session.\\n"],
+      "breakAfterReset": true,
+      "liveWatch": {"enabled": false},
+      "rttConfig": {"enabled": false},
+      "swoConfig": {"enabled": false},
+      "showDevDebugOutput": "none",
+      "preLaunchTask": "xverse-dx: debug session",
+      "postDebugTask": "xverse-dx: stop session"
+    }
+  ]
+}

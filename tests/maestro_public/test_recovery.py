@@ -156,6 +156,7 @@ def test_actual_failed_start_and_failed_writer_are_eligible_only_after_compensat
 def test_unknown_cleanup_cannot_be_retired(runtime):
     old, prepared, _, _, provider = runtime
     running = start(runtime)
+    assert running["state"] == "running", running
     provider.unknown_cleanup = True
     result = old.stop(
         prepared.submission.run_id, expected_version=running["stateVersion"]

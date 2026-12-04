@@ -2,6 +2,26 @@
   "feature": "022-maestro-public-execution",
   "status": "platform_boundary_accepted_studio_goal_open",
   "baseline": "7fab6a290c3731533c2b88517158055c768b9d4e",
+  "verification_amendments": [
+    {
+      "finding": "DX11-AM-02",
+      "record": "verification-amendment-dx11-am-02.md",
+      "tasks": ["MPX-T04", "MPX-T08"],
+      "requirements": ["MPX-FR-005", "MPX-FR-008"],
+      "acceptance": ["AC-03", "AC-05", "AC-06"],
+      "test": "tests/maestro_public/test_runtime.py::test_stop_during_launch_never_advances_to_running_or_replays",
+      "delivery_evidence": "specs/025-virtual-silicon-dx/review.md"
+    },
+    {
+      "finding": "DX11-AM-04",
+      "record": "verification-amendment-dx11-am-04.md",
+      "tasks": ["MPX-T04", "MPX-T08"],
+      "requirements": ["MPX-FR-005", "MPX-FR-008"],
+      "acceptance": ["AC-03", "AC-05", "AC-06"],
+      "test": "tests/maestro_public/test_recovery.py::test_unknown_cleanup_cannot_be_retired",
+      "delivery_evidence": "specs/025-virtual-silicon-dx/evidence/dx-t011-e38/"
+    }
+  ],
   "authorization": {
     "date": "2026-10-29",
     "source": "User explicitly selected Authorize scoped platform work in response to the ADR-0034 execution-interface scope",

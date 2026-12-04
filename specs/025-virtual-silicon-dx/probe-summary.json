@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "1.0",
+  "scope": "DX-T002 bounded feasibility probes (exploratory; NOT acceptance; no product code)",
+  "date": "2026-11-27",
+  "renode": "1.17.0+20260907gitf1dd1b4af (archive sha256 4ba7c68b...)",
+  "gdb": "GNU gdb (Arm GNU Toolchain 14.2.Rel1) 15.2.90.20241130-git",
+  "probes": [
+    {
+      "id": "P1-gdb-bind",
+      "question": "Where does pinned Renode StartGdbServer bind?",
+      "observed": "LISTEN 0.0.0.0:3333 (IPv4 wildcard) owned by the renode process; no address parameter exists (StartGdbServer port [autostart] [cluster]).",
+      "consequence": "D-DX05 fail-closed: default listener is a wildcard exposure; DX2 cannot use it on the host network namespace."
+    },
+    {
+      "id": "P2-unprivileged-isolation",
+      "question": "Is unprivileged network isolation available?",
+      "observed": "unshare -rn and bwrap --unshare-net both work; bwrap brings up lo (127.0.0.1/::1) inside; apparmor_restrict_unprivileged_userns=0."
+    },
+    {
+      "id": "P3-isolated-attach",
+      "question": "Can host GDB attach to a network-isolated Renode stub without any host TCP listener?",
+      "method": "bwrap --unshare-net --unshare-pid --die-with-parent; inside: socat UNIX-LISTEN:<0700 $XDG_RUNTIME_DIR dir>/gdb.sock,mode=600 -> TCP 127.0.0.1:3333; Renode StartGdbServer 3333 false; host: arm-none-eabi-gdb -nx 'target extended-remote <socket path>'",
+      "observed": "host ss shows no :3333 listener; socket dir 700, socket 600 same user; before 'monitor start' pc=0x0 (no firmware executed); break main + monitor start + continue -> Breakpoint 1, main () main.c:72; detach ok; SIGTERM to bwrap left no renode process.",
+      "limits": [
+        "socat is a second in-sandbox process (descendant) -> needs a reviewed dev-lane ownership design (sandbox as owned direct child, PID namespace teardown)",
+        "Unix socket path must be <108 bytes",
+        "Renode needs a writable private HOME (config.lock)",
+        "user ~/.gdbinit loads Python unsupported by this GDB -> generated configs must not rely on it (-nx)",
+        "Cortex-Debug unix-socket gdbTarget support NOT yet verified",
+        "pause/RTL-time qualification, IRQ, MMIO side effects NOT probed"
+      ]
+    },
+    {
+      "id": "P4-pause-and-mmio-side-effects",
+      "question": "Does a GDB CPU halt also freeze RTL time, is an IRQ lost, and are debugger MMIO reads side-effect free?",
+      "method": "Isolated stub as P3; break after first START write (main.c:90); read STATUS 0x40000010 before/after 2 s wall sleep, then repeated debugger reads; break after START|IRQ_EN (main.c:124) and IP_IRQHandler; 2 s wall sleep; continue.",
+      "observed": {
+        "haltWallTime": "STATUS=0x1 (BUSY) immediately and after 2 s wall while halted -> no wall-clock-driven RTL progress",
+        "debuggerReads": "3rd debugger read of STATUS returned 0x2 (DONE) and pending=1 while CPU still halted -> each debugger APB read advances the RTL clock (8-edge computation completed by debug reads alone)",
+        "irq": "irq_count stayed 0 across 2 s halt; on continue IP_IRQHandler entered with pending=0x1 -> IRQ not lost in this run"
+      },
+      "consequence": "DX-FR-008/D-DX06 hazard confirmed: debugger memory reads in the IP aperture are NOT side-effect free with respect to DUT time; generated IDE profile must disable peripheral/SVD/live-watch reads of 0x40000000-0x400000ff and Studio must never read MMIO; pause qualification (DX-AC09) must use RAM sentinels or explicitly labelled intentional reads. Single run, reference IP only; not a qualification."
+    },
+    {
+      "id": "P5-cortex-debug-external-attach",
+      "question": "Does Cortex-Debug 1.12.1 external-server attach work against the isolated Unix-socket stub?",
+      "artifact": {
+        "extension": "marus25.cortex-debug 1.12.1 (Open VSX latest stable; 1.13.0-pre6 is pre-release)",
+        "vsixSha256": "f315306b5d964c1e40d2802fdf8aa2ec86c62c0a73477d46964666a8381da71f"
+      },
+      "sourceInspection": "ExternalServerController: initCommands=['target-select extended-remote ${gdbTarget}']; attachCommands=['monitor halt']; launchCommands=download + 'monitor reset halt'; restartCommands=['monitor reset halt']; no server executable.",
+      "observed": "Replaying that MI sequence with arm-none-eabi-gdb --interpreter=mi2 -nx and gdbTarget=<unix socket path>: ^connected, stop at vectors pc=0; 'monitor halt' and 'monitor reset halt' return ^done; break main + monitor start + exec-continue -> breakpoint-hit pc=0x128.",
+      "consequence": "Template must use request=attach (never launch: it downloads/resets), set overrideAttachCommands/overrideRestartCommands to [] (or safe equivalents), disable restart, no svdFile/liveWatch; gdbTarget may be the per-session Unix socket path. Real VS Code + Cortex-Debug F5 still NOT_RUN; GDB/MI replay is a secondary proof only."
+    },
+    {
+      "id": "P6-inprocess-unix-forwarder",
+      "question": "Can the Unix-socket bridge run inside Renode's in-process Python (no socat, one runtime process)?",
+      "method": "Renode in bwrap --unshare-net --unshare-pid --die-with-parent with DOTNET_EnableDiagnostics=0; resc 'include @fwd2.py' starts a background .NET thread: UnixDomainSocketEndPoint listener (mode set 0600 via File.SetUnixFileMode) in a 0700 $XDG_RUNTIME_DIR dir, forwarding each accepted connection to 127.0.0.1:3333 inside the netns.",
+      "observed": "First attempts failed with ImportError until clr.AddReference('System.Net.Sockets'/'System.Net.Primitives'); then socket 600 / dir 700; host GDB break main -> hit main.c:72, pc=0x128; no host :3333 listener; process tree outer bwrap -> bwrap(ns init) -> renode only; SIGTERM to outer bwrap left no renode.",
+      "consequence": "Removes the unpinned socat dependency. Dev lane still needs a reviewed ownership design because the owned direct child is bwrap, not the Renode apphost (formal D03 single-apphost rule stays untouched). Listener is single-client (Listen(1)) but the forwarder accepts sequential connections; single-client policy must be enforced and tested (DX-FR-006)."
+    },
+    {
+      "id": "P7-oi2-oi4",
+      "question": "Do the exact 025 debug-session bwrap argv and a background-thread monitor.Parse('quit') work under the closed A-001 environment?",
+      "method": "env -i with exactly DOTNET_EnableDiagnostics=0, HOME, TMPDIR (private 0700), XVERSE_TRACE_MODE=none; bwrap --unshare-user --unshare-pid --unshare-net --unshare-ipc --unshare-uts --die-with-parent --new-session --ro-bind / / --dev /dev --proc /proc --bind <cpu> <cpu> --bind <sockdir> <sockdir> --chdir <cpu> renode ... run.resc; resc loads final M0 bundle firmware/model, StartGdbServer 3333 false, in-process Unix-socket forwarder, and a background .NET thread that waits for stop.json then calls monitor.Parse('quit').",
+      "observed": "socket mode 600; process tree outer bwrap -> bwrap init -> renode (3 processes); host arm-none-eabi-gdb -nx via socket: break main, monitor start, continue -> Breakpoint 1 main pc=0x128; after writing stop.json the stopper saw it and the sandbox exited cooperatively in 60 ms with bwrap exit 0; no renode left; no stopper exception.",
+      "consequence": "Closes 025 OI-2 (argv runs as specified) and OI-4 (cooperative quit from a background thread works) for this host; still exploratory, not acceptance."
+    },
+    {
+      "id": "P8-argv-v11",
+      "question": "Does the 025 v1.1 debug argv (adds --tmpfs /tmp and --tmpfs $XDG_RUNTIME_DIR before binding the socket directory) work?",
+      "observed": "Under the closed A-001 environment with the final M0 bundle: socket 0600 visible to the host after the bind under the tmpfs runtime dir; break main hit (pc 0x128); stop.json -> cooperative exit, bwrap exit 0.",
+      "consequence": "The v1.1 argv runs as specified on this host; exploratory, not acceptance (DX-T006 NS-01 qualifies)."
+    },
+    {
+      "id": "P9-predecessor-verification-cost",
+      "question": "How long does the public SDK take to verify retired predecessor claims (start-time check, inspect_recovery, retire_released) as the number of claims in one service root grows?",
+      "observed": "SDK test fixture provider (OwnedProvider, tiny Argus sources), installed SDK recovery.py/runtime.py byte-identical to the Studio pin ba3439a7: 127 released claims; per-claim verified() ~3.3 ms, linear (64 -> 0.209 s, 127 -> 0.415 s); inspect_recovery <= 3.5 ms; retire_released <= 50 ms; retiring all 127 took 1.84 s; one start with 127 verified predecessors took 1.05 s end to end. Host: Linux 6.8.0-149-generic x86_64, 32 CPUs, Python 3.13.13.",
+      "consequence": "Exploratory single measurement, not acceptance. Successor 4 avoids predecessor verification entirely (per-launch dev runtime roots, design.md D-DX19); the measurement is retained as the evidence that motivated that choice.",
+      "artifacts": {
+        "probes/p9/test_p9_predecessor_cost.py": "b109cd0b1e3f458d2fedc978f1796aded278fdb695c793ef0419773c85358879",
+        "probes/p9/result.json": "f407ad87d10108f7e5aad8092e93b2ad4caa5873e69c93ae63042cae749fb32a"
+      }
+    },
+    {
+      "id": "P10-dev-xdl-static",
+      "question": "Do the five dev XDL templates (contracts/dev-xdl/) compile under the registered experiment-lite profile alone, for both session kinds?",
+      "observed": "compile_experiment_sources (xverse_xdl source identical between the Studio pin ba3439a7 and platform HEAD f351115f8) with xdl/profiles/experiment-lite-v0.1.schema.json (sha256 a2123b33...) only: valid, no diagnostics, for run and debug parameter lists with synthetic digests.",
+      "consequence": "Static compilation only; no runtime, provider or Studio admission claimed. DP-01/DP-02 verify in Studio.",
+      "artifacts": {
+        "probes/p10/probe_devxdl.py": "a6960d5510689594b07dcf800290ebe5e04bc2d892318855c952768caecd3232",
+        "probes/p10/result.txt": "e75e9214cff49477449bbea349d6cef1c9729ba2cab835a2d2932a4f7332ede8"
+      }
+    }
+  ]
+}

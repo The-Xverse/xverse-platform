@@ -1,0 +1,7 @@
+# MPX-T04 and MPX-T08 stop during an admitted launch
+
+The 2026-12-03 continuation authorizes a focused repair for DX11-AM-02. The paired run at platform `ba1f2e845008b8f4449e6baad88b4fc96a074393` timed out at the fixture's three-second wait for its launch event. This wait counted thread scheduling, admission and preparation before the bounded phase under test. A controlled delay of 3.2 seconds before runtime entry reproduces the same assertion on that source. The original timing cause remains unestablished.
+
+The Python test `tests/maestro_public/test_runtime.py::test_stop_during_launch_never_advances_to_running_or_replays` shall request Stop from inside the acquired child's Start callback, through a separate future. It must observe the cancellation request while the Start phase is in flight, observe a shared failed outcome with released cleanup, and retry Start with the same idempotency key to verify zero further dispatch. Use the actual phase, permit and runtime budgets and preserve worker exceptions as test evidence. The allowed source change is limited to this fixture. Public execution and provider cleanup policies retain their existing contract.
+
+Verification links MPX-FR-005, MPX-FR-008 and AC-03/05/06 to the controlled delay, affected runtime tests and the full paired count. The REF-002 allocations in platform 025 retain their recorded dispositions. This amendment grants no live Autoverse or production execution.

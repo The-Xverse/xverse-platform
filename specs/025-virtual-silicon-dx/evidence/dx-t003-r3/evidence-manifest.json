@@ -1,0 +1,153 @@
+{
+ "schemaVersion": "xverse.dx-evidence/dx-t003-1",
+ "task": "DX-T003 successor r3",
+ "candidate": {
+  "platform": {
+   "branch": "feature/virtual-silicon-dx",
+   "codeCommit": "3057ef029b6f957c5c1a0db180cb1305d4b2a71f",
+   "predecessors": [
+    "49ea21868d21a26cfe34498df588156be952ceb4",
+    "b2bc72efc3f56026f7a8cc170ec684308c3a5ce3",
+    "e5e6d5ca0f3c94ea6ad949c4e313f17adfc3075e"
+   ],
+   "base": "67ae3c52b3e986f7171371558a5de54330bb1a1f",
+   "dirtyDiffDigest": null
+  }
+ },
+ "review": "evidence/reviews/dx-t003-review-round3.md (external to the repository; 0/1/2)",
+ "placeholders": {
+  "${SCRATCH}": "${VSDX_ROOT}/scratch/dx-t003"
+ },
+ "cases": [
+  "T3-1..T3-12",
+  "T3-6b",
+  "T3-6c (3)",
+  "T3-6d (2)",
+  "T3-6e",
+  "SW-1..SW-4"
+ ],
+ "commands": [
+  {
+   "id": "t3sw",
+   "description": "Done condition: T3-1..T3-12, T3-6b, T3-6c (3 variants), T3-6d (2 variants), T3-6e, SW-1..SW-4 on the clean successor r3 commit",
+   "workingDirectoryRole": "platform DX worktree root (${PLATFORM_DX_WT})",
+   "environmentAdditions": {
+    "VERILATOR_SRC": "${VSDX_ROOT}/src/verilator-5.032",
+    "PYTHONDONTWRITEBYTECODE": "1"
+   },
+   "result": "23 passed, 0 failed, 0 skipped",
+   "argv": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-rA",
+    "examples/rtl-cosim/virtual-hdk/tests/test_build_hdk.py",
+    "examples/rtl-cosim/virtual-hdk/tests/test_sample_workspace.py"
+   ],
+   "startedAt": "2026-11-28T21:11:37.116Z",
+   "finishedAt": "2026-11-28T21:11:48.910Z",
+   "elapsedSeconds": 11.794,
+   "timeoutSeconds": 1800.0,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/t3sw.stdout.log",
+    "originalSizeBytes": 3196,
+    "originalSha256": "sha256:98fbb9a84d65475f3e7bdd60579026ba26a47b7c3f14e8d4edd2627e4eaa7143",
+    "retainedSizeBytes": 3196,
+    "retainedSha256": "sha256:98fbb9a84d65475f3e7bdd60579026ba26a47b7c3f14e8d4edd2627e4eaa7143"
+   },
+   "stderr": {
+    "retained": "commands/t3sw.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  },
+  {
+   "id": "hdk-build",
+   "description": "Successor r3 HDK built from the final commit into the staging location (replaces the r2 staging output; build/virtual-hdk/ untouched)",
+   "workingDirectoryRole": "platform DX worktree root (${PLATFORM_DX_WT})",
+   "interpreter": ".venv/bin/python -> ${HOME}/.pyenv/versions/3.13.13/bin/python3.13 (sha256:9907c621375bc585b55087a939f30310d5bc6e3b6b15a986f734dc24077cf968), run with -I",
+   "result": "exit 0; hdkManifestDigest sha256:08262d0a74e3036cb10501e27951c8428895ea797b9bc471bc3ad1d9835f8eb6",
+   "argv": [
+    ".venv/bin/python",
+    "-I",
+    "examples/rtl-cosim/virtual-hdk/m55-apb3/build_hdk.py",
+    "--bundle",
+    "${PLATFORM_WT}/build/rtl-verification/bundles/m0-final",
+    "--formal-trust",
+    "${PLATFORM_WT}/build/rtl-verification/bundles/m0-final.trust-candidate.json",
+    "--renode-root",
+    "${RENODE_ROOT}",
+    "--hdk-version",
+    "1.0.0",
+    "--output",
+    "build/virtual-hdk-staging/m55-apb3-reference-hdk-1.0.0"
+   ],
+   "startedAt": "2026-11-28T21:12:00.299Z",
+   "finishedAt": "2026-11-28T21:12:00.764Z",
+   "elapsedSeconds": 0.465,
+   "timeoutSeconds": 600.0,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/hdk-build.stdout.log",
+    "originalSizeBytes": 495,
+    "originalSha256": "sha256:e0e9b1253839e52cda8e948faa595a6c737b7cc4d94c30166eaaefa89c7a3137",
+    "retainedSizeBytes": 293,
+    "retainedSha256": "sha256:bb7000e07e7cddd5c440ceaf5d60b09abf61daec800629d625c311c74ecfb19d"
+   },
+   "stderr": {
+    "retained": "commands/hdk-build.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  },
+  {
+   "id": "boundary-diff",
+   "description": "Done condition: git diff --exit-code <base> -- examples/rtl-cosim/m55-apb3 xdl src",
+   "workingDirectoryRole": "platform DX worktree root (${PLATFORM_DX_WT})",
+   "result": "exit 0, empty",
+   "argv": [
+    "git",
+    "diff",
+    "--exit-code",
+    "67ae3c52b3e986f7171371558a5de54330bb1a1f",
+    "--",
+    "examples/rtl-cosim/m55-apb3",
+    "xdl",
+    "src"
+   ],
+   "startedAt": "2026-11-28T21:12:00.795Z",
+   "finishedAt": "2026-11-28T21:12:00.860Z",
+   "elapsedSeconds": 0.065,
+   "timeoutSeconds": 60.0,
+   "timedOut": false,
+   "cancelled": false,
+   "exitCode": 0,
+   "stdout": {
+    "retained": "commands/boundary-diff.stdout.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "stderr": {
+    "retained": "commands/boundary-diff.stderr.log",
+    "originalSizeBytes": 0,
+    "originalSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retainedSizeBytes": 0,
+    "retainedSha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  }
+ ]
+}

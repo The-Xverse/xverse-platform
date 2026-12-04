@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "xverse-dx: debug session",
+      "type": "process",
+      "command": "{{XVERSE_DX}}",
+      "args": ["debug", "--workspace", "${workspaceFolder}", "--json"],
+      "dependsOn": ["{{BUILD_TASK_LABEL}}"],
+      "dependsOrder": "sequence",
+      "problemMatcher": [],
+      "presentation": {"reveal": "silent", "panel": "dedicated", "clear": true}
+    },
+    {
+      "label": "xverse-dx: stop session",
+      "type": "process",
+      "command": "{{XVERSE_DX}}",
+      "args": ["stop", "--workspace", "${workspaceFolder}", "--json"],
+      "problemMatcher": [],
+      "presentation": {"reveal": "silent", "panel": "dedicated", "clear": true}
+    }
+  ]
+}
