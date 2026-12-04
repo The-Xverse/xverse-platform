@@ -1,0 +1,480 @@
+{
+  "schemaVersion": "xverse.rtl-generated-script-identity-examples/1.0",
+  "status": "SYNTHETIC_HASH_ARITHMETIC_ONLY_NOT_EXECUTION_EVIDENCE_NOT_RUN",
+  "contractRef": "runtime-and-evidence.md#generated-script-identity",
+  "limitations": [
+    "All supplied script bytes are invented arithmetic fixtures; they are not a qualified or runnable native recipe.",
+    "The fixture manifest is not a new bundle member, retained evidence artifact, production path or persisted identity file.",
+    "Changing byte fixtures and recomputing a digest proves arithmetic only, not admissible rendering, original historical execution or native acceptance.",
+    "No private path is needed to reproduce this fixture. Actual script bytes may contain private paths and are not exported by the provenance contract."
+  ],
+  "canonicalization": "C(value) = json.dumps(value, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=False, allow_nan=False).encode(\"utf-8\"); no BOM or trailing newline. H(bytes) = \"sha256:\" + lowercase_hex(SHA256(bytes)). The schemaVersion literal is the only domain separator.",
+  "fixtureByteRule": "Strictly decode each canonical padded contentBase64 and require exact equality with utf8.encode(\"utf-8\"); escapes such as \\n and \\r represent their actual LF and CR bytes. Measure bytes, never the Base64 or JSON string representation.",
+  "originalRenderedFiles": [
+    {
+      "path": "capture.py",
+      "sizeBytes": 75,
+      "sha256": "sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd",
+      "utf8": "# SYNTHETIC capture fixture; not execution evidence\nRUN_ID = \"fixture-run\"\n",
+      "contentBase64": "IyBTWU5USEVUSUMgY2FwdHVyZSBmaXh0dXJlOyBub3QgZXhlY3V0aW9uIGV2aWRlbmNlClJVTl9JRCA9ICJmaXh0dXJlLXJ1biIK"
+    },
+    {
+      "path": "run.resc",
+      "sizeBytes": 72,
+      "sha256": "sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1",
+      "utf8": "# SYNTHETIC Monitor fixture; not execution evidence\ninclude @capture.py\n",
+      "contentBase64": "IyBTWU5USEVUSUMgTW9uaXRvciBmaXh0dXJlOyBub3QgZXhlY3V0aW9uIGV2aWRlbmNlCmluY2x1ZGUgQGNhcHR1cmUucHkK"
+    }
+  ],
+  "expected": {
+    "manifest": {
+      "schemaVersion": "xverse.rtl-generated-scripts/1.0",
+      "files": [
+        {
+          "path": "capture.py",
+          "sizeBytes": 75,
+          "sha256": "sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd"
+        },
+        {
+          "path": "run.resc",
+          "sizeBytes": 72,
+          "sha256": "sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1"
+        }
+      ]
+    },
+    "canonicalUtf8": "{\"files\":[{\"path\":\"capture.py\",\"sha256\":\"sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd\",\"sizeBytes\":75},{\"path\":\"run.resc\",\"sha256\":\"sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1\",\"sizeBytes\":72}],\"schemaVersion\":\"xverse.rtl-generated-scripts/1.0\"}",
+    "canonicalSizeBytes": 300,
+    "generatedScriptDigest": "sha256:466abf34078a370a352f4a788e1b8238911ae6888c54fced23556b74a27d6a00"
+  },
+  "byteMutationRule": "For each independent check, replace only the named original byte fixture, preserve the other, remeasure both pins, construct the sorted closed manifest and compare its digest with expectedMeasuredDigest. The newly measured digest must differ from the original and must fail verification against the previously frozen original identity. This is not permission to regenerate or admit changed run scripts.",
+  "byteMutationChecks": [
+    {
+      "id": "change-capture-byte",
+      "replacePath": "capture.py",
+      "replacementUtf8": "# SYNTHETIC capture fixture; not execution evidence\nRUN_ID = \"fixture-Run\"\n",
+      "replacementBase64": "IyBTWU5USEVUSUMgY2FwdHVyZSBmaXh0dXJlOyBub3QgZXhlY3V0aW9uIGV2aWRlbmNlClJVTl9JRCA9ICJmaXh0dXJlLVJ1biIK",
+      "expectedChangedPin": {
+        "path": "capture.py",
+        "sizeBytes": 75,
+        "sha256": "sha256:878416743e258eb30fbefadabebbed9e0718e2b5e3603776cf0b766b66b5b64e"
+      },
+      "expectedMeasuredDigest": "sha256:a64599000a536efce96860ac471e723c56875908572a4b6b34efe971f189ff81",
+      "expectedRelationToOriginal": "different",
+      "expectedVerificationAgainstOriginal": "reject"
+    },
+    {
+      "id": "change-run-byte",
+      "replacePath": "run.resc",
+      "replacementUtf8": "# SYNTHETIC Monitor fixture; not execution evidence\ninclude  @capture.py\n",
+      "replacementBase64": "IyBTWU5USEVUSUMgTW9uaXRvciBmaXh0dXJlOyBub3QgZXhlY3V0aW9uIGV2aWRlbmNlCmluY2x1ZGUgIEBjYXB0dXJlLnB5Cg==",
+      "expectedChangedPin": {
+        "path": "run.resc",
+        "sizeBytes": 73,
+        "sha256": "sha256:f2ddbc4f6ce3cccecf8949b7d722d0e6a1555d9fb6d8b7c07578de64c866511c"
+      },
+      "expectedMeasuredDigest": "sha256:5cf70504cb748812d59170d95165388d3ef3f3c522bfd64f11c8a0d07f6608d5",
+      "expectedRelationToOriginal": "different",
+      "expectedVerificationAgainstOriginal": "reject"
+    },
+    {
+      "id": "capture-lf-to-crlf",
+      "replacePath": "capture.py",
+      "replacementUtf8": "# SYNTHETIC capture fixture; not execution evidence\r\nRUN_ID = \"fixture-run\"\r\n",
+      "replacementBase64": "IyBTWU5USEVUSUMgY2FwdHVyZSBmaXh0dXJlOyBub3QgZXhlY3V0aW9uIGV2aWRlbmNlDQpSVU5fSUQgPSAiZml4dHVyZS1ydW4iDQo=",
+      "expectedChangedPin": {
+        "path": "capture.py",
+        "sizeBytes": 77,
+        "sha256": "sha256:f2958244f41747af372427d6e500564a5a057bda969238c204fbb15f1c444588"
+      },
+      "expectedMeasuredDigest": "sha256:fac09b9026a16551f7fbde07b321fda893b982ce078cbf29daa80b128570b680",
+      "expectedRelationToOriginal": "different",
+      "expectedVerificationAgainstOriginal": "reject"
+    },
+    {
+      "id": "run-lf-to-crlf",
+      "replacePath": "run.resc",
+      "replacementUtf8": "# SYNTHETIC Monitor fixture; not execution evidence\r\ninclude @capture.py\r\n",
+      "replacementBase64": "IyBTWU5USEVUSUMgTW9uaXRvciBmaXh0dXJlOyBub3QgZXhlY3V0aW9uIGV2aWRlbmNlDQppbmNsdWRlIEBjYXB0dXJlLnB5DQo=",
+      "expectedChangedPin": {
+        "path": "run.resc",
+        "sizeBytes": 74,
+        "sha256": "sha256:6f14c3eb9f5c36a37fce8e30148165a71e2bdb4d706812b548ca545710add41b"
+      },
+      "expectedMeasuredDigest": "sha256:d24029511b1afbb3de880c2af201242331b41d05dcc7b4e05a2dc94a981a3fe3",
+      "expectedRelationToOriginal": "different",
+      "expectedVerificationAgainstOriginal": "reject"
+    },
+    {
+      "id": "remove-run-final-lf",
+      "replacePath": "run.resc",
+      "replacementUtf8": "# SYNTHETIC Monitor fixture; not execution evidence\ninclude @capture.py",
+      "replacementBase64": "IyBTWU5USEVUSUMgTW9uaXRvciBmaXh0dXJlOyBub3QgZXhlY3V0aW9uIGV2aWRlbmNlCmluY2x1ZGUgQGNhcHR1cmUucHk=",
+      "expectedChangedPin": {
+        "path": "run.resc",
+        "sizeBytes": 71,
+        "sha256": "sha256:83b28dcb63e4ff01b098169648907ec1e30d632e2687e556519b9e649a34427d"
+      },
+      "expectedMeasuredDigest": "sha256:e768a3884091fb07e87aca0e25725f4e2cfda981e1cb8ad90c09b948bc32a7e8",
+      "expectedRelationToOriginal": "different",
+      "expectedVerificationAgainstOriginal": "reject"
+    }
+  ],
+  "manifestMutationRule": "For each independent check, validate candidateManifest against the fixed contract and the unmodified originalRenderedFiles. Reject before assigning a generatedScriptDigest. unvalidatedCanonicalSha256 is only a negative-control arithmetic hash; computing it must not make an invalid manifest admissible.",
+  "manifestMutationChecks": [
+    {
+      "id": "wrong-capture-hash",
+      "candidateManifest": {
+        "schemaVersion": "xverse.rtl-generated-scripts/1.0",
+        "files": [
+          {
+            "path": "capture.py",
+            "sizeBytes": 75,
+            "sha256": "sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1"
+          },
+          {
+            "path": "run.resc",
+            "sizeBytes": 72,
+            "sha256": "sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1"
+          }
+        ]
+      },
+      "expectedValidation": "reject",
+      "reason": "The capture.py pin must hash its own original bytes.",
+      "expectedGeneratedScriptDigest": null,
+      "unvalidatedCanonicalSha256": "sha256:85dd07dd02f90470a4b4f00264810345dadf37c2c96e4d262efabc0ccfae2c10"
+    },
+    {
+      "id": "wrong-run-size",
+      "candidateManifest": {
+        "schemaVersion": "xverse.rtl-generated-scripts/1.0",
+        "files": [
+          {
+            "path": "capture.py",
+            "sizeBytes": 75,
+            "sha256": "sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd"
+          },
+          {
+            "path": "run.resc",
+            "sizeBytes": 73,
+            "sha256": "sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1"
+          }
+        ]
+      },
+      "expectedValidation": "reject",
+      "reason": "The run.resc pin must use its measured original byte count.",
+      "expectedGeneratedScriptDigest": null,
+      "unvalidatedCanonicalSha256": "sha256:8818c212c7c3b612d41cacf2658d6e6cedf68a2d5c71c4c0c31c95b0b14cd8dc"
+    },
+    {
+      "id": "missing-run-member",
+      "candidateManifest": {
+        "schemaVersion": "xverse.rtl-generated-scripts/1.0",
+        "files": [
+          {
+            "path": "capture.py",
+            "sizeBytes": 75,
+            "sha256": "sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd"
+          }
+        ]
+      },
+      "expectedValidation": "reject",
+      "reason": "Both exact rendered members are required before a digest can exist.",
+      "expectedGeneratedScriptDigest": null,
+      "unvalidatedCanonicalSha256": "sha256:bd2bb198ad4a2800ada620a1b6315025575697b6084f8a015f1cd64f04082fd1"
+    },
+    {
+      "id": "extra-platform-member",
+      "candidateManifest": {
+        "schemaVersion": "xverse.rtl-generated-scripts/1.0",
+        "files": [
+          {
+            "path": "capture.py",
+            "sizeBytes": 75,
+            "sha256": "sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd"
+          },
+          {
+            "path": "platform.repl",
+            "sizeBytes": 30,
+            "sha256": "sha256:9a3ef7cf855898100b1ab0b72fc187f6350a2830944e2e76fe85ac3efd92301b"
+          },
+          {
+            "path": "run.resc",
+            "sizeBytes": 72,
+            "sha256": "sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1"
+          }
+        ]
+      },
+      "expectedValidation": "reject",
+      "reason": "A fixed platform file is outside the closed two-script manifest.",
+      "expectedGeneratedScriptDigest": null,
+      "unvalidatedCanonicalSha256": "sha256:c0edf06db27957a652252c29214f9754a51728eb3de5ca0cf32616a1e0cb22d2"
+    },
+    {
+      "id": "extra-config-member",
+      "candidateManifest": {
+        "schemaVersion": "xverse.rtl-generated-scripts/1.0",
+        "files": [
+          {
+            "path": "capture.py",
+            "sizeBytes": 75,
+            "sha256": "sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd"
+          },
+          {
+            "path": "config.json",
+            "sizeBytes": 3,
+            "sha256": "sha256:ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+          },
+          {
+            "path": "run.resc",
+            "sizeBytes": 72,
+            "sha256": "sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1"
+          }
+        ]
+      },
+      "expectedValidation": "reject",
+      "reason": "Configuration files are outside the closed two-script manifest.",
+      "expectedGeneratedScriptDigest": null,
+      "unvalidatedCanonicalSha256": "sha256:c318665cc705ffa4c5f3f90504df467d948669245ef7f8c134cce6456d62b5d1"
+    },
+    {
+      "id": "duplicate-capture-member",
+      "candidateManifest": {
+        "schemaVersion": "xverse.rtl-generated-scripts/1.0",
+        "files": [
+          {
+            "path": "capture.py",
+            "sizeBytes": 75,
+            "sha256": "sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd"
+          },
+          {
+            "path": "capture.py",
+            "sizeBytes": 75,
+            "sha256": "sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd"
+          },
+          {
+            "path": "run.resc",
+            "sizeBytes": 72,
+            "sha256": "sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1"
+          }
+        ]
+      },
+      "expectedValidation": "reject",
+      "reason": "Member paths are unique and the roster has exactly two entries.",
+      "expectedGeneratedScriptDigest": null,
+      "unvalidatedCanonicalSha256": "sha256:9aa42f217454fd636b3e6e4f2073b56f21268911a9683b0f23343e79569d889c"
+    },
+    {
+      "id": "reordered-members",
+      "candidateManifest": {
+        "schemaVersion": "xverse.rtl-generated-scripts/1.0",
+        "files": [
+          {
+            "path": "run.resc",
+            "sizeBytes": 72,
+            "sha256": "sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1"
+          },
+          {
+            "path": "capture.py",
+            "sizeBytes": 75,
+            "sha256": "sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd"
+          }
+        ]
+      },
+      "expectedValidation": "reject",
+      "reason": "A supplied files array must already be capture.py then run.resc; do not repair its order.",
+      "expectedGeneratedScriptDigest": null,
+      "unvalidatedCanonicalSha256": "sha256:f25855e8d6252f22c2e833bece482bb9eb6946dd3669a3432c3c0b40091a5baf"
+    },
+    {
+      "id": "template-name-in-place-of-rendered-name",
+      "candidateManifest": {
+        "schemaVersion": "xverse.rtl-generated-scripts/1.0",
+        "files": [
+          {
+            "path": "capture.py.in",
+            "sizeBytes": 75,
+            "sha256": "sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd"
+          },
+          {
+            "path": "run.resc",
+            "sizeBytes": 72,
+            "sha256": "sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1"
+          }
+        ]
+      },
+      "expectedValidation": "reject",
+      "reason": "The identity names the rendered member, not its source template.",
+      "expectedGeneratedScriptDigest": null,
+      "unvalidatedCanonicalSha256": "sha256:0566f695f231596722982a49c47a924602ca09c10e3a7f7aad25119ecbe6c8c5"
+    },
+    {
+      "id": "self-digest-extra-root-key",
+      "candidateManifest": {
+        "schemaVersion": "xverse.rtl-generated-scripts/1.0",
+        "files": [
+          {
+            "path": "capture.py",
+            "sizeBytes": 75,
+            "sha256": "sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd"
+          },
+          {
+            "path": "run.resc",
+            "sizeBytes": 72,
+            "sha256": "sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1"
+          }
+        ],
+        "generatedScriptDigest": "sha256:466abf34078a370a352f4a788e1b8238911ae6888c54fced23556b74a27d6a00"
+      },
+      "expectedValidation": "reject",
+      "reason": "Only schemaVersion and files are permitted; the digest cannot enter its own preimage.",
+      "expectedGeneratedScriptDigest": null,
+      "unvalidatedCanonicalSha256": "sha256:9eb60fed171348857fdb12dda9415f40953333079a387ba70e9c7865415c687e"
+    },
+    {
+      "id": "extra-pin-key",
+      "candidateManifest": {
+        "schemaVersion": "xverse.rtl-generated-scripts/1.0",
+        "files": [
+          {
+            "path": "capture.py",
+            "sizeBytes": 75,
+            "sha256": "sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd",
+            "role": "capture-template"
+          },
+          {
+            "path": "run.resc",
+            "sizeBytes": 72,
+            "sha256": "sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1"
+          }
+        ]
+      },
+      "expectedValidation": "reject",
+      "reason": "Each file pin has only path, sizeBytes and sha256.",
+      "expectedGeneratedScriptDigest": null,
+      "unvalidatedCanonicalSha256": "sha256:0749c43b780d5d826e577ce8731593418682102bc642d759d1dbbd3ecdc4b31a"
+    },
+    {
+      "id": "unknown-version",
+      "candidateManifest": {
+        "schemaVersion": "xverse.rtl-generated-scripts/2.0",
+        "files": [
+          {
+            "path": "capture.py",
+            "sizeBytes": 75,
+            "sha256": "sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd"
+          },
+          {
+            "path": "run.resc",
+            "sizeBytes": 72,
+            "sha256": "sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1"
+          }
+        ]
+      },
+      "expectedValidation": "reject",
+      "reason": "Only the literal xverse.rtl-generated-scripts/1.0 is supported.",
+      "expectedGeneratedScriptDigest": null,
+      "unvalidatedCanonicalSha256": "sha256:0aef6a4aa1f91d2ecd086dcecd813d517a7e42ae41aa2ad87d098007bf2a0807"
+    },
+    {
+      "id": "boolean-byte-count",
+      "candidateManifest": {
+        "schemaVersion": "xverse.rtl-generated-scripts/1.0",
+        "files": [
+          {
+            "path": "capture.py",
+            "sizeBytes": true,
+            "sha256": "sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd"
+          },
+          {
+            "path": "run.resc",
+            "sizeBytes": 72,
+            "sha256": "sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1"
+          }
+        ]
+      },
+      "expectedValidation": "reject",
+      "reason": "A boolean is not an integer byte count.",
+      "expectedGeneratedScriptDigest": null,
+      "unvalidatedCanonicalSha256": "sha256:91735c87c650d2249de4b7d18b9d85ac601bd023e5ab85046e6dacfee67a1f5f"
+    },
+    {
+      "id": "unprefixed-leaf-hash",
+      "candidateManifest": {
+        "schemaVersion": "xverse.rtl-generated-scripts/1.0",
+        "files": [
+          {
+            "path": "capture.py",
+            "sizeBytes": 75,
+            "sha256": "31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd"
+          },
+          {
+            "path": "run.resc",
+            "sizeBytes": 72,
+            "sha256": "sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1"
+          }
+        ]
+      },
+      "expectedValidation": "reject",
+      "reason": "Each hash is the complete sha256-prefixed lowercase Digest string.",
+      "expectedGeneratedScriptDigest": null,
+      "unvalidatedCanonicalSha256": "sha256:9484182836010382015ba0b815b41e6063f5af22de49e70ba1eab1e980c3a5e8"
+    }
+  ],
+  "digestSubstitutionChecks": [
+    {
+      "id": "raw-capture-hash-is-not-aggregate",
+      "suppliedDigest": "sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd",
+      "expectedVerification": "reject"
+    },
+    {
+      "id": "raw-run-hash-is-not-aggregate",
+      "suppliedDigest": "sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1",
+      "expectedVerification": "reject"
+    },
+    {
+      "id": "unordered-array-hash-is-not-aggregate",
+      "suppliedDigest": "sha256:f25855e8d6252f22c2e833bece482bb9eb6946dd3669a3432c3c0b40091a5baf",
+      "expectedVerification": "reject"
+    },
+    {
+      "id": "canonical-json-plus-final-lf-is-not-preimage",
+      "preimageUtf8": "{\"files\":[{\"path\":\"capture.py\",\"sha256\":\"sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd\",\"sizeBytes\":75},{\"path\":\"run.resc\",\"sha256\":\"sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1\",\"sizeBytes\":72}],\"schemaVersion\":\"xverse.rtl-generated-scripts/1.0\"}\n",
+      "suppliedDigest": "sha256:a0a851b243600b5e4c749264e1e8292866fac4c95ad67238c14290f727a2b84e",
+      "expectedVerification": "reject"
+    }
+  ],
+  "objectKeyOrderCheck": {
+    "id": "object-key-order-is-canonicalized",
+    "alternateInputJson": "{\"schemaVersion\":\"xverse.rtl-generated-scripts/1.0\",\"files\":[{\"sizeBytes\":75,\"sha256\":\"sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd\",\"path\":\"capture.py\"},{\"sizeBytes\":72,\"sha256\":\"sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1\",\"path\":\"run.resc\"}]}",
+    "expectedValidation": "accept-arithmetic-fixture-only",
+    "expectedCanonicalUtf8": "{\"files\":[{\"path\":\"capture.py\",\"sha256\":\"sha256:31be59315022e81d98aac614defe778500a8d8ce77626b6af455f50b138e67fd\",\"sizeBytes\":75},{\"path\":\"run.resc\",\"sha256\":\"sha256:20c104c4280d62b949b38d3bbec4a6bfe836079d2e7d4cbcfa005cb86ad5f5c1\",\"sizeBytes\":72}],\"schemaVersion\":\"xverse.rtl-generated-scripts/1.0\"}",
+    "expectedGeneratedScriptDigest": "sha256:466abf34078a370a352f4a788e1b8238911ae6888c54fced23556b74a27d6a00"
+  },
+  "lifecycleExpectations": [
+    {
+      "state": "no-complete-scripts",
+      "generatedScriptDigest": null
+    },
+    {
+      "state": "only-one-complete-script",
+      "generatedScriptDigest": null
+    },
+    {
+      "state": "both-complete-but-validation-failed",
+      "generatedScriptDigest": null
+    },
+    {
+      "state": "both-complete-validated-and-frozen",
+      "generatedScriptDigest": "sha256:466abf34078a370a352f4a788e1b8238911ae6888c54fced23556b74a27d6a00"
+    },
+    {
+      "state": "later-launch-failure-after-complete-preparation",
+      "generatedScriptDigest": "sha256:466abf34078a370a352f4a788e1b8238911ae6888c54fced23556b74a27d6a00"
+    },
+    {
+      "state": "staging-removed-after-complete-preparation",
+      "generatedScriptDigest": "sha256:466abf34078a370a352f4a788e1b8238911ae6888c54fced23556b74a27d6a00",
+      "independentOriginalByteVerification": "unavailable; do not re-render"
+    }
+  ]
+}

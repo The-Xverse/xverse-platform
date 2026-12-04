@@ -1,0 +1,33 @@
+.F.F.s..                                                                 [100%]
+=================================== FAILURES ===================================
+________________________________ test_same_name ________________________________
+
+    def test_same_name():
+        if os.environ.get("A002_CASE") == "dup-fail":
+>           assert 'PROFILE_UNRESOLVED' == 'CAPABILITY_UNSUPPORTED'
+E           AssertionError: assert 'PROFILE_UNRESOLVED' == 'CAPABILITY_UNSUPPORTED'
+E             
+E             - CAPABILITY_UNSUPPORTED
+E             + PROFILE_UNRESOLVED
+
+tests/pkg_b/test_same.py:6: AssertionError
+______________________________ test_known_failure ______________________________
+
+    def test_known_failure():
+        if CASE == "xfail-hide":
+            pytest.xfail("hidden")
+        if CASE == "known-passes":
+            return
+        if CASE == "location-shift":
+            assert 'PROFILE_UNRESOLVED' == 'CAPABILITY_UNSUPPORTED'
+>       assert 'PROFILE_UNRESOLVED' == 'CAPABILITY_UNSUPPORTED'
+E       AssertionError: assert 'PROFILE_UNRESOLVED' == 'CAPABILITY_UNSUPPORTED'
+E         
+E         - CAPABILITY_UNSUPPORTED
+E         + PROFILE_UNRESOLVED
+
+tests/test_k.py:21: AssertionError
+=========================== short test summary info ============================
+FAILED tests/pkg_b/test_same.py::test_same_name - AssertionError: assert 'PRO...
+FAILED tests/test_k.py::test_known_failure - AssertionError: assert 'PROFILE_...
+2 failed, 5 passed, 1 skipped in 0.03s

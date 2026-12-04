@@ -1,0 +1,22 @@
+Obtain the reviewed Studio checkout and the exact platform source prerequisite
+from the development handoff. The pinned platform commit `<F>` (`PLATFORM_REVISION`)
+is not yet published, so a plain `uv sync --frozen` cannot fetch it from the
+canonical URL and fails with `not our ref`. Until it is published, install it from
+a local platform checkout that contains `<F>`, redirecting the canonical URL for
+that one command only. From the Studio repository root:
+
+```sh
+git -C /path/to/xverse-platform cat-file -e <F>^{commit}
+env GIT_CONFIG_COUNT=1 \
+    GIT_CONFIG_KEY_0="url.file:///path/to/xverse-platform.insteadOf" \
+    GIT_CONFIG_VALUE_0="https://github.com/The-Xverse/xverse-platform.git" \
+    uv sync --frozen
+npm ci
+npm run build
+```
+
+The lock keeps the canonical URL and the exact commit, and no Git configuration
+file changes. A tester without such a checkout records the installation as
+BLOCKED until `<F>` is published.
+Do not copy another machine's `.venv`, invent Git provenance or edit installed
+package metadata. The checked-in dependency pin and lock remain authoritative.

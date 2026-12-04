@@ -1,0 +1,22 @@
+// Reference platform only: this is not the user's SoC memory or interrupt map.
+rom: Memory.MappedMemory @ sysbus 0x00000000
+    size: 0x10000
+
+ram: Memory.MappedMemory @ sysbus 0x20000000
+    size: 0x10000
+
+nvic: IRQControllers.NVIC @ sysbus 0xe000e000
+    systickFrequency: 100000000
+    IRQ -> cpu@0
+
+cpu: CPU.CortexM @ sysbus
+    cpuType: "cortex-m55"
+    nvic: nvic
+    PerformanceInMips: 100
+
+ip: CoSimulated.CoSimulatedPeripheral @ sysbus <0x40000000, +0x100>
+    maxWidth: 32
+    frequency: 1000000
+    limitBuffer: 10
+    cosimToRenodeSignalRange: <0, +1>
+    // Deliberately disconnected for the negative test.

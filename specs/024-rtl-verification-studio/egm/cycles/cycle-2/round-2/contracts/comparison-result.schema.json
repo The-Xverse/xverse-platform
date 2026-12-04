@@ -1,0 +1,641 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:xverse:schema:hardware-comparison-view:1.0",
+  "title": "Planned immutable hardware comparison record and current read projection",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "xverse.hardware-comparison-view/1.0"
+    },
+    "recordDigest": {
+      "$ref": "#/$defs/digest"
+    },
+    "record": {
+      "$ref": "#/$defs/record"
+    },
+    "current": {
+      "$ref": "#/$defs/current"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "recordDigest",
+    "record",
+    "current"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:(?!0{64}$)[0-9a-f]{64}$"
+    },
+    "nullableDigest": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "utcTimestamp": {
+      "type": "string",
+      "format": "date-time",
+      "minLength": 24,
+      "maxLength": 24,
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+    },
+    "caseId": {
+      "enum": [
+        "poll-and-irq",
+        "irq-disconnected"
+      ]
+    },
+    "phase": {
+      "enum": [
+        "after-run",
+        "after-settle"
+      ]
+    },
+    "fieldName": {
+      "enum": [
+        "verdictWord",
+        "irqCount",
+        "mailboxResult",
+        "stage",
+        "ipStatus",
+        "ipResult",
+        "pending"
+      ]
+    },
+    "u32OrNull": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "equal-for-selected-functional-fields",
+        "different",
+        "incompatible",
+        "indeterminate"
+      ]
+    },
+    "valueStatus": {
+      "enum": [
+        "equal",
+        "different",
+        "indeterminate",
+        "not-compared"
+      ]
+    },
+    "firmwareVerdict": {
+      "enum": [
+        "pass",
+        "fail",
+        "unknown"
+      ]
+    },
+    "caseAssessment": {
+      "enum": [
+        "pass",
+        "fail",
+        "indeterminate",
+        "error"
+      ]
+    },
+    "reasonCodes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "NATIVE_SOURCE_UNAVAILABLE",
+          "NATIVE_SOURCE_INTEGRITY_INVALID",
+          "EXTERNAL_SOURCE_UNAVAILABLE",
+          "EXTERNAL_SOURCE_INTEGRITY_INVALID",
+          "NATIVE_OBSERVATION_MISSING",
+          "EXTERNAL_OBSERVATION_MISSING",
+          "PARTIAL_COVERAGE",
+          "COVERAGE_UNKNOWN",
+          "UNKNOWN_FIRMWARE_VERDICT",
+          "IDENTITY_UNAVAILABLE",
+          "CONTRACT_MISMATCH",
+          "CASE_MISMATCH",
+          "FIRMWARE_IDENTITY_MISMATCH",
+          "RTL_IDENTITY_MISMATCH",
+          "FUNCTIONAL_CONFIG_MISMATCH",
+          "FIELD_DIFFERENCE",
+          "FIRMWARE_VERDICT_DIFFERENCE",
+          "NATIVE_SOURCE_CHANGED",
+          "EXTERNAL_SOURCE_CHANGED",
+          "SOURCE_NOT_PINNED"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 16,
+      "uniqueItems": true
+    },
+    "contractRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^urn:xverse:verification:[A-Za-z0-9][A-Za-z0-9:._-]*$"
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "runCaseId": {
+          "$ref": "#/$defs/caseId"
+        },
+        "externalCaseId": {
+          "$ref": "#/$defs/caseId"
+        },
+        "phase": {
+          "$ref": "#/$defs/phase"
+        }
+      },
+      "required": [
+        "runCaseId",
+        "externalCaseId",
+        "phase"
+      ]
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "runId": {
+          "$ref": "#/$defs/id"
+        },
+        "bundleId": {
+          "$ref": "#/$defs/id"
+        },
+        "mappings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/mapping"
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fieldName"
+          },
+          "minItems": 1,
+          "maxItems": 7,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "runId",
+        "bundleId",
+        "mappings",
+        "fields"
+      ]
+    },
+    "nativePins": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "runId": {
+          "$ref": "#/$defs/id"
+        },
+        "snapshotId": {
+          "$ref": "#/$defs/id"
+        },
+        "caseId": {
+          "$ref": "#/$defs/caseId"
+        },
+        "contractRef": {
+          "const": "urn:xverse:verification:m55-apb3-reference:v1"
+        },
+        "lifecycleSourceId": {
+          "type": "string",
+          "pattern": "^lc-[0-9a-f]{32}$"
+        },
+        "hardwareSourceId": {
+          "type": "string",
+          "pattern": "^hw-[0-9a-f]{32}$"
+        },
+        "planDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "inputSemanticDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "lifecycleManifestDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "hardwareManifestDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "captureDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "provenanceDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "firmwareDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "modelDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "installationDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "rtlSourceDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "functionalConfigDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        }
+      },
+      "required": [
+        "runId",
+        "snapshotId",
+        "caseId",
+        "contractRef",
+        "lifecycleSourceId",
+        "hardwareSourceId",
+        "planDigest",
+        "inputSemanticDigest",
+        "lifecycleManifestDigest",
+        "hardwareManifestDigest",
+        "captureDigest",
+        "provenanceDigest",
+        "firmwareDigest",
+        "modelDigest",
+        "installationDigest",
+        "rtlSourceDigest",
+        "functionalConfigDigest"
+      ]
+    },
+    "externalPins": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bundleId": {
+          "$ref": "#/$defs/id"
+        },
+        "caseId": {
+          "$ref": "#/$defs/caseId"
+        },
+        "contractRef": {
+          "$ref": "#/$defs/contractRef"
+        },
+        "producer": {
+          "enum": [
+            "palladium",
+            "other"
+          ]
+        },
+        "toolVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "reportDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "rawDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "firmwareDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "rtlSourceDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "functionalConfigDigest": {
+          "$ref": "#/$defs/digest"
+        }
+      },
+      "required": [
+        "bundleId",
+        "caseId",
+        "contractRef",
+        "producer",
+        "toolVersion",
+        "reportDigest",
+        "rawDigest",
+        "firmwareDigest",
+        "rtlSourceDigest",
+        "functionalConfigDigest"
+      ]
+    },
+    "sourceState": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "enum": [
+            "available",
+            "unavailable"
+          ]
+        },
+        "integrity": {
+          "enum": [
+            "valid",
+            "invalid",
+            "unavailable"
+          ]
+        },
+        "completeness": {
+          "enum": [
+            "complete",
+            "partial",
+            "unknown"
+          ]
+        },
+        "reasonCodes": {
+          "$ref": "#/$defs/reasonCodes"
+        }
+      },
+      "required": [
+        "availability",
+        "integrity",
+        "completeness",
+        "reasonCodes"
+      ]
+    },
+    "sourceStates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "native": {
+          "$ref": "#/$defs/sourceState"
+        },
+        "external": {
+          "$ref": "#/$defs/sourceState"
+        }
+      },
+      "required": [
+        "native",
+        "external"
+      ]
+    },
+    "fieldResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/fieldName"
+        },
+        "native": {
+          "$ref": "#/$defs/u32OrNull"
+        },
+        "external": {
+          "$ref": "#/$defs/u32OrNull"
+        },
+        "status": {
+          "$ref": "#/$defs/valueStatus"
+        }
+      },
+      "required": [
+        "name",
+        "native",
+        "external",
+        "status"
+      ]
+    },
+    "firmwareResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "native": {
+          "$ref": "#/$defs/firmwareVerdict"
+        },
+        "external": {
+          "$ref": "#/$defs/firmwareVerdict"
+        },
+        "status": {
+          "$ref": "#/$defs/valueStatus"
+        }
+      },
+      "required": [
+        "native",
+        "external",
+        "status"
+      ]
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mapping": {
+          "$ref": "#/$defs/mapping"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/fieldResult"
+          },
+          "minItems": 1,
+          "maxItems": 7
+        },
+        "firmwareVerdicts": {
+          "$ref": "#/$defs/firmwareResult"
+        },
+        "caseAssessments": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "native": {
+              "$ref": "#/$defs/caseAssessment"
+            },
+            "external": {
+              "$ref": "#/$defs/caseAssessment"
+            }
+          },
+          "required": [
+            "native",
+            "external"
+          ]
+        },
+        "reasonCodes": {
+          "$ref": "#/$defs/reasonCodes"
+        }
+      },
+      "required": [
+        "mapping",
+        "status",
+        "fields",
+        "firmwareVerdicts",
+        "caseAssessments",
+        "reasonCodes"
+      ]
+    },
+    "qualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "const": "selected-functional-fields"
+        },
+        "normalizationAuthority": {
+          "const": "user-supplied"
+        },
+        "producerAuthenticity": {
+          "const": "not-attested"
+        },
+        "timing": {
+          "const": "not-evaluated"
+        },
+        "fullSystemEquivalence": {
+          "const": "not-evaluated"
+        }
+      },
+      "required": [
+        "scope",
+        "normalizationAuthority",
+        "producerAuthenticity",
+        "timing",
+        "fullSystemEquivalence"
+      ]
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "xverse.hardware-comparison/1.0"
+        },
+        "comparisonId": {
+          "$ref": "#/$defs/id"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/utcTimestamp"
+        },
+        "request": {
+          "$ref": "#/$defs/request"
+        },
+        "requestDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "sources": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "native": {
+              "$ref": "#/$defs/nativePins"
+            },
+            "external": {
+              "$ref": "#/$defs/externalPins"
+            }
+          },
+          "required": [
+            "native",
+            "external"
+          ]
+        },
+        "sourceStates": {
+          "$ref": "#/$defs/sourceStates"
+        },
+        "overallStatus": {
+          "$ref": "#/$defs/status"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/row"
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "qualification": {
+          "$ref": "#/$defs/qualification"
+        },
+        "reasonCodes": {
+          "$ref": "#/$defs/reasonCodes"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "comparisonId",
+        "createdAt",
+        "request",
+        "requestDigest",
+        "sources",
+        "sourceStates",
+        "overallStatus",
+        "rows",
+        "qualification",
+        "reasonCodes"
+      ]
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "xverse.hardware-comparison-storage/1.0"
+        },
+        "recordDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "record": {
+          "$ref": "#/$defs/record"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "recordDigest",
+        "record"
+      ]
+    },
+    "current": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "checkedAt": {
+          "$ref": "#/$defs/utcTimestamp"
+        },
+        "integrity": {
+          "enum": [
+            "valid",
+            "invalid",
+            "unavailable"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "sources": {
+          "$ref": "#/$defs/sourceStates"
+        },
+        "reasonCodes": {
+          "$ref": "#/$defs/reasonCodes"
+        }
+      },
+      "required": [
+        "checkedAt",
+        "integrity",
+        "status",
+        "sources",
+        "reasonCodes"
+      ]
+    }
+  },
+  "$comment": "Root validates POST/GET projection; #/$defs/storage validates Store kind hardwareComparison, #/$defs/record its immutable original result. Cross-field equality, exact source/digest checks, semantic precedence, strict duplicate-key and boolean rejection, and byte caps are normative in comparison-result.md."
+}

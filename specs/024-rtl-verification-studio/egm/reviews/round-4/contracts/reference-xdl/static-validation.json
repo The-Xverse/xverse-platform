@@ -1,0 +1,341 @@
+{
+  "schemaVersion": "1.0",
+  "scope": "design static compatibility; no finite production mapper or runtime acceptance",
+  "argv": [
+    "${DEPS_ROOT}/test-venv/bin/python",
+    "${PLAN_REPO_ROOT}/specs/024-rtl-verification-studio/contracts/reference-xdl/static-probe.py",
+    "--sdk-root",
+    "${SDK_ROOT}"
+  ],
+  "workingDirectory": "${PLAN_REPO_ROOT}",
+  "startedAt": "2026-11-27T05:04:23.816501+00:00",
+  "finishedAt": "2026-11-27T05:04:24.977877+00:00",
+  "exitCode": 0,
+  "timedOut": false,
+  "cancelled": false,
+  "probeSha256": "05b0503f294247b20f23937421099134d917b0d1dbe72857e4b9e74fe909b8c0",
+  "stdoutSha256": "d055760bbfe7ea444a4775b767e982ac411f469d2e7bb335ddeaa0de763a80de",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr": "",
+  "templates": {
+    "component.xdl.template.json": "82465b3e2f1e71ab32fa5666a978f2c097c4a39971efbccd38e19f0e3b91a8c9",
+    "deployment.xdl.template.json": "4f9e411553a3c5aa9ff35449dfb886edb5d817446f967057ac6def3030b170c5",
+    "experiment-lite-profile.xdl.template.json": "9734018c3c4d95db9d371988e1d59543347a1b1cd2499a34e4bba00254b9d505",
+    "rtl-verification-profile.xdl.template.json": "9fde4b0bfb4a2e4a994e420ffbc45de0d84d8320cd40cfefdc1a4ae88a549ba3",
+    "scenario.xdl.template.json": "d4c54fcc831a3ecd396064f3e568548cec1a7605d13e2a8c1945903938d219a2",
+    "system.xdl.template.json": "9eb17273bfdccc4e38a1269a2503e68ac6f09b4ad4a87402d00cb19b0d4dd71e"
+  },
+  "result": {
+    "scope": "STATIC_GRAPH_ONLY",
+    "runtime": "NOT_RUN",
+    "providerAdmission": "NOT_IMPLEMENTED",
+    "fixtureDigests": "synthetic; not enrolled or executable authority",
+    "sdkRevision": "7e6f91e385f836f0f0e944b8c830aee930f5c771",
+    "records": [
+      {
+        "caseId": "poll-and-irq",
+        "trace": "none",
+        "compile": "PASS",
+        "publicInspection": "PASS",
+        "lifecycleCoverage": "PASS",
+        "planDigest": "sha256:b65ac63de17f881eaaaa028da46993f94e2b0cc08e63475391d1a1b651738c1e",
+        "inputSemanticDigest": "sha256:f09d196d40390d91873e1ee1b67d84708c966337b80d5ff29d34b35f5c9e4174",
+        "units": [
+          {
+            "bindingId": "cpu-binding",
+            "implementationDigest": "sha256:a505f6d2755f6eefa1f735496da4b73bb55523d5cd4cc7198b271ff956a8ddc6",
+            "logicalId": "xdl://org.xverse.studio.rtl/system/m55-reference#cpu",
+            "logicalRef": {
+              "apiVersion": "xverse.io/xdl/v1alpha1",
+              "element": "cpu",
+              "kind": "System",
+              "name": "m55-reference",
+              "namespace": "org.xverse.studio.rtl",
+              "uri": "xdl://org.xverse.studio.rtl/system/m55-reference"
+            },
+            "providerId": "renode.verilator",
+            "targetId": "rtl-process-target"
+          },
+          {
+            "bindingId": "firmware-binding",
+            "implementationDigest": "sha256:a505f6d2755f6eefa1f735496da4b73bb55523d5cd4cc7198b271ff956a8ddc6",
+            "logicalId": "xdl://org.xverse.studio.rtl/system/m55-reference#firmware",
+            "logicalRef": {
+              "apiVersion": "xverse.io/xdl/v1alpha1",
+              "element": "firmware",
+              "kind": "System",
+              "name": "m55-reference",
+              "namespace": "org.xverse.studio.rtl",
+              "uri": "xdl://org.xverse.studio.rtl/system/m55-reference"
+            },
+            "providerId": "renode.verilator",
+            "targetId": "rtl-process-target"
+          },
+          {
+            "bindingId": "ip-binding",
+            "implementationDigest": "sha256:a505f6d2755f6eefa1f735496da4b73bb55523d5cd4cc7198b271ff956a8ddc6",
+            "logicalId": "xdl://org.xverse.studio.rtl/system/m55-reference#ip",
+            "logicalRef": {
+              "apiVersion": "xverse.io/xdl/v1alpha1",
+              "element": "ip",
+              "kind": "System",
+              "name": "m55-reference",
+              "namespace": "org.xverse.studio.rtl",
+              "uri": "xdl://org.xverse.studio.rtl/system/m55-reference"
+            },
+            "providerId": "renode.verilator",
+            "targetId": "rtl-process-target"
+          }
+        ],
+        "phaseOrder": [
+          "fw-prepare",
+          "ip-prepare",
+          "fw-start",
+          "ip-start",
+          "cpu-prepare",
+          "cpu-start",
+          "cpu-ready",
+          "fw-ready",
+          "ip-ready"
+        ],
+        "sourceDigests": {
+          "component.xdl.json": "sha256:db6f7d1508ad2c41a9f0974b15c5fd33726a54027949fce6948f7216d6af2e2d",
+          "deployment.xdl.json": "sha256:484203713835d14d6399b6b1fe33c46d9638605e7bb6d9e96e40e75eebcbd139",
+          "experiment-lite-profile.xdl.json": "sha256:a84866a5604c735fbff6e8844fa1f707e3d0a12cbf50565a0223cabcbec9a955",
+          "rtl-verification-profile.xdl.json": "sha256:6c92f7299881696e0f88c911634fca09e87d62e1aeb88a88132e20a1ff111199",
+          "scenario.xdl.json": "sha256:ae1dd754f096be81745c2533084552fe46a3c0d640e0fd1ddc8222ca1f7ec59f",
+          "system.xdl.json": "sha256:42d15253eb63469f0d27d98d4eda3cb58aa634bd2395bf084f31d95c05d5f3a0"
+        }
+      },
+      {
+        "caseId": "irq-disconnected",
+        "trace": "none",
+        "compile": "PASS",
+        "publicInspection": "PASS",
+        "lifecycleCoverage": "PASS",
+        "planDigest": "sha256:c05d9852f0adfb7eabb01acb13ec24adf44c45cefc167664d7cb4d4e964016d9",
+        "inputSemanticDigest": "sha256:98fd00fc0abf877ca1b9aa01b0e83ca3a4936f9d7706a8f8e271ba81de7f0b13",
+        "units": [
+          {
+            "bindingId": "cpu-binding",
+            "implementationDigest": "sha256:a505f6d2755f6eefa1f735496da4b73bb55523d5cd4cc7198b271ff956a8ddc6",
+            "logicalId": "xdl://org.xverse.studio.rtl/system/m55-reference#cpu",
+            "logicalRef": {
+              "apiVersion": "xverse.io/xdl/v1alpha1",
+              "element": "cpu",
+              "kind": "System",
+              "name": "m55-reference",
+              "namespace": "org.xverse.studio.rtl",
+              "uri": "xdl://org.xverse.studio.rtl/system/m55-reference"
+            },
+            "providerId": "renode.verilator",
+            "targetId": "rtl-process-target"
+          },
+          {
+            "bindingId": "firmware-binding",
+            "implementationDigest": "sha256:a505f6d2755f6eefa1f735496da4b73bb55523d5cd4cc7198b271ff956a8ddc6",
+            "logicalId": "xdl://org.xverse.studio.rtl/system/m55-reference#firmware",
+            "logicalRef": {
+              "apiVersion": "xverse.io/xdl/v1alpha1",
+              "element": "firmware",
+              "kind": "System",
+              "name": "m55-reference",
+              "namespace": "org.xverse.studio.rtl",
+              "uri": "xdl://org.xverse.studio.rtl/system/m55-reference"
+            },
+            "providerId": "renode.verilator",
+            "targetId": "rtl-process-target"
+          },
+          {
+            "bindingId": "ip-binding",
+            "implementationDigest": "sha256:a505f6d2755f6eefa1f735496da4b73bb55523d5cd4cc7198b271ff956a8ddc6",
+            "logicalId": "xdl://org.xverse.studio.rtl/system/m55-reference#ip",
+            "logicalRef": {
+              "apiVersion": "xverse.io/xdl/v1alpha1",
+              "element": "ip",
+              "kind": "System",
+              "name": "m55-reference",
+              "namespace": "org.xverse.studio.rtl",
+              "uri": "xdl://org.xverse.studio.rtl/system/m55-reference"
+            },
+            "providerId": "renode.verilator",
+            "targetId": "rtl-process-target"
+          }
+        ],
+        "phaseOrder": [
+          "fw-prepare",
+          "ip-prepare",
+          "fw-start",
+          "ip-start",
+          "cpu-prepare",
+          "cpu-start",
+          "cpu-ready",
+          "fw-ready",
+          "ip-ready"
+        ],
+        "sourceDigests": {
+          "component.xdl.json": "sha256:db6f7d1508ad2c41a9f0974b15c5fd33726a54027949fce6948f7216d6af2e2d",
+          "deployment.xdl.json": "sha256:484203713835d14d6399b6b1fe33c46d9638605e7bb6d9e96e40e75eebcbd139",
+          "experiment-lite-profile.xdl.json": "sha256:a84866a5604c735fbff6e8844fa1f707e3d0a12cbf50565a0223cabcbec9a955",
+          "rtl-verification-profile.xdl.json": "sha256:6c92f7299881696e0f88c911634fca09e87d62e1aeb88a88132e20a1ff111199",
+          "scenario.xdl.json": "sha256:2681d97adf30281ec6a1525487614e2eeff43680c72973b2447d8936eb9bd169",
+          "system.xdl.json": "sha256:42d15253eb63469f0d27d98d4eda3cb58aa634bd2395bf084f31d95c05d5f3a0"
+        }
+      },
+      {
+        "caseId": "poll-and-irq",
+        "trace": "vcd",
+        "compile": "PASS",
+        "publicInspection": "PASS",
+        "lifecycleCoverage": "PASS",
+        "planDigest": "sha256:4c4d6ffad96f9edff050bf642614570d807003b524811362911b94af1a6415bc",
+        "inputSemanticDigest": "sha256:505c15bf7c45806c6857cdb9cfd52036bea19b4076a2dade570290e23ca1bda0",
+        "units": [
+          {
+            "bindingId": "cpu-binding",
+            "implementationDigest": "sha256:a505f6d2755f6eefa1f735496da4b73bb55523d5cd4cc7198b271ff956a8ddc6",
+            "logicalId": "xdl://org.xverse.studio.rtl/system/m55-reference#cpu",
+            "logicalRef": {
+              "apiVersion": "xverse.io/xdl/v1alpha1",
+              "element": "cpu",
+              "kind": "System",
+              "name": "m55-reference",
+              "namespace": "org.xverse.studio.rtl",
+              "uri": "xdl://org.xverse.studio.rtl/system/m55-reference"
+            },
+            "providerId": "renode.verilator",
+            "targetId": "rtl-process-target"
+          },
+          {
+            "bindingId": "firmware-binding",
+            "implementationDigest": "sha256:a505f6d2755f6eefa1f735496da4b73bb55523d5cd4cc7198b271ff956a8ddc6",
+            "logicalId": "xdl://org.xverse.studio.rtl/system/m55-reference#firmware",
+            "logicalRef": {
+              "apiVersion": "xverse.io/xdl/v1alpha1",
+              "element": "firmware",
+              "kind": "System",
+              "name": "m55-reference",
+              "namespace": "org.xverse.studio.rtl",
+              "uri": "xdl://org.xverse.studio.rtl/system/m55-reference"
+            },
+            "providerId": "renode.verilator",
+            "targetId": "rtl-process-target"
+          },
+          {
+            "bindingId": "ip-binding",
+            "implementationDigest": "sha256:a505f6d2755f6eefa1f735496da4b73bb55523d5cd4cc7198b271ff956a8ddc6",
+            "logicalId": "xdl://org.xverse.studio.rtl/system/m55-reference#ip",
+            "logicalRef": {
+              "apiVersion": "xverse.io/xdl/v1alpha1",
+              "element": "ip",
+              "kind": "System",
+              "name": "m55-reference",
+              "namespace": "org.xverse.studio.rtl",
+              "uri": "xdl://org.xverse.studio.rtl/system/m55-reference"
+            },
+            "providerId": "renode.verilator",
+            "targetId": "rtl-process-target"
+          }
+        ],
+        "phaseOrder": [
+          "fw-prepare",
+          "ip-prepare",
+          "fw-start",
+          "ip-start",
+          "cpu-prepare",
+          "cpu-start",
+          "cpu-ready",
+          "fw-ready",
+          "ip-ready"
+        ],
+        "sourceDigests": {
+          "component.xdl.json": "sha256:db6f7d1508ad2c41a9f0974b15c5fd33726a54027949fce6948f7216d6af2e2d",
+          "deployment.xdl.json": "sha256:484203713835d14d6399b6b1fe33c46d9638605e7bb6d9e96e40e75eebcbd139",
+          "experiment-lite-profile.xdl.json": "sha256:a84866a5604c735fbff6e8844fa1f707e3d0a12cbf50565a0223cabcbec9a955",
+          "rtl-verification-profile.xdl.json": "sha256:6c92f7299881696e0f88c911634fca09e87d62e1aeb88a88132e20a1ff111199",
+          "scenario.xdl.json": "sha256:7eeb1a6be1d6baa5e9ec9b518b50a7d2b5cbcd1f98724e8da2e33e5dc8bf799a",
+          "system.xdl.json": "sha256:42d15253eb63469f0d27d98d4eda3cb58aa634bd2395bf084f31d95c05d5f3a0"
+        }
+      },
+      {
+        "caseId": "irq-disconnected",
+        "trace": "vcd",
+        "compile": "PASS",
+        "publicInspection": "PASS",
+        "lifecycleCoverage": "PASS",
+        "planDigest": "sha256:3727d068457fd19df1f1cafea377cc82b1fe9a71db948cfb401b452f1c7f648a",
+        "inputSemanticDigest": "sha256:1ccc7b1145507f1a5dc0339b11ce2c77e6989b4731865951b4d573b2a48eb30a",
+        "units": [
+          {
+            "bindingId": "cpu-binding",
+            "implementationDigest": "sha256:a505f6d2755f6eefa1f735496da4b73bb55523d5cd4cc7198b271ff956a8ddc6",
+            "logicalId": "xdl://org.xverse.studio.rtl/system/m55-reference#cpu",
+            "logicalRef": {
+              "apiVersion": "xverse.io/xdl/v1alpha1",
+              "element": "cpu",
+              "kind": "System",
+              "name": "m55-reference",
+              "namespace": "org.xverse.studio.rtl",
+              "uri": "xdl://org.xverse.studio.rtl/system/m55-reference"
+            },
+            "providerId": "renode.verilator",
+            "targetId": "rtl-process-target"
+          },
+          {
+            "bindingId": "firmware-binding",
+            "implementationDigest": "sha256:a505f6d2755f6eefa1f735496da4b73bb55523d5cd4cc7198b271ff956a8ddc6",
+            "logicalId": "xdl://org.xverse.studio.rtl/system/m55-reference#firmware",
+            "logicalRef": {
+              "apiVersion": "xverse.io/xdl/v1alpha1",
+              "element": "firmware",
+              "kind": "System",
+              "name": "m55-reference",
+              "namespace": "org.xverse.studio.rtl",
+              "uri": "xdl://org.xverse.studio.rtl/system/m55-reference"
+            },
+            "providerId": "renode.verilator",
+            "targetId": "rtl-process-target"
+          },
+          {
+            "bindingId": "ip-binding",
+            "implementationDigest": "sha256:a505f6d2755f6eefa1f735496da4b73bb55523d5cd4cc7198b271ff956a8ddc6",
+            "logicalId": "xdl://org.xverse.studio.rtl/system/m55-reference#ip",
+            "logicalRef": {
+              "apiVersion": "xverse.io/xdl/v1alpha1",
+              "element": "ip",
+              "kind": "System",
+              "name": "m55-reference",
+              "namespace": "org.xverse.studio.rtl",
+              "uri": "xdl://org.xverse.studio.rtl/system/m55-reference"
+            },
+            "providerId": "renode.verilator",
+            "targetId": "rtl-process-target"
+          }
+        ],
+        "phaseOrder": [
+          "fw-prepare",
+          "ip-prepare",
+          "fw-start",
+          "ip-start",
+          "cpu-prepare",
+          "cpu-start",
+          "cpu-ready",
+          "fw-ready",
+          "ip-ready"
+        ],
+        "sourceDigests": {
+          "component.xdl.json": "sha256:db6f7d1508ad2c41a9f0974b15c5fd33726a54027949fce6948f7216d6af2e2d",
+          "deployment.xdl.json": "sha256:484203713835d14d6399b6b1fe33c46d9638605e7bb6d9e96e40e75eebcbd139",
+          "experiment-lite-profile.xdl.json": "sha256:a84866a5604c735fbff6e8844fa1f707e3d0a12cbf50565a0223cabcbec9a955",
+          "rtl-verification-profile.xdl.json": "sha256:6c92f7299881696e0f88c911634fca09e87d62e1aeb88a88132e20a1ff111199",
+          "scenario.xdl.json": "sha256:46b7e8286075cfc1927191a59d2a068bc916cc7e90de5245b2b1b1fb7916a5b0",
+          "system.xdl.json": "sha256:42d15253eb63469f0d27d98d4eda3cb58aa634bd2395bf084f31d95c05d5f3a0"
+        }
+      }
+    ]
+  },
+  "portability": {
+    "originalRecordSha256": "7b30c47859e1e44b6c25085ae42703f6aa8de5d064602d9bf82706193a29c304",
+    "transform": "Only absolute workspace prefixes in argv and workingDirectory replaced with role placeholders; source/output hashes and execution facts unchanged. Original local receipt retained separately."
+  }
+}

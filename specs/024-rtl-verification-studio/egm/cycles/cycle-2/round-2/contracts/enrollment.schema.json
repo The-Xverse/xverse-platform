@@ -1,0 +1,404 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:xverse:schema:rtl-enrollment:1.0",
+  "title": "Planned bounded RTL enrollment projection and original-member read response",
+  "description": "Document shapes only. Independent host admission, current-byte checks, canonical hashing, URI/hash equality, sorting, unique tuple identity and response-byte limits are mandatory semantic checks specified in enrollment-authoring.md. Schema validation does not authorize execution.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/hardwareVerification"
+    },
+    {
+      "$ref": "#/$defs/artifactReadResponse"
+    }
+  ],
+  "$defs": {
+    "artifactReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "uri": {
+          "type": "string",
+          "pattern": "^urn:xverse:artifact:sha256:[0-9a-f]{64}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        }
+      },
+      "required": [
+        "uri",
+        "sha256",
+        "sizeBytes"
+      ]
+    },
+    "enrolledBuild": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enrollmentId": {
+          "type": "string",
+          "pattern": "^rtl-enrollment-[0-9a-f]{64}$"
+        },
+        "contractRef": {
+          "const": "urn:xverse:verification:m55-apb3-reference:v1"
+        },
+        "sourceRevision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "dirtyDiffDigest": {
+          "type": "null"
+        },
+        "bundleManifestDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "rtlSourceDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "traceCapability": {
+          "enum": [
+            "none",
+            "vcd"
+          ]
+        },
+        "verificationReceiptDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "approvedToolIdentityDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "firmwareArtifact": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/artifactReference"
+            },
+            {
+              "properties": {
+                "sizeBytes": {
+                  "maximum": 1048576
+                }
+              }
+            }
+          ]
+        },
+        "modelArtifact": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/artifactReference"
+            },
+            {
+              "properties": {
+                "sizeBytes": {
+                  "maximum": 16777216
+                }
+              }
+            }
+          ]
+        },
+        "buildReceipt": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/artifactReference"
+            },
+            {
+              "properties": {
+                "sizeBytes": {
+                  "maximum": 1048576
+                }
+              }
+            }
+          ]
+        },
+        "sourceProvenance": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/artifactReference"
+            },
+            {
+              "properties": {
+                "sizeBytes": {
+                  "maximum": 65536
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "enrollmentId",
+        "contractRef",
+        "sourceRevision",
+        "dirtyDiffDigest",
+        "bundleManifestDigest",
+        "rtlSourceDigest",
+        "traceCapability",
+        "verificationReceiptDigest",
+        "approvedToolIdentityDigest",
+        "firmwareArtifact",
+        "modelArtifact",
+        "buildReceipt",
+        "sourceProvenance"
+      ]
+    },
+    "hardwareVerification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contractVersion": {
+          "const": "1.0"
+        },
+        "profileNamespace": {
+          "const": "io.xverse.verification.rtl"
+        },
+        "contractRefs": {
+          "const": [
+            "urn:xverse:verification:m55-apb3-reference:v1"
+          ]
+        },
+        "resultSchema": {
+          "const": "xverse.hardware-result/1.0"
+        },
+        "caseIds": {
+          "const": [
+            "poll-and-irq",
+            "irq-disconnected"
+          ]
+        },
+        "traceFormats": {
+          "oneOf": [
+            {
+              "const": [
+                "none"
+              ]
+            },
+            {
+              "const": [
+                "none",
+                "vcd"
+              ]
+            }
+          ]
+        },
+        "externalComparison": {
+          "type": "boolean"
+        },
+        "installationDigest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "enrollmentSetDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "enrolledBuilds": {
+          "type": "array",
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/enrolledBuild"
+          }
+        }
+      },
+      "required": [
+        "contractVersion",
+        "profileNamespace",
+        "contractRefs",
+        "resultSchema",
+        "caseIds",
+        "traceFormats",
+        "externalComparison",
+        "installationDigest",
+        "enrollmentSetDigest",
+        "enrolledBuilds"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "enrolledBuilds": {
+                "maxItems": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "installationDigest": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "installationDigest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "traceFormats": {
+                "const": [
+                  "none"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "externalComparison": {
+                "const": false
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "externalComparison": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "artifactReadResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "xverse.rtl-enrollment-artifact/1.0"
+        },
+        "providerId": {
+          "const": "renode.verilator"
+        },
+        "enrollmentId": {
+          "type": "string",
+          "pattern": "^rtl-enrollment-[0-9a-f]{64}$"
+        },
+        "enrollmentSetDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "artifactKind": {
+          "enum": [
+            "build-receipt",
+            "source-provenance"
+          ]
+        },
+        "artifact": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "uri": {
+              "type": "string",
+              "pattern": "^urn:xverse:artifact:sha256:[0-9a-f]{64}$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "sizeBytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1048576
+            },
+            "fileName": {
+              "enum": [
+                "build-receipt.json",
+                "reference-provenance.json"
+              ]
+            },
+            "mediaType": {
+              "const": "application/json"
+            }
+          },
+          "required": [
+            "uri",
+            "sha256",
+            "sizeBytes",
+            "fileName",
+            "mediaType"
+          ]
+        },
+        "encoding": {
+          "const": "base64"
+        },
+        "contentBase64": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 1398104,
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+          "contentEncoding": "base64",
+          "contentMediaType": "application/json"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "providerId",
+        "enrollmentId",
+        "enrollmentSetDigest",
+        "artifactKind",
+        "artifact",
+        "encoding",
+        "contentBase64"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "artifactKind": {
+                "const": "build-receipt"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "artifact": {
+                "properties": {
+                  "fileName": {
+                    "const": "build-receipt.json"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "artifact": {
+                "properties": {
+                  "fileName": {
+                    "const": "reference-provenance.json"
+                  },
+                  "sizeBytes": {
+                    "maximum": 65536
+                  }
+                }
+              },
+              "contentBase64": {
+                "maxLength": 87384
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

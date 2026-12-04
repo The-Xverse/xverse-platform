@@ -1,0 +1,219 @@
+diff --git a/config/platform-compatibility.json b/config/platform-compatibility.json
+index ef733a9..92219a9 100644
+--- a/config/platform-compatibility.json
++++ b/config/platform-compatibility.json
+@@ -130,6 +130,19 @@
+         "artifact": "services/studio-api/src/xverse_studio/profiles/native-runtime-v1.schema.json",
+         "origin": "studio_owned",
+         "scope": "offline_schema_admission; execution requires separate provider admission"
++      },
++      {
++        "schemaId": "https://xverse.io/profiles/rtl-verification/v1/schema.json",
++        "sha256": "sha256:44837f31d6b24d133202d14774e47d6f7dda72ea6d136114364d9f0cd08abcc2",
++        "profiles": [
++          {
++            "namespace": "io.xverse.verification.rtl",
++            "version": "1.0.0"
++          }
++        ],
++        "artifact": "xverse_xdl/profiles/rtl-verification-v1.schema.json",
++        "origin": "installed_platform_distribution",
++        "scope": "offline_schema_admission; execution requires separate provider admission"
+       }
+     ],
+     "studioAdapterLimits": {
+@@ -191,7 +204,7 @@
+       "providerId": "studio.reference",
+       "providerVersion": "1.2.0",
+       "contractVersion": "1.0",
+-      "implementationDigest": "sha256:c8447dbca6b9ddede9006a293a056cd7dd87ab793703c3c29fd6aa09965ca128",
++      "implementationDigest": "sha256:e6d8d363a38c0c4d759005b9d68c78243ae74d1d63a596ed189f850bc804506c",
+       "maturity": "fixture",
+       "evidenceScope": "owned_reference",
+       "supportedHostOS": [
+diff --git a/docs/implementation/baseline.md b/docs/implementation/baseline.md
+index 57cff70..6f46b9e 100644
+--- a/docs/implementation/baseline.md
++++ b/docs/implementation/baseline.md
+@@ -12,18 +12,22 @@ or milestone acceptance. See the [dated native dependency maintenance evidence](
+ 
+ | Input | Selected immutable revision | Admission scope |
+ |---|---|---|
+-| [xverse-platform](https://github.com/The-Xverse/xverse-platform/tree/7e6f91e385f836f0f0e944b8c830aee930f5c771) | `7e6f91e385f836f0f0e944b8c830aee930f5c771` | `xverse-xdl`0.4.0 maintenance successor to 12615d4 for c-ares `.4` and build documentation. Library/API/native source bytes are unchanged. Fresh installation, offline checks and bridge tests retain their own dated evidence; prior full Autoverse evidence is not promoted to this pin. No unrelated Lite/compat/blueprint admission. |
++| [xverse-platform](https://github.com/The-Xverse/xverse-platform/tree/ba3439a7fe110c818aa370f5477dd4f07aeae45c) | `ba3439a7fe110c818aa370f5477dd4f07aeae45c` | `xverse-xdl`0.4.0 feature 024 candidate descending from 7e6f91e385f836f0f0e944b8c830aee930f5c771. The installed package differs from that maintenance successor only by the added `xverse_xdl/profiles/rtl-verification-v1.schema.json` and `xverse_xdl/profiles/rtl-verification-v1.README.md`; library/API/native source bytes are unchanged. Local unpublished candidate; prior full Autoverse evidence is not promoted to this pin. No unrelated Lite/compat/blueprint admission. |
+ | [xverse-compat](https://github.com/The-Xverse/xverse-compat/tree/f5b3957ca84cccfd98cddd9eb3ab95b0a4643eed) | `f5b3957ca84cccfd98cddd9eb3ab95b0a4643eed` | Source inspection only; no driver/simulator admission. |
+ | [xverse-blueprints](https://github.com/The-Xverse/xverse-blueprints/tree/0741e01b9e86b9bb9360e2feb220807b36bcbdc4) | `0741e01b9e86b9bb9360e2feb220807b36bcbdc4` | Source inspection only; no live blueprint admission. |
+ 
+ The initial source register retains platform `7fab6a290c3731533c2b88517158055c768b9d4e`
+-as its historical inspection identity. ADR-0034 records this successor admission.
++as its historical inspection identity. ADR-0034 records the 7e6f91e3 successor
++admission; the feature 024 candidate pin above is recorded in
++`specs/002-hardware-verification-workbench/validation.md`.
+ The original 12615d4 provisioning used an explicitly recorded temporary local Git
+ URL rewrite before publication. It was subsequently published at the user's
+-request, and a fresh HTTPS-only dependency fetch was verified. The maintenance
+-successor above is published on `studio/autoverse-sdk-build-fixes`; it does not
+-rewrite the original commit or imply platform `main` acceptance. The Studio pin,
+-lock, installed SDK and explicit native source checkout must agree.
++request, and a fresh HTTPS-only dependency fetch was verified. The feature 024
++candidate above is a local, unpublished commit on `feature/024-rtl-verification-studio`.
++It is installed through an ephemeral per-command Git URL rewrite to a local platform
++checkout; no Git configuration file changes. It does not imply platform `main`
++acceptance, and fresh HTTPS-only installation is NOT_RUN until publication. The Studio
++pin, lock, installed SDK and explicit native source checkout must agree.
+ 
+ These revisions differ from the historical rc.1 compatibility set. Their selection
+ does not establish a mutually admitted live runtime set. The selected XDL file
+diff --git a/scripts/check_platform_compatibility.py b/scripts/check_platform_compatibility.py
+index 10be0e1..21606c7 100644
+--- a/scripts/check_platform_compatibility.py
++++ b/scripts/check_platform_compatibility.py
+@@ -19,7 +19,7 @@ from ruamel.yaml import YAML
+ from xverse_studio.providers.registry import descriptors
+ from xverse_studio.xdl import MAX_DOCUMENT_BYTES, MAX_DOCUMENTS, PLATFORM_REVISION, XDLAdapter
+ from xverse_studio.xdl.examples import (
+-    NATIVE_RUNTIME_NAMESPACE, CONNECTIONS_NAMESPACE, DOMAIN_PROFILES, EVALUATION_NAMESPACE, LIVE_NAMESPACE, PROFILE_NAMESPACE, reference_resources,
++    NATIVE_RUNTIME_NAMESPACE, CONNECTIONS_NAMESPACE, DOMAIN_PROFILES, EVALUATION_NAMESPACE, LIVE_NAMESPACE, PROFILE_NAMESPACE, RTL_NAMESPACE, reference_resources,
+ )
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+@@ -87,13 +87,16 @@ def observed_baseline():
+                          for name in [PROFILE_NAMESPACE, EVALUATION_NAMESPACE, CONNECTIONS_NAMESPACE]] + [
+                           [{"namespace": p["namespace"], "version": p["version"]} for p in DOMAIN_PROFILES],
+                           [{"namespace": LIVE_NAMESPACE, "version": profile_versions[LIVE_NAMESPACE]}],
+-                          [{"namespace": NATIVE_RUNTIME_NAMESPACE, "version": "1.0.0"}]]
++                          [{"namespace": NATIVE_RUNTIME_NAMESPACE, "version": "1.0.0"}],
++                          [{"namespace": RTL_NAMESPACE, "version": "1.0.0"}]]
++    distribution_root = Path(str(files("xverse_xdl"))).resolve()
+     profiles = []
+     for index, (path, namespaces) in enumerate(zip(adapter.profile_schema_paths, profile_namespaces, strict=True)):
+         path = Path(path)
++        installed = path.resolve().is_relative_to(distribution_root)
+         profiles.append({"schemaId": read_json(path)["$id"], "sha256": sha256(path), "profiles": namespaces,
+-                         "artifact": "xverse_xdl/profiles/experiment-lite-v0.1.schema.json" if index == 0 else path.relative_to(ROOT).as_posix(),
+-                         "origin": "installed_platform_distribution" if index == 0 else "studio_owned",
++                         "artifact": "xverse_xdl/" + path.resolve().relative_to(distribution_root).as_posix() if installed else path.relative_to(ROOT).as_posix(),
++                         "origin": "installed_platform_distribution" if installed else "studio_owned",
+                          "scope": "presentation_only" if index == 3 else "offline_schema_admission; execution requires separate provider admission"})
+     providers = descriptors()
+     if [p["providerId"] for p in providers] != ["studio.reference", "xverse.lite"] or providers[1]["available"] or providers[1]["operations"]:
+diff --git a/tests/contract/test_profiles.py b/tests/contract/test_profiles.py
+index 58dd4ea..05faa52 100644
+--- a/tests/contract/test_profiles.py
++++ b/tests/contract/test_profiles.py
+@@ -16,7 +16,7 @@ def test_admitted_profile_lock_materializes_exact_local_schema_and_preserves_exe
+     before = adapter.compile(projects.sources(project))
+     updated = registry.bind(projects, project["projectId"], 1, locks)
+     assert updated["revision"] == 2
+-    assert len(updated["manifest"]["profiles"]) == len(registry.list()["items"]) == 7
++    assert len(updated["manifest"]["profiles"]) == len(registry.list()["items"]) == 8
+     for lock in updated["manifest"]["profiles"]:
+         assert lock["schemaPath"] in updated["supportingFiles"]
+         assert lock["presentationPath"] in updated["supportingFiles"]
+@@ -284,6 +284,7 @@ def test_api_profile_discovery_is_exact_and_independent_of_providers_and_bluepri
+         "io.xverse.studio.domain.automotive": (Path(assertions.__file__).parent.parent / "profiles" / "domain-presentation-v1.schema.json").read_bytes(),
+         "io.xverse.studio.reference-controls": (Path(assertions.__file__).parent.parent / "xdl" / "reference-controls-v1.schema.json").read_bytes(),
+         "io.xverse.studio.native-runtime": (Path(assertions.__file__).parent.parent / "profiles/native-runtime-v1.schema.json").read_bytes(),
++        "io.xverse.verification.rtl": files("xverse_xdl").joinpath("profiles", "rtl-verification-v1.schema.json").read_bytes(),
+     }
+     declared = {ref["namespace"]: ref["version"] for example in examples() for ref in example["profileRefs"]}
+     listing = client.get("/api/v1/profiles").json()["items"]
+@@ -303,7 +304,7 @@ def test_api_profile_discovery_is_exact_and_independent_of_providers_and_bluepri
+         detail = client.get("/api/v1/profiles/" + entry["profileId"]).json()
+         assert detail["version"] == declared[detail["namespace"]]
+         assert detail["schemaDigest"] == digest(sources[detail["namespace"]])
+-        expected_maturity = "prototype" if detail.get("kind") == "native-runtime" else "fixture" if detail.get("kind") in {"domain-presentation", "reference-controls"} else "admitted_integration"
++        expected_maturity = "prototype" if detail.get("kind") in {"native-runtime", "rtl-verification"} else "fixture" if detail.get("kind") in {"domain-presentation", "reference-controls"} else "admitted_integration"
+         assert detail["maturity"] == expected_maturity and detail["limitations"]
+         for field in ("namespace", "version", "maturity", "limitations", "schemaDigest", "presentationDigest"):
+             assert detail[field] == entry[field]
+diff --git a/tests/integration/test_deployment_variants.py b/tests/integration/test_deployment_variants.py
+index 1a00083..735267a 100644
+--- a/tests/integration/test_deployment_variants.py
++++ b/tests/integration/test_deployment_variants.py
+@@ -117,6 +117,7 @@ def test_http_profile_locks_and_catalog_are_revisioned_and_inert(client):
+     assert {profile["profileId"] for profile in profiles} == {
+         "io.xverse.experiment", "io.xverse.studio.experiments", "io.xverse.studio.connections",
+         "io.xverse.studio.reference-controls", "io.xverse.studio.native-runtime",
++        "io.xverse.verification.rtl",
+         "io.xverse.studio.domain.process-control", "io.xverse.studio.domain.automotive",
+     }
+     assert [{"profileId": profile["namespace"],
+diff --git a/tests/integration/test_model_roundtrip.py b/tests/integration/test_model_roundtrip.py
+index 40f0ab9..f7048e6 100644
+--- a/tests/integration/test_model_roundtrip.py
++++ b/tests/integration/test_model_roundtrip.py
+@@ -60,7 +60,11 @@ def identities(documents, tmp_path):
+ @pytest.mark.parametrize("example", range(len(examples())))
+ def test_studio_and_pinned_cli_agree_on_admitted_examples(example, tmp_path):
+     mine, tool = identities(baseline(example), tmp_path)
+-    assert mine == tool and mine["valid"]
++    if examples()[example]["id"] == "m55-rtl-reference":
++        assert mine == tool == {"valid": False, "semanticDigest": None, "planDigest": None,
++                                "codes": ["XDL-SCHEMA-FORMAT", "XDL-SCHEMA-INVALID"]}
++    else:
++        assert mine == tool and mine["valid"]
+ 
+ 
+ @pytest.mark.parametrize("name,derive,expectation,code", CASES, ids=[case[0] for case in CASES])
+diff --git a/tests/integration/test_project_import.py b/tests/integration/test_project_import.py
+index 7901491..22ea146 100644
+--- a/tests/integration/test_project_import.py
++++ b/tests/integration/test_project_import.py
+@@ -84,12 +84,20 @@ def test_prepared_examples_preserve_bytes_scope_and_provider_admission(client, m
+         "studio.reference": ("owned_reference", "fixture"),
+         "autoverse.demo": ("external_demo", "prototype"),
+         "autoverse.platform": ("platform_simulation", "prototype"),
++        "renode.verilator": ("firmware_rtl_reference", "prototype"),
+     }
+     assert (entry["scope"], entry["maturity"]) == declared[entry["providerId"]]
+     assert entry["limitations"] and entry["expectedObservations"]
+     validation = client.post(f"/api/v1/projects/{project['projectId']}/validations",
+                              json={"revision": project["revision"]}).json()
+-    assert validation["valid"]
++    if example == "m55-rtl-reference":
++        assert validation["valid"] is False
++        assert sorted((d["code"], d["pointer"]) for d in validation["diagnostics"]) == [
++            ("XDL-SCHEMA-FORMAT", "/spec/artifacts/0/sourceRef"), ("XDL-SCHEMA-FORMAT", "/spec/artifacts/1/sourceRef"),
++            ("XDL-SCHEMA-FORMAT", "/spec/artifacts/2/sourceRef"), ("XDL-SCHEMA-INVALID", "/spec/artifacts/0/digest"),
++            ("XDL-SCHEMA-INVALID", "/spec/artifacts/1/digest"), ("XDL-SCHEMA-INVALID", "/spec/artifacts/2/digest")]
++    else:
++        assert validation["valid"]
+     preflight = client.post(f"/api/v1/projects/{project['projectId']}/preflights",
+                             json={"revision": project["revision"], "providerId": entry["providerId"]}).json()
+     assert preflight["providerId"] == entry["providerId"]
+diff --git a/tests/integration/test_project_inspection.py b/tests/integration/test_project_inspection.py
+index 525138c..1a2cb2e 100644
+--- a/tests/integration/test_project_inspection.py
++++ b/tests/integration/test_project_inspection.py
+@@ -118,6 +118,7 @@ def test_explicit_dependency_import_verifies_declared_locks_and_sidecars(client)
+         "io.xverse.experiment": "admitted", "io.xverse.studio.experiments": "admitted", "io.xverse.studio.connections": "admitted",
+         "io.xverse.studio.reference-controls": "admitted",
+         "io.xverse.studio.native-runtime": "admitted",
++        "io.xverse.verification.rtl": "admitted",
+         "io.xverse.studio.domain.process-control": "admitted", "io.xverse.studio.domain.automotive": "admitted"}
+     sidecars = {f["path"] for f in report["dependencies"]["supportingFiles"]}
+     assert {lock["schemaPath"] for lock in locks} <= sidecars and all(not f["executed"] for f in report["dependencies"]["supportingFiles"])
+@@ -135,6 +136,7 @@ def test_explicit_dependency_import_verifies_declared_locks_and_sidecars(client)
+     assert statuses == [("io.xverse.experiment", "conflict"), ("io.xverse.studio.experiments", "admitted"),
+                         ("io.xverse.studio.connections", "admitted"), ("io.xverse.studio.reference-controls", "admitted"),
+                         ("io.xverse.studio.native-runtime", "admitted"),
++                        ("io.xverse.verification.rtl", "admitted"),
+                         ("io.xverse.studio.domain.process-control", "admitted"),
+                         ("io.xverse.studio.domain.automotive", "admitted"), ("io.xverse.studio.experiments", "conflict")]
+     assert "digest" in report["dependencies"]["profileLocks"][0]["reason"]
+diff --git a/tests/platform/test_root_ownership.py b/tests/platform/test_root_ownership.py
+index c6ddf8d..690e05c 100644
+--- a/tests/platform/test_root_ownership.py
++++ b/tests/platform/test_root_ownership.py
+@@ -243,8 +243,9 @@ def test_launcher_prepares_a_private_root_and_holds_it_before_application(
+         root.mkdir(mode=0o755)
+     observed = []
+ 
+-    def checked(args, path, parser):
++    def checked(args, path, parser, owned):
+         assert path == root
++        assert owned is not None
+         if os.name != "nt":
+             assert root.stat().st_mode & 0o777 == 0o700
+         with pytest.raises(RootOwnedError):

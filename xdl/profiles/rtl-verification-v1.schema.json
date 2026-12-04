@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xverse.io/profiles/rtl-verification/v1/schema.json",
+  "title": "io.xverse.verification.rtl Profile v1",
+  "description": "Closed RTL-verification extension payload for the owned m55-apb3-reference-v1 contract (urn:xverse:verification:m55-apb3-reference:v1), attached at the selected Scenario's extensions.io.xverse.verification.rtl and selected by a Profile resource with extensionNamespace io.xverse.verification.rtl, version 1.0.0 and this schemaRef. Every object is closed; CPU, memory, bus, clock and execution values are exact constants; only artifact identities, the fixed case, its correlated IRQ connection and an admitted trace mode vary. The payload declares no command, host path, credential or execution permission; schema validity is not enrollment, readiness or runtime success.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "contractRef": {
+      "const": "urn:xverse:verification:m55-apb3-reference:v1"
+    },
+    "providerId": {
+      "const": "renode.verilator"
+    },
+    "firmwareArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "uri": {
+          "type": "string",
+          "pattern": "^urn:[A-Za-z0-9][A-Za-z0-9:._-]{0,250}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "uri",
+        "sha256"
+      ]
+    },
+    "modelArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "uri": {
+          "type": "string",
+          "pattern": "^urn:[A-Za-z0-9][A-Za-z0-9:._-]{0,250}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "uri",
+        "sha256"
+      ]
+    },
+    "buildReceiptDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "fixtureIdentity": {
+      "const": "m55-apb3-reference-v1"
+    },
+    "caseId": {
+      "enum": [
+        "poll-and-irq",
+        "irq-disconnected"
+      ]
+    },
+    "cpu": {
+      "const": {
+        "model": "cortex-m55",
+        "endian": "little",
+        "performanceMips": 100
+      }
+    },
+    "memory": {
+      "const": {
+        "rom": {
+          "base": 0,
+          "size": 65536
+        },
+        "ram": {
+          "base": 536870912,
+          "size": 65536
+        },
+        "mailbox": {
+          "base": 536870912,
+          "size": 16
+        }
+      }
+    },
+    "bus": {
+      "const": {
+        "kind": "apb3",
+        "base": 1073741824,
+        "size": 256,
+        "dataBits": 32,
+        "addressBits": 8,
+        "alignment": 4,
+        "waitStates": false,
+        "errorResponse": false
+      }
+    },
+    "clock": {
+      "const": {
+        "ipHz": 1000000,
+        "resetPolarity": "active-high",
+        "assertedResetCycles": 1,
+        "releasedResetCycles": 1
+      }
+    },
+    "irq": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "modelLine": {
+          "const": 0
+        },
+        "nvicLine": {
+          "const": 0
+        },
+        "connected": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "modelLine",
+        "nvicLine",
+        "connected"
+      ]
+    },
+    "execution": {
+      "const": {
+        "virtualDurationNs": 110000000,
+        "wallTimeoutSeconds": 30,
+        "startupTimeoutSeconds": 10,
+        "cleanupTimeoutSeconds": 5
+      }
+    },
+    "trace": {
+      "oneOf": [
+        {
+          "const": {
+            "format": "none"
+          }
+        },
+        {
+          "const": {
+            "format": "vcd",
+            "maxBytes": 8388608,
+            "maxCycles": 110000,
+            "signalSet": "reference-public-v1"
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "version",
+    "contractRef",
+    "providerId",
+    "firmwareArtifact",
+    "modelArtifact",
+    "buildReceiptDigest",
+    "fixtureIdentity",
+    "caseId",
+    "cpu",
+    "memory",
+    "bus",
+    "clock",
+    "irq",
+    "execution",
+    "trace"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "caseId": {
+            "const": "poll-and-irq"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "irq": {
+            "properties": {
+              "connected": {
+                "const": true
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "irq": {
+            "properties": {
+              "connected": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,793 @@
+diff --git a/specs/024-rtl-verification-studio/START_HERE.md b/specs/024-rtl-verification-studio/START_HERE.md
+index c1d54cc..f36c027 100644
+--- a/specs/024-rtl-verification-studio/START_HERE.md
++++ b/specs/024-rtl-verification-studio/START_HERE.md
+@@ -64,4 +64,4 @@ O primeiro projeto mantém os tokens de artefatos sem resolução até **Apply e
+ 
+ A qualificação nativa prevista usa run.py qualify com --trace-mode none ou vcd; package recebe --verification-receipt explicitamente. O objeto completo fica embutido em build-receipt.json.verification, e seu hash canônico precisa corresponder ao registro independente de confiança. A prova deve pertencer ao source/build atual; o sucesso standalone antigo ou result.json não a substitui. O pacote continua com oito membros fixos; Studio M1 não é pré-requisito dessa qualificação M0.
+ 
+-A identidade estável do provedor é definida em installation-identity.md e permanece distinta do domínio de identidade da qualificação nativa definido em qualification-identities.md. O contrato fechado do recibo de build, build-receipt.md, incorpora a prova verificada sem criar dependência circular. O escopo continua com **84 caminhos de produção permitidos e 24 casos NOT_RUN**; Studio M1 é obrigatório, Windows permanece congelado e não houve publicação remota.
++A identidade estável do provedor é definida em installation-identity.md e permanece distinta do domínio de identidade da qualificação nativa definido em qualification-identities.md. O contrato fechado do recibo de build, build-receipt.md, incorpora a prova verificada sem criar dependência circular. O escopo continua com **93 caminhos de produção permitidos (84 + 9 da emenda A-002) e 24 casos NOT_RUN**; Studio M1 é obrigatório, Windows permanece congelado e não houve publicação remota.
+diff --git a/specs/024-rtl-verification-studio/egm/review-status.json b/specs/024-rtl-verification-studio/egm/review-status.json
+index e8272e5..0ef44c3 100644
+--- a/specs/024-rtl-verification-studio/egm/review-status.json
++++ b/specs/024-rtl-verification-studio/egm/review-status.json
+@@ -27,7 +27,7 @@
+   "canonicalSha256": "e048f36264d77eb60eb5da9db0a39d62d3749189c66107da8043bd51bcb3797e",
+   "lastReviewedSha256": "e048f36264d77eb60eb5da9db0a39d62d3749189c66107da8043bd51bcb3797e",
+   "canonicalMatchesLastReviewedTarget": true,
+-  "currentContentMatchesReviewedSet": true,
++  "currentContentMatchesReviewedSet": false,
+   "reviewedContentSetSha256": "3753280b93e2b418990819232742b689ccc74abab199f4e6ae9381c01fa018be",
+   "lastReviewedManifest": "cycles/cycle-2/round-3/target-manifest.json",
+   "legacyCycle": {
+diff --git a/specs/024-rtl-verification-studio/implementation-files.json b/specs/024-rtl-verification-studio/implementation-files.json
+index 4c10347..cdd2c08 100644
+--- a/specs/024-rtl-verification-studio/implementation-files.json
++++ b/specs/024-rtl-verification-studio/implementation-files.json
+@@ -296,9 +296,11 @@
+       "path": "services/studio-api/src/xverse_studio/xdl/__init__.py",
+       "action": "modify",
+       "tasks": [
++        "RV-T001",
+         "STV-T001"
+       ],
+-      "reason": "Register pinned profile schema and inert blueprint; no new resource or generic industry dispatch."
++      "reason": "Register pinned profile schema and inert blueprint; no new resource or generic industry dispatch. RV-T001 (A-002 S-R): the PLATFORM_REVISION literal only, moved with the other pin witnesses.",
++      "amendment": "A-002"
+     },
+     {
+       "repository": "xverse-studio",
+@@ -346,7 +348,8 @@
+         "RV-T001",
+         "STV-T001"
+       ],
+-      "reason": "Only update all existing SDK pin witnesses together to the exact assembled024 candidate when required; no unrelated dependency bump."
++      "reason": "Only update all existing SDK pin witnesses together to the exact assembled024 candidate when required; no unrelated dependency bump. A-002 A2-E8: seventh xdl.profiles record and the studio.reference implementationDigest, recomputed per A-002 section 7.2 row 5.",
++      "amendment": "A-002"
+     },
+     {
+       "repository": "xverse-studio",
+@@ -817,6 +820,97 @@
+         "RV-T003"
+       ],
+       "reason": "Concrete reviewed executable graph requires the experiment-lite and RTL Profile resources; typed substitutions only, no old illustrative execution claims."
++    },
++    {
++      "repository": "xverse-studio",
++      "path": "tests/contract/test_profiles.py",
++      "action": "modify",
++      "tasks": [
++        "STV-T001"
++      ],
++      "reason": "A-002 A2-E1 only: eighth profile count, RTL schema source, rtl-verification maturity.",
++      "amendment": "A-002"
++    },
++    {
++      "repository": "xverse-studio",
++      "path": "tests/integration/test_model_roundtrip.py",
++      "action": "modify",
++      "tasks": [
++        "STV-T001"
++      ],
++      "reason": "A-002 A2-E2 only: m55-rtl-reference branch selected by example ID asserting the measured invalid identities.",
++      "amendment": "A-002"
++    },
++    {
++      "repository": "xverse-studio",
++      "path": "tests/integration/test_project_import.py",
++      "action": "modify",
++      "tasks": [
++        "STV-T001"
++      ],
++      "reason": "A-002 A2-E3 only: renode.verilator declared scope/maturity and m55 validation sites.",
++      "amendment": "A-002"
++    },
++    {
++      "repository": "xverse-studio",
++      "path": "tests/integration/test_project_inspection.py",
++      "action": "modify",
++      "tasks": [
++        "STV-T001"
++      ],
++      "reason": "A-002 A2-E4 only: RTL lock in the lock map and in the ordered tamper statuses.",
++      "amendment": "A-002"
++    },
++    {
++      "repository": "xverse-studio",
++      "path": "tests/integration/test_deployment_variants.py",
++      "action": "modify",
++      "tasks": [
++        "STV-T001"
++      ],
++      "reason": "A-002 A2-E5 only: RTL namespace in the expected profile-ID set.",
++      "amendment": "A-002"
++    },
++    {
++      "repository": "xverse-studio",
++      "path": "tests/platform/test_root_ownership.py",
++      "action": "modify",
++      "tasks": [
++        "STV-T002"
++      ],
++      "reason": "A-002 A2-E6 only: launcher stub accepts and checks the owned anchor argument.",
++      "amendment": "A-002"
++    },
++    {
++      "repository": "xverse-studio",
++      "path": "scripts/check_platform_compatibility.py",
++      "action": "modify",
++      "tasks": [
++        "STV-T001"
++      ],
++      "reason": "A-002 A2-E7 only: seventh profile namespace and installed-distribution path classification.",
++      "amendment": "A-002"
++    },
++    {
++      "repository": "xverse-studio",
++      "path": "docs/implementation/baseline.md",
++      "action": "modify",
++      "tasks": [
++        "RV-T001",
++        "STV-T001"
++      ],
++      "reason": "A-002 A2-E9 and S-R only: platform pin row and provenance paragraph; the pin moves with the other witnesses.",
++      "amendment": "A-002"
++    },
++    {
++      "repository": "xverse-studio",
++      "path": "docs/user/autoverse-from-scratch.md",
++      "action": "modify",
++      "tasks": [
++        "RV-T001"
++      ],
++      "reason": "A-002 S-R only: replace the five blocks G1-G5 (pin, SDK publication, bridge source, install, handoff) per A-002 section 7.2 row 6.",
++      "amendment": "A-002"
+     }
+   ],
+   "recordsAllowed": {
+diff --git a/specs/024-rtl-verification-studio/traceability.json b/specs/024-rtl-verification-studio/traceability.json
+index 8c76db6..bfb2890 100644
+--- a/specs/024-rtl-verification-studio/traceability.json
++++ b/specs/024-rtl-verification-studio/traceability.json
+@@ -10,7 +10,7 @@
+     "requirements_tasks_cases": "design_draft.md",
+     "design_sha256": "e048f36264d77eb60eb5da9db0a39d62d3749189c66107da8043bd51bcb3797e",
+     "write_permissions": "implementation-files.json",
+-    "allowlist_sha256": "da1d91fb69894a8e97b921b9dcaa518798405ab3a78692ef76836e2d11807a48",
++    "allowlist_sha256": "3bb08766e0300b40b21e3f4c2eca41c51588011e04554d39154591bb1970906d",
+     "precedence": "Canonical design owns behavior; allowlist owns path/action/task permissions. This index records planning links, not additional authority or execution proof.",
+     "refresh_required_before_final_freeze": false,
+     "supplemental_contracts": [
+@@ -887,9 +887,12 @@
+         "RV-AC22"
+       ],
+       "planned_file_ids": [
++        "FILE-031",
+         "FILE-034",
+         "FILE-035",
+-        "FILE-036"
++        "FILE-036",
++        "FILE-092",
++        "FILE-093"
+       ],
+       "planned_record_scope": "implementation-files.json#/recordsAllowed",
+       "execution_evidence_ids": [],
+@@ -1075,7 +1078,14 @@
+         "FILE-057",
+         "FILE-058",
+         "FILE-059",
+-        "FILE-060"
++        "FILE-060",
++        "FILE-085",
++        "FILE-086",
++        "FILE-087",
++        "FILE-088",
++        "FILE-089",
++        "FILE-091",
++        "FILE-092"
+       ],
+       "planned_record_scope": null,
+       "execution_evidence_ids": [],
+@@ -1129,7 +1139,8 @@
+         "FILE-054",
+         "FILE-069",
+         "FILE-070",
+-        "FILE-073"
++        "FILE-073",
++        "FILE-090"
+       ],
+       "planned_record_scope": null,
+       "execution_evidence_ids": [],
+@@ -1633,7 +1644,12 @@
+       "planned_test_file_ids": [
+         "FILE-022",
+         "FILE-070",
+-        "FILE-074"
++        "FILE-074",
++        "FILE-085",
++        "FILE-086",
++        "FILE-087",
++        "FILE-088",
++        "FILE-089"
+       ],
+       "existing_regression_selection_ref": null,
+       "evidence_plan": "Feed the same original bytes to both routes; compare semantic/plan identities and a layout-only edit.",
+@@ -1684,7 +1700,8 @@
+         "FILE-027",
+         "FILE-069",
+         "FILE-073",
+-        "FILE-074"
++        "FILE-074",
++        "FILE-090"
+       ],
+       "existing_regression_selection_ref": null,
+       "evidence_plan": "Observe no acquisition/download on declarations; reject wrong/shortened/aliased/changed bytes and a self-consistent forged bundle absent from independent host trust. Check clean successor and full Renode closure identity. Include descriptor inventory and pre-run original receipt/provenance reads with no project/run/permit/acquisition, strict fixed role bounds and no native/host-path bytes. Include exact current native qualification/embedded canonical verification digest and independent trust binding; stale/mixed/incomplete receipt cannot inherit proof. Component admission does not close full live acceptance.",
+@@ -3182,20 +3199,25 @@
+       "path": "services/studio-api/src/xverse_studio/xdl/__init__.py",
+       "action": "modify",
+       "task_ids": [
++        "RV-T001",
+         "STV-T001"
+       ],
+       "kind": "implementation_or_build_input",
+       "status": "PLANNED",
+       "allowlist_ref": "implementation-files.json",
+-      "allowlist_reason": "Register pinned profile schema and inert blueprint; no new resource or generic industry dispatch.",
++      "allowlist_reason": "Register pinned profile schema and inert blueprint; no new resource or generic industry dispatch. RV-T001 (A-002 S-R): the PLATFORM_REVISION literal only, moved with the other pin witnesses.",
+       "requirement_ids": [
++        "RV-FR-001",
+         "RV-FR-002",
+-        "RV-FR-006"
++        "RV-FR-006",
++        "RV-FR-016"
+       ],
+       "acceptance_case_ids": [
++        "RV-AC01",
+         "RV-AC02",
+         "RV-AC03",
+-        "RV-AC08"
++        "RV-AC08",
++        "RV-AC22"
+       ],
+       "verification_status": "NOT_RUN",
+       "execution_evidence_ids": []
+@@ -3318,7 +3340,7 @@
+       "kind": "implementation_or_build_input",
+       "status": "PLANNED",
+       "allowlist_ref": "implementation-files.json",
+-      "allowlist_reason": "Only update all existing SDK pin witnesses together to the exact assembled024 candidate when required; no unrelated dependency bump.",
++      "allowlist_reason": "Only update all existing SDK pin witnesses together to the exact assembled024 candidate when required; no unrelated dependency bump. A-002 A2-E8: seventh xdl.profiles record and the studio.reference implementationDigest, recomputed per A-002 section 7.2 row 5.",
+       "requirement_ids": [
+         "RV-FR-001",
+         "RV-FR-002",
+@@ -4831,6 +4853,215 @@
+         "RV-AC03",
+         "RV-AC07"
+       ]
++    },
++    {
++      "id": "FILE-085",
++      "repository": "xverse-studio",
++      "path": "tests/contract/test_profiles.py",
++      "action": "modify",
++      "task_ids": [
++        "STV-T001"
++      ],
++      "kind": "test",
++      "status": "PLANNED",
++      "allowlist_ref": "implementation-files.json",
++      "allowlist_reason": "A-002 A2-E1 only: eighth profile count, RTL schema source, rtl-verification maturity.",
++      "requirement_ids": [
++        "RV-FR-002",
++        "RV-FR-006"
++      ],
++      "acceptance_case_ids": [
++        "RV-AC02"
++      ],
++      "verification_status": "NOT_RUN",
++      "execution_evidence_ids": []
++    },
++    {
++      "id": "FILE-086",
++      "repository": "xverse-studio",
++      "path": "tests/integration/test_model_roundtrip.py",
++      "action": "modify",
++      "task_ids": [
++        "STV-T001"
++      ],
++      "kind": "test",
++      "status": "PLANNED",
++      "allowlist_ref": "implementation-files.json",
++      "allowlist_reason": "A-002 A2-E2 only: m55-rtl-reference branch selected by example ID asserting the measured invalid identities.",
++      "requirement_ids": [
++        "RV-FR-002",
++        "RV-FR-006"
++      ],
++      "acceptance_case_ids": [
++        "RV-AC02"
++      ],
++      "verification_status": "NOT_RUN",
++      "execution_evidence_ids": []
++    },
++    {
++      "id": "FILE-087",
++      "repository": "xverse-studio",
++      "path": "tests/integration/test_project_import.py",
++      "action": "modify",
++      "task_ids": [
++        "STV-T001"
++      ],
++      "kind": "test",
++      "status": "PLANNED",
++      "allowlist_ref": "implementation-files.json",
++      "allowlist_reason": "A-002 A2-E3 only: renode.verilator declared scope/maturity and m55 validation sites.",
++      "requirement_ids": [
++        "RV-FR-002",
++        "RV-FR-006"
++      ],
++      "acceptance_case_ids": [
++        "RV-AC02"
++      ],
++      "verification_status": "NOT_RUN",
++      "execution_evidence_ids": []
++    },
++    {
++      "id": "FILE-088",
++      "repository": "xverse-studio",
++      "path": "tests/integration/test_project_inspection.py",
++      "action": "modify",
++      "task_ids": [
++        "STV-T001"
++      ],
++      "kind": "test",
++      "status": "PLANNED",
++      "allowlist_ref": "implementation-files.json",
++      "allowlist_reason": "A-002 A2-E4 only: RTL lock in the lock map and in the ordered tamper statuses.",
++      "requirement_ids": [
++        "RV-FR-002",
++        "RV-FR-006"
++      ],
++      "acceptance_case_ids": [
++        "RV-AC02"
++      ],
++      "verification_status": "NOT_RUN",
++      "execution_evidence_ids": []
++    },
++    {
++      "id": "FILE-089",
++      "repository": "xverse-studio",
++      "path": "tests/integration/test_deployment_variants.py",
++      "action": "modify",
++      "task_ids": [
++        "STV-T001"
++      ],
++      "kind": "test",
++      "status": "PLANNED",
++      "allowlist_ref": "implementation-files.json",
++      "allowlist_reason": "A-002 A2-E5 only: RTL namespace in the expected profile-ID set.",
++      "requirement_ids": [
++        "RV-FR-002",
++        "RV-FR-006"
++      ],
++      "acceptance_case_ids": [
++        "RV-AC02"
++      ],
++      "verification_status": "NOT_RUN",
++      "execution_evidence_ids": []
++    },
++    {
++      "id": "FILE-090",
++      "repository": "xverse-studio",
++      "path": "tests/platform/test_root_ownership.py",
++      "action": "modify",
++      "task_ids": [
++        "STV-T002"
++      ],
++      "kind": "test",
++      "status": "PLANNED",
++      "allowlist_ref": "implementation-files.json",
++      "allowlist_reason": "A-002 A2-E6 only: launcher stub accepts and checks the owned anchor argument.",
++      "requirement_ids": [
++        "RV-FR-003",
++        "RV-FR-007",
++        "RV-FR-017"
++      ],
++      "acceptance_case_ids": [
++        "RV-AC04"
++      ],
++      "verification_status": "NOT_RUN",
++      "execution_evidence_ids": []
++    },
++    {
++      "id": "FILE-091",
++      "repository": "xverse-studio",
++      "path": "scripts/check_platform_compatibility.py",
++      "action": "modify",
++      "task_ids": [
++        "STV-T001"
++      ],
++      "kind": "implementation_or_build_input",
++      "status": "PLANNED",
++      "allowlist_ref": "implementation-files.json",
++      "allowlist_reason": "A-002 A2-E7 only: seventh profile namespace and installed-distribution path classification.",
++      "requirement_ids": [
++        "RV-FR-002",
++        "RV-FR-006"
++      ],
++      "acceptance_case_ids": [
++        "RV-AC02",
++        "RV-AC03",
++        "RV-AC08"
++      ],
++      "verification_status": "NOT_RUN",
++      "execution_evidence_ids": []
++    },
++    {
++      "id": "FILE-092",
++      "repository": "xverse-studio",
++      "path": "docs/implementation/baseline.md",
++      "action": "modify",
++      "task_ids": [
++        "RV-T001",
++        "STV-T001"
++      ],
++      "kind": "implementation_or_build_input",
++      "status": "PLANNED",
++      "allowlist_ref": "implementation-files.json",
++      "allowlist_reason": "A-002 A2-E9 and S-R only: platform pin row and provenance paragraph; the pin moves with the other witnesses.",
++      "requirement_ids": [
++        "RV-FR-001",
++        "RV-FR-002",
++        "RV-FR-006",
++        "RV-FR-016"
++      ],
++      "acceptance_case_ids": [
++        "RV-AC01",
++        "RV-AC02",
++        "RV-AC03",
++        "RV-AC08",
++        "RV-AC22"
++      ],
++      "verification_status": "NOT_RUN",
++      "execution_evidence_ids": []
++    },
++    {
++      "id": "FILE-093",
++      "repository": "xverse-studio",
++      "path": "docs/user/autoverse-from-scratch.md",
++      "action": "modify",
++      "task_ids": [
++        "RV-T001"
++      ],
++      "kind": "implementation_or_build_input",
++      "status": "PLANNED",
++      "allowlist_ref": "implementation-files.json",
++      "allowlist_reason": "A-002 S-R only: replace the five blocks G1-G5 (pin, SDK publication, bridge source, install, handoff) per A-002 section 7.2 row 6.",
++      "requirement_ids": [
++        "RV-FR-001",
++        "RV-FR-016"
++      ],
++      "acceptance_case_ids": [
++        "RV-AC01",
++        "RV-AC22"
++      ],
++      "verification_status": "NOT_RUN",
++      "execution_evidence_ids": []
+     }
+   ],
+   "reverse_maps": {
+@@ -5181,7 +5412,16 @@
+       "xverse-studio:specs/001-industry-agnostic-studio/tasks.md": "FILE-081",
+       "xverse-studio:specs/001-industry-agnostic-studio/traceability.json": "FILE-082",
+       "xverse-platform:examples/rtl-cosim/m55-apb3/xdl/experiment-lite-profile.xdl.yaml": "FILE-083",
+-      "xverse-platform:examples/rtl-cosim/m55-apb3/xdl/rtl-verification-profile.xdl.yaml": "FILE-084"
++      "xverse-platform:examples/rtl-cosim/m55-apb3/xdl/rtl-verification-profile.xdl.yaml": "FILE-084",
++      "xverse-studio:tests/contract/test_profiles.py": "FILE-085",
++      "xverse-studio:tests/integration/test_model_roundtrip.py": "FILE-086",
++      "xverse-studio:tests/integration/test_project_import.py": "FILE-087",
++      "xverse-studio:tests/integration/test_project_inspection.py": "FILE-088",
++      "xverse-studio:tests/integration/test_deployment_variants.py": "FILE-089",
++      "xverse-studio:tests/platform/test_root_ownership.py": "FILE-090",
++      "xverse-studio:scripts/check_platform_compatibility.py": "FILE-091",
++      "xverse-studio:docs/implementation/baseline.md": "FILE-092",
++      "xverse-studio:docs/user/autoverse-from-scratch.md": "FILE-093"
+     },
+     "file_to_tasks": {
+       "FILE-001": [
+@@ -5288,6 +5528,7 @@
+         "STV-T001"
+       ],
+       "FILE-031": [
++        "RV-T001",
+         "STV-T001"
+       ],
+       "FILE-032": [
+@@ -5489,6 +5730,34 @@
+       ],
+       "FILE-084": [
+         "RV-T003"
++      ],
++      "FILE-085": [
++        "STV-T001"
++      ],
++      "FILE-086": [
++        "STV-T001"
++      ],
++      "FILE-087": [
++        "STV-T001"
++      ],
++      "FILE-088": [
++        "STV-T001"
++      ],
++      "FILE-089": [
++        "STV-T001"
++      ],
++      "FILE-090": [
++        "STV-T002"
++      ],
++      "FILE-091": [
++        "STV-T001"
++      ],
++      "FILE-092": [
++        "RV-T001",
++        "STV-T001"
++      ],
++      "FILE-093": [
++        "RV-T001"
+       ]
+     },
+     "file_to_requirements": {
+@@ -5605,8 +5874,10 @@
+         "RV-FR-006"
+       ],
+       "FILE-031": [
++        "RV-FR-001",
+         "RV-FR-002",
+-        "RV-FR-006"
++        "RV-FR-006",
++        "RV-FR-016"
+       ],
+       "FILE-032": [
+         "RV-FR-002",
+@@ -5939,6 +6210,45 @@
+       "FILE-084": [
+         "RV-FR-002",
+         "RV-FR-005"
++      ],
++      "FILE-085": [
++        "RV-FR-002",
++        "RV-FR-006"
++      ],
++      "FILE-086": [
++        "RV-FR-002",
++        "RV-FR-006"
++      ],
++      "FILE-087": [
++        "RV-FR-002",
++        "RV-FR-006"
++      ],
++      "FILE-088": [
++        "RV-FR-002",
++        "RV-FR-006"
++      ],
++      "FILE-089": [
++        "RV-FR-002",
++        "RV-FR-006"
++      ],
++      "FILE-090": [
++        "RV-FR-003",
++        "RV-FR-007",
++        "RV-FR-017"
++      ],
++      "FILE-091": [
++        "RV-FR-002",
++        "RV-FR-006"
++      ],
++      "FILE-092": [
++        "RV-FR-001",
++        "RV-FR-002",
++        "RV-FR-006",
++        "RV-FR-016"
++      ],
++      "FILE-093": [
++        "RV-FR-001",
++        "RV-FR-016"
+       ]
+     },
+     "file_to_cases": {
+@@ -6100,9 +6410,11 @@
+         "RV-AC08"
+       ],
+       "FILE-031": [
++        "RV-AC01",
+         "RV-AC02",
+         "RV-AC03",
+-        "RV-AC08"
++        "RV-AC08",
++        "RV-AC22"
+       ],
+       "FILE-032": [
+         "RV-AC02",
+@@ -6567,6 +6879,40 @@
+         "RV-AC02",
+         "RV-AC03",
+         "RV-AC07"
++      ],
++      "FILE-085": [
++        "RV-AC02"
++      ],
++      "FILE-086": [
++        "RV-AC02"
++      ],
++      "FILE-087": [
++        "RV-AC02"
++      ],
++      "FILE-088": [
++        "RV-AC02"
++      ],
++      "FILE-089": [
++        "RV-AC02"
++      ],
++      "FILE-090": [
++        "RV-AC04"
++      ],
++      "FILE-091": [
++        "RV-AC02",
++        "RV-AC03",
++        "RV-AC08"
++      ],
++      "FILE-092": [
++        "RV-AC01",
++        "RV-AC02",
++        "RV-AC03",
++        "RV-AC08",
++        "RV-AC22"
++      ],
++      "FILE-093": [
++        "RV-AC01",
++        "RV-AC22"
+       ]
+     },
+     "case_to_verification_areas": {
+@@ -6661,9 +7007,12 @@
+     },
+     "task_to_files": {
+       "RV-T001": [
++        "FILE-031",
+         "FILE-034",
+         "FILE-035",
+-        "FILE-036"
++        "FILE-036",
++        "FILE-092",
++        "FILE-093"
+       ],
+       "RV-T002": [
+         "FILE-001",
+@@ -6722,7 +7071,14 @@
+         "FILE-057",
+         "FILE-058",
+         "FILE-059",
+-        "FILE-060"
++        "FILE-060",
++        "FILE-085",
++        "FILE-086",
++        "FILE-087",
++        "FILE-088",
++        "FILE-089",
++        "FILE-091",
++        "FILE-092"
+       ],
+       "STV-T002": [
+         "FILE-037",
+@@ -6740,7 +7096,8 @@
+         "FILE-054",
+         "FILE-069",
+         "FILE-070",
+-        "FILE-073"
++        "FILE-073",
++        "FILE-090"
+       ],
+       "STV-T003": [
+         "FILE-041",
+@@ -6852,9 +7209,12 @@
+         "FILE-017",
+         "FILE-018",
+         "FILE-019",
++        "FILE-031",
+         "FILE-034",
+         "FILE-035",
+-        "FILE-036"
++        "FILE-036",
++        "FILE-092",
++        "FILE-093"
+       ],
+       "RV-FR-002": [
+         "FILE-014",
+@@ -6879,7 +7239,14 @@
+         "FILE-059",
+         "FILE-060",
+         "FILE-083",
+-        "FILE-084"
++        "FILE-084",
++        "FILE-085",
++        "FILE-086",
++        "FILE-087",
++        "FILE-088",
++        "FILE-089",
++        "FILE-091",
++        "FILE-092"
+       ],
+       "RV-FR-003": [
+         "FILE-002",
+@@ -6906,7 +7273,8 @@
+         "FILE-054",
+         "FILE-069",
+         "FILE-070",
+-        "FILE-073"
++        "FILE-073",
++        "FILE-090"
+       ],
+       "RV-FR-004": [
+         "FILE-041",
+@@ -6948,7 +7316,14 @@
+         "FILE-058",
+         "FILE-059",
+         "FILE-060",
+-        "FILE-074"
++        "FILE-074",
++        "FILE-085",
++        "FILE-086",
++        "FILE-087",
++        "FILE-088",
++        "FILE-089",
++        "FILE-091",
++        "FILE-092"
+       ],
+       "RV-FR-007": [
+         "FILE-037",
+@@ -6968,7 +7343,8 @@
+         "FILE-054",
+         "FILE-069",
+         "FILE-070",
+-        "FILE-073"
++        "FILE-073",
++        "FILE-090"
+       ],
+       "RV-FR-008": [
+         "FILE-043",
+@@ -7106,11 +7482,14 @@
+         "FILE-079"
+       ],
+       "RV-FR-016": [
++        "FILE-031",
+         "FILE-034",
+         "FILE-035",
+         "FILE-036",
+         "FILE-081",
+-        "FILE-082"
++        "FILE-082",
++        "FILE-092",
++        "FILE-093"
+       ],
+       "RV-FR-017": [
+         "FILE-037",
+@@ -7142,7 +7521,8 @@
+         "FILE-076",
+         "FILE-077",
+         "FILE-078",
+-        "FILE-079"
++        "FILE-079",
++        "FILE-090"
+       ],
+       "RV-FR-018": [
+         "FILE-081",
+@@ -7199,7 +7579,7 @@
+     "tasks": 17,
+     "acceptance_cases": 24,
+     "verification_areas": 16,
+-    "planned_files": 84,
++    "planned_files": 93,
+     "new_execution_evidence": 0
+   }
+ }

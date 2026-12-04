@@ -1,0 +1,190 @@
+{
+  "schemaVersion": "xverse.rtl-enrollment-examples/1.0",
+  "status": "SYNTHETIC_DOCUMENTS_ONLY_NOT_ENROLLED_NOT_RUN",
+  "limitations": [
+    "These bytes validate public shapes and hash relationships only. Firmware/model bytes are deliberately nonexecutable.",
+    "The synthetic receipts are transport fixtures and do not satisfy native package/build qualification. They must never be enrolled as reference builds.",
+    "M1 and M2 descriptors are separate hypothetical installations, not concurrent identical artifact tuples."
+  ],
+  "examples": [
+    {
+      "name": "empty-inventory",
+      "definition": "hardwareVerification",
+      "value": {
+        "contractVersion": "1.0",
+        "profileNamespace": "io.xverse.verification.rtl",
+        "contractRefs": [
+          "urn:xverse:verification:m55-apb3-reference:v1"
+        ],
+        "resultSchema": "xverse.hardware-result/1.0",
+        "caseIds": [
+          "poll-and-irq",
+          "irq-disconnected"
+        ],
+        "traceFormats": [
+          "none"
+        ],
+        "externalComparison": false,
+        "installationDigest": null,
+        "enrollmentSetDigest": "sha256:4e28208cd6b3adfe1d496c692ce8e39e23eeb0fefb4f76efc6c31768ccebf54b",
+        "enrolledBuilds": []
+      }
+    },
+    {
+      "name": "m1-one-synthetic-build",
+      "definition": "hardwareVerification",
+      "value": {
+        "contractVersion": "1.0",
+        "profileNamespace": "io.xverse.verification.rtl",
+        "contractRefs": [
+          "urn:xverse:verification:m55-apb3-reference:v1"
+        ],
+        "resultSchema": "xverse.hardware-result/1.0",
+        "caseIds": [
+          "poll-and-irq",
+          "irq-disconnected"
+        ],
+        "traceFormats": [
+          "none"
+        ],
+        "externalComparison": false,
+        "installationDigest": "sha256:d675f8b57bda1bbe4435e671ddf7e2a20f5e4ea3d0a7eaa8dfa049224abf3c71",
+        "enrollmentSetDigest": "sha256:cc6689dd729b74ebf34c110fbc95d4ddc04d56c4a454694d22bb86684a1c597b",
+        "enrolledBuilds": [
+          {
+            "enrollmentId": "rtl-enrollment-3140bebbf87fe4adf57bc7a620bb3b6a5a022d1a5424d023123d58b3db9b86ed",
+            "contractRef": "urn:xverse:verification:m55-apb3-reference:v1",
+            "sourceRevision": "7a973dc0fd8a9dd0bca0eab85ccc1223cbd869e6",
+            "dirtyDiffDigest": null,
+            "bundleManifestDigest": "sha256:cc69fab8bb202ae56df483df909e12d394cda0e96afd5ac21d159f7a43396744",
+            "rtlSourceDigest": "sha256:a52670886eeef05ff78ced24b07bea4b7540555e1de20926b5b006c6ed791ece",
+            "traceCapability": "none",
+            "verificationReceiptDigest": "sha256:2d32779fadea21fcbcafcaf37421deea17752961ea0cc05863ad25781531cc23",
+            "approvedToolIdentityDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "firmwareArtifact": {
+              "uri": "urn:xverse:artifact:sha256:7f9f5db3d8b7ba1965d21f8ec021226467b725d0aa29455994e38add427c7f8c",
+              "sha256": "sha256:7f9f5db3d8b7ba1965d21f8ec021226467b725d0aa29455994e38add427c7f8c",
+              "sizeBytes": 33
+            },
+            "modelArtifact": {
+              "uri": "urn:xverse:artifact:sha256:b05b6bf53511f54604fbb3bad69b80de473f14a204fc77bebc9665088fd140db",
+              "sha256": "sha256:b05b6bf53511f54604fbb3bad69b80de473f14a204fc77bebc9665088fd140db",
+              "sizeBytes": 37
+            },
+            "buildReceipt": {
+              "uri": "urn:xverse:artifact:sha256:242892676ba0ce6c976ab84dec7b777cf8dd87e68b398a15093467482692519a",
+              "sha256": "sha256:242892676ba0ce6c976ab84dec7b777cf8dd87e68b398a15093467482692519a",
+              "sizeBytes": 949
+            },
+            "sourceProvenance": {
+              "uri": "urn:xverse:artifact:sha256:e393dcf822d6e45dcbf8c9083510bb4fa1d5573be39f350cd8d4d47571acd8b1",
+              "sha256": "sha256:e393dcf822d6e45dcbf8c9083510bb4fa1d5573be39f350cd8d4d47571acd8b1",
+              "sizeBytes": 6355
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "m2-one-synthetic-trace-build",
+      "definition": "hardwareVerification",
+      "value": {
+        "contractVersion": "1.0",
+        "profileNamespace": "io.xverse.verification.rtl",
+        "contractRefs": [
+          "urn:xverse:verification:m55-apb3-reference:v1"
+        ],
+        "resultSchema": "xverse.hardware-result/1.0",
+        "caseIds": [
+          "poll-and-irq",
+          "irq-disconnected"
+        ],
+        "traceFormats": [
+          "none",
+          "vcd"
+        ],
+        "externalComparison": true,
+        "installationDigest": "sha256:ff0d9c0237815c5d4d24b63ac970ccdf44b55881ce09efd4a8fb869e599e5092",
+        "enrollmentSetDigest": "sha256:db09b972ba2d023811b8b91427a33015bcfcf10d3726523aae58e3f3da6db926",
+        "enrolledBuilds": [
+          {
+            "enrollmentId": "rtl-enrollment-24fa90db4fc394236604f19442198799c88e655ebd9aba43d0276a0feeca8d5d",
+            "contractRef": "urn:xverse:verification:m55-apb3-reference:v1",
+            "sourceRevision": "7a973dc0fd8a9dd0bca0eab85ccc1223cbd869e6",
+            "dirtyDiffDigest": null,
+            "bundleManifestDigest": "sha256:6db7ac6d867fb55a4a2acee0adc856debd169e400fb8a355a345e510512badd9",
+            "rtlSourceDigest": "sha256:a52670886eeef05ff78ced24b07bea4b7540555e1de20926b5b006c6ed791ece",
+            "traceCapability": "vcd",
+            "verificationReceiptDigest": "sha256:d97bdf6c7f888d1cadbe5914711c3e13d9913bf7143c4a0c79bdcc48d8d5aafc",
+            "approvedToolIdentityDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "firmwareArtifact": {
+              "uri": "urn:xverse:artifact:sha256:7f9f5db3d8b7ba1965d21f8ec021226467b725d0aa29455994e38add427c7f8c",
+              "sha256": "sha256:7f9f5db3d8b7ba1965d21f8ec021226467b725d0aa29455994e38add427c7f8c",
+              "sizeBytes": 33
+            },
+            "modelArtifact": {
+              "uri": "urn:xverse:artifact:sha256:b05b6bf53511f54604fbb3bad69b80de473f14a204fc77bebc9665088fd140db",
+              "sha256": "sha256:b05b6bf53511f54604fbb3bad69b80de473f14a204fc77bebc9665088fd140db",
+              "sizeBytes": 37
+            },
+            "buildReceipt": {
+              "uri": "urn:xverse:artifact:sha256:242892676ba0ce6c976ab84dec7b777cf8dd87e68b398a15093467482692519a",
+              "sha256": "sha256:242892676ba0ce6c976ab84dec7b777cf8dd87e68b398a15093467482692519a",
+              "sizeBytes": 949
+            },
+            "sourceProvenance": {
+              "uri": "urn:xverse:artifact:sha256:e393dcf822d6e45dcbf8c9083510bb4fa1d5573be39f350cd8d4d47571acd8b1",
+              "sha256": "sha256:e393dcf822d6e45dcbf8c9083510bb4fa1d5573be39f350cd8d4d47571acd8b1",
+              "sizeBytes": 6355
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "original-build-receipt-transport",
+      "definition": "artifactReadResponse",
+      "value": {
+        "schemaVersion": "xverse.rtl-enrollment-artifact/1.0",
+        "providerId": "renode.verilator",
+        "enrollmentId": "rtl-enrollment-3140bebbf87fe4adf57bc7a620bb3b6a5a022d1a5424d023123d58b3db9b86ed",
+        "enrollmentSetDigest": "sha256:cc6689dd729b74ebf34c110fbc95d4ddc04d56c4a454694d22bb86684a1c597b",
+        "artifactKind": "build-receipt",
+        "artifact": {
+          "uri": "urn:xverse:artifact:sha256:242892676ba0ce6c976ab84dec7b777cf8dd87e68b398a15093467482692519a",
+          "sha256": "sha256:242892676ba0ce6c976ab84dec7b777cf8dd87e68b398a15093467482692519a",
+          "sizeBytes": 949,
+          "fileName": "build-receipt.json",
+          "mediaType": "application/json"
+        },
+        "encoding": "base64",
+        "contentBase64": "eyJhcnRpZmFjdHMiOlt7InBhdGgiOiJmaXJtd2FyZS5lbGYiLCJzaGEyNTYiOiJzaGEyNTY6N2Y5ZjVkYjNkOGI3YmExOTY1ZDIxZjhlYzAyMTIyNjQ2N2I3MjVkMGFhMjk0NTU5OTRlMzhhZGQ0MjdjN2Y4YyIsInNpemVCeXRlcyI6MzN9LHsicGF0aCI6ImxpYlZ0b3Auc28iLCJzaGEyNTYiOiJzaGEyNTY6YjA1YjZiZjUzNTExZjU0NjA0ZmJiM2JhZDY5YjgwZGU0NzNmMTRhMjA0ZmM3N2JlYmM5NjY1MDg4ZmQxNDBkYiIsInNpemVCeXRlcyI6Mzd9XSwiY29tbWFuZHMiOltdLCJjb21wYXRpYmlsaXR5UGF0Y2giOnsiZ2VuZXJhdGVkU2hhMjU2Ijoic2hhMjU2OjE0YmI3ZDk1YzNlZTAxMzFlYTUwNDgzY2MwMjEyMDQ0YzBkZGQ2YjJmNzM2YmQ3ZjU2MzExMGMwMmM5NzhmYWIiLCJvcmlnaW5hbFNoYTI1NiI6InNoYTI1NjpjYTAyNDc1MmY3N2RlNzJmOTdhMmJmOGRmNzUzMDAzYjBkZTAwOTlhOTJjOTVkYWIxNWVkODIzYmIzZmQ5Yjk2IiwicmVhc29uIjoiU3ludGhldGljIGRvY3VtZW50IGV4YW1wbGUgb25seS4ifSwiZGlydHlEaWZmRGlnZXN0IjpudWxsLCJoZWxwZXJSZXZpc2lvbiI6ImZiMDNlNzcxOWU2N2RhZjI1OGE0MzBlNDhmYzY4YjVkZDExYTA3MTMiLCJpbnRlZ3JhdGlvblNvdXJjZURpZ2VzdCI6InNoYTI1NjpkYjgxYTYyNDVmMzI2ZDVjMTVkNjEwNTcyMjljMjQ0NmIwMTZmMzI1YTYzOWYyMTY3ZmEyZWVmMTEyMmNmMTNmIiwibGltaXRhdGlvbnMiOlsiU1lOVEhFVElDIEVYQU1QTEUuIE5vIG5hdGl2ZSBidWlsZCwgdGVzdCwgaG9zdCBlbnJvbGxtZW50IG9yIGV4ZWN1dGlvbiBvY2N1cnJlZC4iXSwic2NoZW1hVmVyc2lvbiI6Inh2ZXJzZS5ydGwtYnVpbGQvMS4wIiwic291cmNlRmlsZXMiOltdLCJzb3VyY2VSZXZpc2lvbiI6IjdhOTczZGMwZmQ4YTlkZDBiY2EwZWFiODVjY2MxMjIzY2JkODY5ZTYiLCJ0b29scyI6W10sInZlcmlmaWNhdGlvbiI6W119Cg=="
+      }
+    },
+    {
+      "name": "original-source-provenance-transport",
+      "definition": "artifactReadResponse",
+      "value": {
+        "schemaVersion": "xverse.rtl-enrollment-artifact/1.0",
+        "providerId": "renode.verilator",
+        "enrollmentId": "rtl-enrollment-3140bebbf87fe4adf57bc7a620bb3b6a5a022d1a5424d023123d58b3db9b86ed",
+        "enrollmentSetDigest": "sha256:cc6689dd729b74ebf34c110fbc95d4ddc04d56c4a454694d22bb86684a1c597b",
+        "artifactKind": "source-provenance",
+        "artifact": {
+          "uri": "urn:xverse:artifact:sha256:e393dcf822d6e45dcbf8c9083510bb4fa1d5573be39f350cd8d4d47571acd8b1",
+          "sha256": "sha256:e393dcf822d6e45dcbf8c9083510bb4fa1d5573be39f350cd8d4d47571acd8b1",
+          "sizeBytes": 6355,
+          "fileName": "reference-provenance.json",
+          "mediaType": "application/json"
+        },
+        "encoding": "base64",
+        "contentBase64": "eyJkaXJ0eURpZmZEaWdlc3QiOm51bGwsImZpbGVzIjpbeyJwYXRoIjoiZXhhbXBsZXMvcnRsLWNvc2ltL201NS1hcGIzL0NNYWtlTGlzdHMudHh0Iiwic2hhMjU2Ijoic2hhMjU2OmFjYzdjZGRkMTA5NzE0YTk5NmJkMWJlYTMzNTI0ZDk2ZjJkZDM0NGQ2OTFmNDc2ZTFjYzdjYzI1Y2QxN2ZiM2YiLCJzaXplQnl0ZXMiOjY2LCJzb3VyY2VSZXZpc2lvbiI6ImJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmIifSx7InBhdGgiOiJleGFtcGxlcy9ydGwtY29zaW0vbTU1LWFwYjMvUkVBRE1FLm1kIiwic2hhMjU2Ijoic2hhMjU2OmZhYWNmOWFiZTlhYWQxMjFjZjE5ZWJlMzIzZmMxM2Y3YTBkNDU1ZjBkYzE1MjkzMGNkZDYxMTAyYzQxN2Q1MDYiLCJzaXplQnl0ZXMiOjYxLCJzb3VyY2VSZXZpc2lvbiI6ImJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmIifSx7InBhdGgiOiJleGFtcGxlcy9ydGwtY29zaW0vbTU1LWFwYjMvY2FwdHVyZS9jYXB0dXJlLnB5LmluIiwic2hhMjU2Ijoic2hhMjU2OjQ0YTYzMzliMDZmZTZhODE5OWM2Mzg4NDNiNWE5ODhlYzgyYTM1NjkwZDI5YWE5N2IyYTY5NWEzMjhiOGJlNjgiLCJzaXplQnl0ZXMiOjMzLCJzb3VyY2VSZXZpc2lvbiI6ImJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmIifSx7InBhdGgiOiJleGFtcGxlcy9ydGwtY29zaW0vbTU1LWFwYjMvY2FwdHVyZS9wbGF0Zm9ybS1uby1pcnEucmVwbCIsInNoYTI1NiI6InNoYTI1NjowYmRjNDA3MDQwY2U4OTVmYTE0Y2E0NDJkOTYwM2E2MWM0ZDZjYWRkYTc2YzM2N2M0NWIwNDg5NjZiYjJlMjhiIiwic2l6ZUJ5dGVzIjo0MCwic291cmNlUmV2aXNpb24iOiJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiIn0seyJwYXRoIjoiZXhhbXBsZXMvcnRsLWNvc2ltL201NS1hcGIzL2NhcHR1cmUvcnVuLnJlc2MuaW4iLCJzaGEyNTYiOiJzaGEyNTY6MTdhNTM4YTk3Zjg5MTZjMDMxNzZiOTg1NmNiNTUyZmIwYjJhZmYyY2ZmZGJmMmNlNzlhMGVkNzZmZGViNjU5YSIsInNpemVCeXRlcyI6MzEsInNvdXJjZVJldmlzaW9uIjoiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYiJ9LHsicGF0aCI6ImV4YW1wbGVzL3J0bC1jb3NpbS9tNTUtYXBiMy9kZXBlbmRlbmNpZXMuanNvbiIsInNoYTI1NiI6InNoYTI1NjpkNDBhMDAwZTFiNGYyMzAzNmRhNjVjZDYwMjg5ZmZhNmRhOTg3YWE3ZDRmZWNhODU4YzgxNzZhZDQzMzg4NzM3Iiwic2l6ZUJ5dGVzIjo2OSwic291cmNlUmV2aXNpb24iOiJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiIn0seyJwYXRoIjoiZXhhbXBsZXMvcnRsLWNvc2ltL201NS1hcGIzL2Zpcm13YXJlL2xpbmsubGQiLCJzaGEyNTYiOiJzaGEyNTY6Y2MwMmMzNjhiNGQ1YTJiZWVhMjQ2YzA5NTA3MjkyYzQwNmZiNTJlMGEzYjcyYTk3YmUzNzI3MWFiODNlYjMyOSIsInNpemVCeXRlcyI6NjgsInNvdXJjZVJldmlzaW9uIjoiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYiJ9LHsicGF0aCI6ImV4YW1wbGVzL3J0bC1jb3NpbS9tNTUtYXBiMy9maXJtd2FyZS9tYWluLmMiLCJzaGEyNTYiOiJzaGEyNTY6ZDljY2Y2YTkxYWEzMWYzNzJiYjlmYjEzOTExZmU0N2QzMDY1ZGUyMTMyMjYwZGUyNDNjNTg3M2I4NGVkNjE5MiIsInNpemVCeXRlcyI6NjcsInNvdXJjZVJldmlzaW9uIjoiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYiJ9LHsicGF0aCI6ImV4YW1wbGVzL3J0bC1jb3NpbS9tNTUtYXBiMy9maXJtd2FyZS9zdGFydHVwLmMiLCJzaGEyNTYiOiJzaGEyNTY6Y2QxMjllNzA3YWU2MTE1ZjhjYjM4OWIxZjE5MGYyOTU5Y2IxMTg3YmQ2ZTczZDRiNzE3MzJkOTc3ODAxOTJhNiIsInNpemVCeXRlcyI6NzAsInNvdXJjZVJldmlzaW9uIjoiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYiJ9LHsicGF0aCI6ImV4YW1wbGVzL3J0bC1jb3NpbS9tNTUtYXBiMy9wbGF0Zm9ybS5yZXBsIiwic2hhMjU2Ijoic2hhMjU2Ojk4ZDUyNDAwN2E2MjNkMTRiOWFmNmNmNzZiYzdkMGU0ZmY3ZTUyYzcyZjZmZTBmNWVjZjdhNTY4ZDcyYWFjNmEiLCJzaXplQnl0ZXMiOjMzLCJzb3VyY2VSZXZpc2lvbiI6ImJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmIifSx7InBhdGgiOiJleGFtcGxlcy9ydGwtY29zaW0vbTU1LWFwYjMvcnRsL3RvcC5zdiIsInNoYTI1NiI6InNoYTI1Njo4Yjg5OWIwODVlZjFjYTBjNjJlMzJiZWExOTliNDNhNTE3ZDJhZDMyMTU5NjY1NjhmYjVmZTRhZDJhMjJhMjY1Iiwic2l6ZUJ5dGVzIjo2Miwic291cmNlUmV2aXNpb24iOiJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiIn0seyJwYXRoIjoiZXhhbXBsZXMvcnRsLWNvc2ltL201NS1hcGIzL3J1bi5weSIsInNoYTI1NiI6InNoYTI1NjoyZWY2OTY1OWI0MDY5MjQ0NjNlMTJjMWZiZDE3MTA0NzBhYmZmNDM1YzE1ZTcwM2Q1OWJlNTg2ZWNmODhjMGY2Iiwic2l6ZUJ5dGVzIjo1OCwic291cmNlUmV2aXNpb24iOiJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiIn0seyJwYXRoIjoiZXhhbXBsZXMvcnRsLWNvc2ltL201NS1hcGIzL3NpbS9yZW5vZGVfYWRhcHRlci5jcHAiLCJzaGEyNTYiOiJzaGEyNTY6YjI0ZTk3NDY4OTY0MWIxYTE3ZWFjZGJlZmM3N2YwYjg4MzAxNDdiOGE0YTAwNmYyZWRiMzlkMGE2NzBlMDhlNiIsInNpemVCeXRlcyI6NzQsInNvdXJjZVJldmlzaW9uIjoiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYiJ9LHsicGF0aCI6ImV4YW1wbGVzL3J0bC1jb3NpbS9tNTUtYXBiMy9zaW0vcnRsX3Rlc3QuY3BwIiwic2hhMjU2Ijoic2hhMjU2OjIzYmQyMjNkMGU4MzZhNWIwNTAxYTUyZjNjNGQ1N2JjNmY4NTQwOWFiZTBlNWU2OTFhNTc1ODIwMjUzNWRkYzUiLCJzaXplQnl0ZXMiOjY4LCJzb3VyY2VSZXZpc2lvbiI6ImJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmIifSx7InBhdGgiOiJleGFtcGxlcy9ydGwtY29zaW0vbTU1LWFwYjMvdGVzdHMvZmlybXdhcmUucm9ib3QiLCJzaGEyNTYiOiJzaGEyNTY6MjgyMjQyODdlOTg3ZTgxMjg1NDVmNTMzNTg4MmMzZmJiZjQxZTBjMDUzMTc2ZjhhNzdjMGNjNDE0ZjQ4NzlhZiIsInNpemVCeXRlcyI6NzIsInNvdXJjZVJldmlzaW9uIjoiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYiJ9LHsicGF0aCI6ImV4YW1wbGVzL3J0bC1jb3NpbS9tNTUtYXBiMy90ZXN0cy90ZXN0X2RpcmVjdF9jYXB0dXJlLnB5Iiwic2hhMjU2Ijoic2hhMjU2OmIzYTU4NGE5ZTE1NDY5OTU3YzQwOThhNzVkNWVkZjJhNDgzNTYyZDBmMWQzNjA0NmU4NTEyMWEyNDg3YWQyNjYiLCJzaXplQnl0ZXMiOjgwLCJzb3VyY2VSZXZpc2lvbiI6ImJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmIifSx7InBhdGgiOiJleGFtcGxlcy9ydGwtY29zaW0vbTU1LWFwYjMvdGVzdHMvdGVzdF9wYWNrYWdlLnB5Iiwic2hhMjU2Ijoic2hhMjU2OmRhMzczMzQ1Mzk5OTc5Y2NmYmZlODRjMTNhNTc0ODQ0ZGU0Mjg0NTNmOGUzNDI5YTZjNmY3YWRmMjJjNTliZDIiLCJzaXplQnl0ZXMiOjczLCJzb3VyY2VSZXZpc2lvbiI6ImJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmIifSx7InBhdGgiOiJleGFtcGxlcy9ydGwtY29zaW0vbTU1LWFwYjMvdGVzdHMvdGVzdF9ydW5uZXIucHkiLCJzaGEyNTYiOiJzaGEyNTY6NGMzZTI2MGJjNDBjMzIxNjM2NmUyODg4ODdhYWU4MGIwZmZkYTYyZmIwNTc0YjAxZjg2YmI4ZWM4NzcwMjExOSIsInNpemVCeXRlcyI6NzIsInNvdXJjZVJldmlzaW9uIjoiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYiJ9LHsicGF0aCI6ImV4YW1wbGVzL3J0bC1jb3NpbS9tNTUtYXBiMy90ZXN0cy90ZXN0X3RyYWNlX2JvdW5kcy5weSIsInNoYTI1NiI6InNoYTI1Njo2ODc2ZTdkYjM1ZDlmNThhYzNmYmE2ZTY1MjA2YmNjZTU4ODRjZGRmYzhlY2Q3ZDFlNmY4OGM4YWZmMWJiMjMxIiwic2l6ZUJ5dGVzIjo3OCwic291cmNlUmV2aXNpb24iOiJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiIn0seyJwYXRoIjoiZXhhbXBsZXMvcnRsLWNvc2ltL201NS1hcGIzL3hkbC9SRUFETUUubWQiLCJzaGEyNTYiOiJzaGEyNTY6N2U0NzIzM2E2NDQxOWFhYjUwZGM2ZmViOWNlNDM2NmZhMjU4ZTk4MDRlODAwYjRiODNiZTdiODI3ZWM5MTAyOSIsInNpemVCeXRlcyI6NjUsInNvdXJjZVJldmlzaW9uIjoiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYiJ9LHsicGF0aCI6ImV4YW1wbGVzL3J0bC1jb3NpbS9tNTUtYXBiMy94ZGwvY29tcG9uZW50LnhkbC55YW1sIiwic2hhMjU2Ijoic2hhMjU2OjAzMDQ2ZmM3YWRjZTM1YTAzYmFiYTRiODcwY2Q3YjcxNDA5NmI1YjJiN2NhNDIyYzExM2Y5MGY3ZjViYTc3ZTMiLCJzaXplQnl0ZXMiOjc0LCJzb3VyY2VSZXZpc2lvbiI6ImJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmIifSx7InBhdGgiOiJleGFtcGxlcy9ydGwtY29zaW0vbTU1LWFwYjMveGRsL2RlcGxveW1lbnQueGRsLnlhbWwiLCJzaGEyNTYiOiJzaGEyNTY6NDAwNmIyYjIzNDhiOTZiZjhkMzM1NTFjZWIwMDI0ZTNhOTY5MzQ4Y2NjNmUwZjNlN2UyODRhMTU3YjkzZDk3NyIsInNpemVCeXRlcyI6NzUsInNvdXJjZVJldmlzaW9uIjoiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYiJ9LHsicGF0aCI6ImV4YW1wbGVzL3J0bC1jb3NpbS9tNTUtYXBiMy94ZGwvZXhwZXJpbWVudC1saXRlLXByb2ZpbGUueGRsLnlhbWwiLCJzaGEyNTYiOiJzaGEyNTY6OGY1Yjc4MWE1YTE0MzQ5ZjYxM2IyZTRiZTg4ZDZhNGMwNTg3NDRmMDQ4OTM1YzBkYjJiZjM0MDU3NTVlZDcxYiIsInNpemVCeXRlcyI6ODgsInNvdXJjZVJldmlzaW9uIjoiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYiJ9LHsicGF0aCI6ImV4YW1wbGVzL3J0bC1jb3NpbS9tNTUtYXBiMy94ZGwvbWFpbGJveC5zY2hlbWEuanNvbiIsInNoYTI1NiI6InNoYTI1NjpiMDIyY2JhNTA3OWUyY2JkNjg3MmU3M2FkYjBkYjgwNjhlYmU2NWQ5MTg0YWE0ZGQ0YjExYmViNjUzN2RjZjc3Iiwic2l6ZUJ5dGVzIjo3NSwic291cmNlUmV2aXNpb24iOiJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiIn0seyJwYXRoIjoiZXhhbXBsZXMvcnRsLWNvc2ltL201NS1hcGIzL3hkbC9ydGwtdmVyaWZpY2F0aW9uLXByb2ZpbGUueGRsLnlhbWwiLCJzaGEyNTYiOiJzaGEyNTY6MTJlNzllNzk3ZGQwODA0OGQwOGVlYjRlYzkzODQ0ZTYyZjY0MmNlMTNhODc5ZDA0MWFmYTA4ZWUwNTQ0NmU1NyIsInNpemVCeXRlcyI6ODksInNvdXJjZVJldmlzaW9uIjoiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYiJ9LHsicGF0aCI6ImV4YW1wbGVzL3J0bC1jb3NpbS9tNTUtYXBiMy94ZGwvc2NlbmFyaW8ueGRsLnlhbWwiLCJzaGEyNTYiOiJzaGEyNTY6OGUzNWMyODgxZjA1ZDBjMGJlYzdlOTViNWEwNDg2N2EzNTRkYTNiNjRjOGFhMGZjZDQ5ODM1ZDQ4MGM5NjVhNCIsInNpemVCeXRlcyI6NzMsInNvdXJjZVJldmlzaW9uIjoiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYiJ9LHsicGF0aCI6ImV4YW1wbGVzL3J0bC1jb3NpbS9tNTUtYXBiMy94ZGwvc3lzdGVtLnhkbC55YW1sIiwic2hhMjU2Ijoic2hhMjU2OmM3M2M2MTA4YjdjYzk3MTRhNDdmMTQ4Y2RmZmMzY2JjZDljMGFiZmVlMGNjMDMwNDIzYmZlNDAwZWVjNTU4ZDkiLCJzaXplQnl0ZXMiOjcxLCJzb3VyY2VSZXZpc2lvbiI6ImJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmIifV0sImxpbWl0YXRpb25zIjpbIlNZTlRIRVRJQyBTT1VSQ0UtSU5WRU5UT1JZIFdJVE5FU1M7IG5vIHJlYWwgc3VjY2Vzc29yIEdpdCBjb21taXQsIGJ1aWxkLCBxdWFsaWZpY2F0aW9uIG9yIGVucm9sbG1lbnQuIiwiSW52ZW50ZWQgb3JpZ2luIGJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmIgcHJlY2VkZXMgdGhlIGNvbnRhaW5pbmcgc291cmNlIGNvbW1pdDsgaXQgaXMgbm90IHdyaXR0ZW4gYmFjayBpbnRvIGl0cyBvd24gY29udGVudHMuIl0sInJlZmVyZW5jZVJldmlzaW9uIjoiNzBjYTQyMTdhNDE3YmQ2N2MzYTZkODRhODAxMDMxOWM0MDgxMjI2NiIsInNjaGVtYVZlcnNpb24iOiJ4dmVyc2UucnRsLXNvdXJjZS1wcm92ZW5hbmNlLzEuMCIsInN1Y2Nlc3NvclJldmlzaW9uIjoiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYiJ9Cg=="
+      }
+    }
+  ],
+  "rtlSourceIdentity": {
+    "witness": "rtl-source-identity-examples.json#/syntheticWitness",
+    "rtlSourceDigest": "sha256:a52670886eeef05ff78ced24b07bea4b7540555e1de20926b5b006c6ed791ece",
+    "notice": "The source-provenance transport now uses the complete closed synthetic provenance witness. The receipt transport and installation pins remain nonadmissible transport examples; full installation derivation is shown in installation-identity-examples.json."
+  }
+}

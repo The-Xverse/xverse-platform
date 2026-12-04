@@ -1,0 +1,1028 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:xverse:schema:hardware-import-view:1.0",
+  "title": "Planned immutable external hardware import and current integrity projection",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "xverse.hardware-import-view/1.0"
+    },
+    "recordDigest": {
+      "$ref": "#/$defs/digest"
+    },
+    "record": {
+      "$ref": "#/$defs/record"
+    },
+    "current": {
+      "$ref": "#/$defs/current"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "recordDigest",
+    "record",
+    "current"
+  ],
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:(?!0{64}$)[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "bundleId": {
+      "type": "string",
+      "minLength": 42,
+      "maxLength": 42,
+      "pattern": "^hwimp-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?![\\s\\S])"
+    },
+    "utcTimestamp": {
+      "type": "string",
+      "minLength": 24,
+      "maxLength": 24,
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:[0-5]\\d\\.\\d{3}Z(?![\\s\\S])"
+    },
+    "caseId": {
+      "enum": [
+        "poll-and-irq",
+        "irq-disconnected"
+      ]
+    },
+    "phase": {
+      "enum": [
+        "after-run",
+        "after-settle"
+      ]
+    },
+    "u32": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "u32OrNull": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/u32"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "firmwareVerdict": {
+      "enum": [
+        "pass",
+        "fail",
+        "unknown"
+      ]
+    },
+    "caseAssessment": {
+      "enum": [
+        "pass",
+        "fail",
+        "indeterminate"
+      ]
+    },
+    "expectedOutcome": {
+      "enum": [
+        "firmware-pass",
+        "missing-irq-failure"
+      ]
+    },
+    "completeness": {
+      "enum": [
+        "complete",
+        "partial",
+        "unknown"
+      ]
+    },
+    "availability": {
+      "enum": [
+        "available",
+        "unavailable"
+      ]
+    },
+    "integrity": {
+      "enum": [
+        "valid",
+        "invalid",
+        "unavailable"
+      ]
+    },
+    "reasonCodes": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 6,
+      "items": {
+        "enum": [
+          "RAW_CHANGED",
+          "RAW_INVALID",
+          "RAW_UNAVAILABLE",
+          "REPORT_CHANGED",
+          "REPORT_INVALID",
+          "REPORT_UNAVAILABLE"
+        ]
+      }
+    },
+    "raw": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "verdictWord": {
+          "$ref": "#/$defs/u32OrNull"
+        },
+        "irqCount": {
+          "$ref": "#/$defs/u32OrNull"
+        },
+        "mailboxResult": {
+          "$ref": "#/$defs/u32OrNull"
+        },
+        "stage": {
+          "$ref": "#/$defs/u32OrNull"
+        },
+        "ipStatus": {
+          "$ref": "#/$defs/u32OrNull"
+        },
+        "ipResult": {
+          "$ref": "#/$defs/u32OrNull"
+        },
+        "pending": {
+          "$ref": "#/$defs/u32OrNull"
+        }
+      },
+      "required": [
+        "verdictWord",
+        "irqCount",
+        "mailboxResult",
+        "stage",
+        "ipStatus",
+        "ipResult",
+        "pending"
+      ]
+    },
+    "clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "domain": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^(0|[1-9][0-9]*)(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "domain",
+        "unit",
+        "value"
+      ]
+    },
+    "normalization": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "user-supplied"
+        },
+        "version": {
+          "const": "1.0"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      },
+      "required": [
+        "kind",
+        "version",
+        "description"
+      ]
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "caseId": {
+          "$ref": "#/$defs/caseId"
+        },
+        "phase": {
+          "$ref": "#/$defs/phase"
+        },
+        "raw": {
+          "$ref": "#/$defs/raw"
+        },
+        "firmwareVerdict": {
+          "$ref": "#/$defs/firmwareVerdict"
+        },
+        "completeness": {
+          "$ref": "#/$defs/completeness"
+        },
+        "clock": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/clock"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unknowns": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 256
+          }
+        }
+      },
+      "required": [
+        "caseId",
+        "phase",
+        "raw",
+        "firmwareVerdict",
+        "completeness",
+        "clock",
+        "unknowns"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "completeness": {
+                "const": "complete"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "raw": {
+                "properties": {
+                  "verdictWord": {
+                    "$ref": "#/$defs/u32"
+                  },
+                  "irqCount": {
+                    "$ref": "#/$defs/u32"
+                  },
+                  "mailboxResult": {
+                    "$ref": "#/$defs/u32"
+                  },
+                  "stage": {
+                    "$ref": "#/$defs/u32"
+                  },
+                  "ipStatus": {
+                    "$ref": "#/$defs/u32"
+                  },
+                  "ipResult": {
+                    "$ref": "#/$defs/u32"
+                  },
+                  "pending": {
+                    "$ref": "#/$defs/u32"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "raw": {
+                "properties": {
+                  "verdictWord": {
+                    "const": 1611489293
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "firmwareVerdict": {
+                "const": "pass"
+              }
+            }
+          },
+          "else": {
+            "if": {
+              "properties": {
+                "raw": {
+                  "properties": {
+                    "verdictWord": {
+                      "type": "integer",
+                      "minimum": 3134193664,
+                      "maximum": 3135242239
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "firmwareVerdict": {
+                  "const": "fail"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "firmwareVerdict": {
+                  "const": "unknown"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "xverse.external-hardware-result/1.0"
+        },
+        "producer": {
+          "enum": [
+            "palladium",
+            "other"
+          ]
+        },
+        "toolVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "originalName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*(?![\\s\\S])"
+        },
+        "rawSha256": {
+          "$ref": "#/$defs/digest"
+        },
+        "normalization": {
+          "$ref": "#/$defs/normalization"
+        },
+        "firmwareDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "rtlSourceDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "functionalConfigDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "contractRef": {
+          "const": "urn:xverse:verification:m55-apb3-reference:v1"
+        },
+        "caseId": {
+          "$ref": "#/$defs/caseId"
+        },
+        "cases": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/observation"
+                },
+                {
+                  "properties": {
+                    "phase": {
+                      "const": "after-run"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/observation"
+                },
+                {
+                  "properties": {
+                    "phase": {
+                      "const": "after-settle"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "items": false
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "producer",
+        "toolVersion",
+        "originalName",
+        "rawSha256",
+        "normalization",
+        "firmwareDigest",
+        "rtlSourceDigest",
+        "functionalConfigDigest",
+        "contractRef",
+        "caseId",
+        "cases"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "caseId": {
+                "const": "poll-and-irq"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "cases": {
+                "items": {
+                  "properties": {
+                    "caseId": {
+                      "const": "poll-and-irq"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "caseId": {
+                "const": "irq-disconnected"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "cases": {
+                "items": {
+                  "properties": {
+                    "caseId": {
+                      "const": "irq-disconnected"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "report": {
+          "$ref": "#/$defs/report"
+        },
+        "rawBase64": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 5592408,
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "report",
+        "rawBase64"
+      ]
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expectedOutcome": {
+          "$ref": "#/$defs/expectedOutcome"
+        },
+        "firmwareVerdict": {
+          "$ref": "#/$defs/firmwareVerdict"
+        },
+        "caseAssessment": {
+          "$ref": "#/$defs/caseAssessment"
+        },
+        "completeness": {
+          "$ref": "#/$defs/completeness"
+        }
+      },
+      "required": [
+        "expectedOutcome",
+        "firmwareVerdict",
+        "caseAssessment",
+        "completeness"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "completeness": {
+                "enum": [
+                  "partial",
+                  "unknown"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "caseAssessment": {
+                "const": "indeterminate"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "qualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "normalizationAuthority": {
+          "const": "user-supplied"
+        },
+        "producerAuthenticity": {
+          "const": "not-attested"
+        },
+        "executionAllowed": {
+          "const": false
+        },
+        "timing": {
+          "const": "not-evaluated"
+        },
+        "fullSystemEquivalence": {
+          "const": "not-evaluated"
+        }
+      },
+      "required": [
+        "normalizationAuthority",
+        "producerAuthenticity",
+        "executionAllowed",
+        "timing",
+        "fullSystemEquivalence"
+      ]
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "xverse.hardware-import/1.0"
+        },
+        "bundleId": {
+          "$ref": "#/$defs/bundleId"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/utcTimestamp"
+        },
+        "requestDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "rawDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "rawSizeBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4194304
+        },
+        "reportDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "reportSizeBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        },
+        "report": {
+          "$ref": "#/$defs/report"
+        },
+        "assessment": {
+          "$ref": "#/$defs/assessment"
+        },
+        "qualification": {
+          "$ref": "#/$defs/qualification"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "bundleId",
+        "createdAt",
+        "requestDigest",
+        "rawDigest",
+        "rawSizeBytes",
+        "reportDigest",
+        "reportSizeBytes",
+        "report",
+        "assessment",
+        "qualification"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "report": {
+                "properties": {
+                  "caseId": {
+                    "const": "poll-and-irq"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assessment": {
+                "properties": {
+                  "expectedOutcome": {
+                    "const": "firmware-pass"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "report": {
+                "properties": {
+                  "caseId": {
+                    "const": "irq-disconnected"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "assessment": {
+                "properties": {
+                  "expectedOutcome": {
+                    "const": "missing-irq-failure"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "xverse.hardware-import-storage/1.0"
+        },
+        "recordDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "record": {
+          "$ref": "#/$defs/record"
+        },
+        "importedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "recordDigest",
+        "record",
+        "importedBy"
+      ]
+    },
+    "idempotencyResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "xverse.hardware-import-reference/1.0"
+        },
+        "bundleId": {
+          "$ref": "#/$defs/bundleId"
+        },
+        "recordDigest": {
+          "$ref": "#/$defs/digest"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "bundleId",
+        "recordDigest"
+      ]
+    },
+    "fileState": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "availability": {
+          "$ref": "#/$defs/availability"
+        },
+        "integrity": {
+          "$ref": "#/$defs/integrity"
+        },
+        "observedDigest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observedSizeBytes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reasonCodes": {
+          "$ref": "#/$defs/reasonCodes"
+        }
+      },
+      "required": [
+        "availability",
+        "integrity",
+        "observedDigest",
+        "observedSizeBytes",
+        "reasonCodes"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "integrity": {
+                "const": "valid"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "availability": {
+                "const": "available"
+              },
+              "observedDigest": {
+                "$ref": "#/$defs/digest"
+              },
+              "observedSizeBytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "reasonCodes": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reasonCodes": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "raw": {
+          "$ref": "#/$defs/fileState"
+        },
+        "report": {
+          "$ref": "#/$defs/fileState"
+        }
+      },
+      "required": [
+        "raw",
+        "report"
+      ]
+    },
+    "current": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "checkedAt": {
+          "$ref": "#/$defs/utcTimestamp"
+        },
+        "availability": {
+          "$ref": "#/$defs/availability"
+        },
+        "integrity": {
+          "$ref": "#/$defs/integrity"
+        },
+        "completeness": {
+          "$ref": "#/$defs/completeness"
+        },
+        "caseAssessment": {
+          "$ref": "#/$defs/caseAssessment"
+        },
+        "files": {
+          "$ref": "#/$defs/files"
+        },
+        "reasonCodes": {
+          "$ref": "#/$defs/reasonCodes"
+        }
+      },
+      "required": [
+        "checkedAt",
+        "availability",
+        "integrity",
+        "completeness",
+        "caseAssessment",
+        "files",
+        "reasonCodes"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "integrity": {
+                "const": "valid"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "availability": {
+                "const": "available"
+              },
+              "reasonCodes": {
+                "maxItems": 0
+              },
+              "files": {
+                "properties": {
+                  "raw": {
+                    "properties": {
+                      "integrity": {
+                        "const": "valid"
+                      }
+                    }
+                  },
+                  "report": {
+                    "properties": {
+                      "integrity": {
+                        "const": "valid"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "completeness": {
+                "const": "unknown"
+              },
+              "caseAssessment": {
+                "const": "indeterminate"
+              },
+              "reasonCodes": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "listStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "checkedAt": {
+          "$ref": "#/$defs/utcTimestamp"
+        },
+        "availability": {
+          "$ref": "#/$defs/availability"
+        },
+        "integrity": {
+          "$ref": "#/$defs/integrity"
+        },
+        "completeness": {
+          "$ref": "#/$defs/completeness"
+        },
+        "caseAssessment": {
+          "$ref": "#/$defs/caseAssessment"
+        }
+      },
+      "required": [
+        "checkedAt",
+        "availability",
+        "integrity",
+        "completeness",
+        "caseAssessment"
+      ]
+    },
+    "listItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "xverse.hardware-import-list-item/1.0"
+        },
+        "bundleId": {
+          "$ref": "#/$defs/bundleId"
+        },
+        "producer": {
+          "enum": [
+            "palladium",
+            "other"
+          ]
+        },
+        "createdAt": {
+          "$ref": "#/$defs/utcTimestamp"
+        },
+        "recordDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "rawDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "reportDigest": {
+          "$ref": "#/$defs/digest"
+        },
+        "status": {
+          "$ref": "#/$defs/listStatus"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "bundleId",
+        "producer",
+        "createdAt",
+        "recordDigest",
+        "rawDigest",
+        "reportDigest",
+        "status"
+      ]
+    },
+    "listPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "const": "xverse.hardware-import-list/1.0"
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/listItem"
+          }
+        },
+        "nextCursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 3,
+              "pattern": "^(0|[1-9][0-9]*)(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "items",
+        "nextCursor"
+      ]
+    }
+  }
+}

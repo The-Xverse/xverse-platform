@@ -1,0 +1,460 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "xverse.hardware-provenance/1.0"
+    },
+    "runId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "snapshotId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "contractRef": {
+      "const": "urn:xverse:verification:m55-apb3-reference:v1"
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "providerId": {
+          "const": "renode.verilator"
+        },
+        "version": {
+          "const": "0.1.0"
+        },
+        "implementationDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "providerId",
+        "version",
+        "implementationDigest"
+      ]
+    },
+    "baselines": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "platform": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "revision": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "dirtyDiffDigest": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "revision",
+            "dirtyDiffDigest"
+          ]
+        },
+        "studio": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "revision": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "dirtyDiffDigest": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "revision",
+            "dirtyDiffDigest"
+          ]
+        },
+        "reference": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "revision": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "dirtyDiffDigest": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "revision",
+            "dirtyDiffDigest"
+          ]
+        }
+      },
+      "required": [
+        "platform",
+        "studio",
+        "reference"
+      ]
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "receipt": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "const": "build-receipt.json"
+            },
+            "sizeBytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1048576
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sizeBytes",
+            "sha256"
+          ]
+        },
+        "sourceProvenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "const": "reference-provenance.json"
+            },
+            "sizeBytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65536
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sizeBytes",
+            "sha256"
+          ]
+        }
+      },
+      "required": [
+        "receipt",
+        "sourceProvenance"
+      ]
+    },
+    "tools": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "executableSha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "executableSha256"
+        ]
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "firmwareDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "modelDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "installationDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "rtlSourceDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "functionalConfigDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "buildReceiptDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "sourceProvenanceDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "firmwareDigest",
+        "modelDigest",
+        "installationDigest",
+        "rtlSourceDigest",
+        "functionalConfigDigest",
+        "buildReceiptDigest",
+        "sourceProvenanceDigest"
+      ]
+    },
+    "generatedScriptDigest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "clocks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "host": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "domain": {
+              "const": "host-monotonic-elapsed"
+            },
+            "unit": {
+              "const": "ns"
+            },
+            "origin": {
+              "const": "backend-task-entry"
+            },
+            "finalObservationValue": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 32,
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "domain",
+            "unit",
+            "origin",
+            "finalObservationValue"
+          ]
+        },
+        "requestedVirtual": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "unit": {
+              "const": "ns"
+            },
+            "afterRun": {
+              "const": "100000000"
+            },
+            "afterSettle": {
+              "const": "110000000"
+            },
+            "observed": {
+              "const": false
+            }
+          },
+          "required": [
+            "unit",
+            "afterRun",
+            "afterSettle",
+            "observed"
+          ]
+        },
+        "rtl": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "domain": {
+              "const": "rtl-reference-rising-edges"
+            },
+            "unit": {
+              "const": "cycle"
+            },
+            "configuredHz": {
+              "const": 1000000
+            },
+            "origin": {
+              "const": "before-first-reset-tick"
+            },
+            "includesReset": {
+              "const": true
+            },
+            "assertedResetCycles": {
+              "const": 1
+            },
+            "releasedResetCycles": {
+              "const": 1
+            },
+            "tickMeaning": {
+              "const": "completed-rising-edge"
+            },
+            "lastCycle": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 32,
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "vcdTimescale": {
+              "enum": [
+                null,
+                "1 ns"
+              ]
+            },
+            "timestampMapping": {
+              "const": "no-cross-domain-mapping"
+            }
+          },
+          "required": [
+            "domain",
+            "unit",
+            "configuredHz",
+            "origin",
+            "includesReset",
+            "assertedResetCycles",
+            "releasedResetCycles",
+            "tickMeaning",
+            "lastCycle",
+            "vcdTimescale",
+            "timestampMapping"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "vcdTimescale": {
+                    "type": "null"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "lastCycle": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "host",
+        "requestedVirtual",
+        "rtl"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      }
+    },
+    "launchDigest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "runId",
+    "snapshotId",
+    "contractRef",
+    "provider",
+    "baselines",
+    "build",
+    "tools",
+    "artifacts",
+    "generatedScriptDigest",
+    "clocks",
+    "limitations",
+    "launchDigest"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:xverse:hardware-provenance:1.0",
+  "title": "Planned immutable hardware-run provenance; original artifacts survive tool removal",
+  "$comment": "Encoded UTF8 bytes <=65536. Enforce identity, artifact digest/size equality, unique tool names and semantic clock constraints in the provider in addition to schema validation. Decimal strings are exact observations or explicit nulls, never inferred from requested RunFor duration."
+}

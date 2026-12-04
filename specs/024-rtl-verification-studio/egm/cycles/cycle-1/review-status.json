@@ -1,0 +1,186 @@
+{
+  "schemaVersion": "1.0",
+  "method": "CONFIGURED_THREE_ROLE_EGM_LOOP",
+  "upstream": "google/elephant-goldfish-model",
+  "upstreamRevision": "46933754e63c0424daa9c270d7e0734245d79560",
+  "personaAndStandardHashes": {
+    "agents/comprehension.md": "974f4972f717dc7b102a9b1407b3a625749149f2ae905727241e919f43cc3fa5",
+    "agents/design_critic.md": "cee6294735ce2bd4fea19245852b6eb07cbe8ede7e72a4bfc829f586e4a39d0f",
+    "agents/implementation_readiness.md": "1f6aa61cfe7cb86dc94943ab3b3fd339e5baba533937198fd10edb06dfa64e8f",
+    "resources/document_standards/feature-spec-standard.md": "8e9821e7bfd7c074dd1cec7ba02e3ea09a3fd32e35b91a1463a37c1ee3b9d6a4",
+    "resources/document_standards/implementation-readiness-standard.md": "49ef3a44228a14c774ec606477293be6467b232a9e4af9e031a3cad64ed87642"
+  },
+  "roles": [
+    "comprehension",
+    "design_critic",
+    "implementation_readiness"
+  ],
+  "freshNativeContext": "fork_turns=none for every reviewer and the valid retry",
+  "isolationLimit": "Shared filesystem and host instructions remain; no claim of memory/filesystem isolation.",
+  "maximumRounds": 5,
+  "requiredConsecutiveCleanRounds": 2,
+  "completedRounds": 5,
+  "consecutiveCleanRounds": 0,
+  "converged": false,
+  "status": "CAP_REACHED_NOT_CONVERGED",
+  "lastRoundClean": false,
+  "canonicalSha256": "40cd7c4dfeabc420f23e07c162bb1afda8b91ccad7476e9e825516e9ab51fbc7",
+  "lastReviewedSha256": "5abba26cc87af093fd0095cb6958478e2705ce3d1a74547a29e42a14467ab581",
+  "canonicalMatchesLastReviewedTarget": false,
+  "rounds": [
+    {
+      "round": 1,
+      "targetSha256": "1b5743dce728a75fc4d35f4cb902d47c9230aa2bd5b2876959f8aca680f1343b",
+      "complete": true,
+      "clean": false,
+      "countsByRole": {
+        "comprehension": {
+          "blocker": 0,
+          "major": 4,
+          "nit": 1
+        },
+        "design_critic": {
+          "blocker": 1,
+          "major": 4,
+          "nit": 1
+        },
+        "implementation_readiness": {
+          "blocker": 1,
+          "major": 7,
+          "nit": 2
+        }
+      },
+      "completion": "reviews/round-1/completion.json"
+    },
+    {
+      "round": 2,
+      "targetSha256": "59faabe871aab6cba9cb748582ea3e4558c19ec2ef2a28d6fbb87b850a7a7580",
+      "complete": true,
+      "clean": false,
+      "countsByRole": {
+        "comprehension": {
+          "blocker": 0,
+          "major": 0,
+          "nit": 1
+        },
+        "design_critic": {
+          "blocker": 0,
+          "major": 2,
+          "nit": 1
+        },
+        "implementation_readiness": {
+          "blocker": 0,
+          "major": 2,
+          "nit": 0
+        }
+      },
+      "completion": "reviews/round-2/completion.json"
+    },
+    {
+      "round": 3,
+      "targetSha256": "79942eee2e2998376e65dd3ce897d34d061813d7312c9c5857af88cda85b155a",
+      "complete": true,
+      "clean": false,
+      "countsByRole": {
+        "comprehension": {
+          "blocker": 0,
+          "major": 0,
+          "nit": 0
+        },
+        "design_critic": {
+          "blocker": 0,
+          "major": 0,
+          "nit": 0
+        },
+        "implementation_readiness": {
+          "blocker": 0,
+          "major": 3,
+          "nit": 0
+        }
+      },
+      "completion": "reviews/round-3/completion.json"
+    },
+    {
+      "round": 4,
+      "targetSha256": "7b7779d00debabb3634e819988e53e10b64be6505ec8b175574f6c7b44609407",
+      "complete": true,
+      "clean": false,
+      "countsByRole": {
+        "comprehension": {
+          "blocker": 0,
+          "major": 0,
+          "nit": 1
+        },
+        "design_critic": {
+          "blocker": 0,
+          "major": 0,
+          "nit": 1
+        },
+        "implementation_readiness": {
+          "blocker": 0,
+          "major": 1,
+          "nit": 0
+        }
+      },
+      "completion": "reviews/round-4/completion.json"
+    },
+    {
+      "round": 5,
+      "targetSha256": "5abba26cc87af093fd0095cb6958478e2705ce3d1a74547a29e42a14467ab581",
+      "complete": true,
+      "clean": false,
+      "countsByRole": {
+        "comprehension": {
+          "blocker": 0,
+          "major": 1,
+          "nit": 1
+        },
+        "design_critic": {
+          "blocker": 0,
+          "major": 0,
+          "nit": 0
+        },
+        "implementation_readiness": {
+          "blocker": 0,
+          "major": 3,
+          "nit": 0
+        }
+      },
+      "completion": "reviews/round-5/completion.json"
+    }
+  ],
+  "excludedAttempt": {
+    "agent": "/root/goldfish_r2_readiness",
+    "reason": "Agent-status output exposed another completed review.",
+    "disposition": "Excluded as isolation-incomplete; fresh retry completed.",
+    "record": "reviews/round-2/readiness_incomplete_attempt.md"
+  },
+  "reportRetention": {
+    "rounds1to3": "Author-normalized retention of all findings/completion; not a verbatim transcript except where explicitly marked.",
+    "rounds4to5": "Native final report text retained; Markdown line ending/spacing normalization only."
+  },
+  "repairRecords": [
+    "reviews/round-1/resolution.md",
+    "reviews/round-2/resolution.md",
+    "reviews/round-3/resolution.md",
+    "reviews/round-4/resolution.md",
+    "reviews/round-5/resolution.md"
+  ],
+  "afterCapAuthorRepair": {
+    "status": "AUTHOR_REPAIRED_NOT_INDEPENDENTLY_RE_REVIEWED",
+    "findingIds": [
+      "G5-C-001",
+      "G5-C-002",
+      "G5-I-001",
+      "G5-I-002",
+      "G5-I-003"
+    ],
+    "resolution": "reviews/round-5/resolution.md",
+    "successorManifest": "author-successor-manifest.json",
+    "countsChangedRetroactively": false,
+    "newReviewRoundPerformed": false
+  },
+  "handoffGate": "Check the after-cap author repairs against all final findings; resolve remaining issues and complete a new actual fresh-context EGM cycle before product implementation.",
+  "implementationAcceptance": "24 NOT_RUN",
+  "scope": "Canonical M0-M2 design and frozen supporting contracts; Studio companion is authored allocation, not an independently reviewed implementation."
+}

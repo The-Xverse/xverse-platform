@@ -1,0 +1,186 @@
+{
+  "apiVersion": "xverse.io/xdl/v1alpha1",
+  "kind": "Scenario",
+  "metadata": {
+    "namespace": "org.xverse.studio.rtl",
+    "name": "reference-case",
+    "version": "1.0.0",
+    "provenance": {
+      "source": "urn:xverse:verification:m55-apb3-reference:v1",
+      "revision": "1.0",
+      "maturity": "prototype",
+      "limitations": [
+        "Reference-only contract; requires independently enrolled native artifacts.",
+        "Static compilation is not execution or runtime acceptance."
+      ]
+    }
+  },
+  "spec": {
+    "systemRef": {
+      "apiVersion": "xverse.io/xdl/v1alpha1",
+      "kind": "System",
+      "namespace": "org.xverse.studio.rtl",
+      "name": "m55-reference"
+    },
+    "deploymentRef": {
+      "apiVersion": "xverse.io/xdl/v1alpha1",
+      "kind": "Deployment",
+      "namespace": "org.xverse.studio.rtl",
+      "name": "local-reference"
+    },
+    "initialConditions": {
+      "reset": "reference-contract",
+      "caseId": "{{CASE_ID}}"
+    },
+    "steps": [
+      {
+        "id": "run-reference",
+        "actionKind": "start",
+        "targetRef": {
+          "apiVersion": "xverse.io/xdl/v1alpha1",
+          "kind": "System",
+          "namespace": "org.xverse.studio.rtl",
+          "name": "m55-reference",
+          "element": "cpu"
+        },
+        "timeDomainId": "host-observation",
+        "schedule": {
+          "at": 0,
+          "unit": "ns"
+        },
+        "action": {
+          "operation": "run-reference-case"
+        },
+        "extensions": {
+          "io.xverse.experiment": {
+            "schemaVersion": "0.1",
+            "kind": "step-intent",
+            "target": {
+              "apiVersion": "xverse.io/xdl/v1alpha1",
+              "kind": "Scenario",
+              "namespace": "org.xverse.studio.rtl",
+              "name": "reference-case",
+              "element": "run-reference"
+            },
+            "phase": "start",
+            "dependsOn": [],
+            "parameters": []
+          }
+        }
+      }
+    ],
+    "observers": [
+      {
+        "id": "hardware-capture",
+        "targetRef": {
+          "apiVersion": "xverse.io/xdl/v1alpha1",
+          "kind": "System",
+          "namespace": "org.xverse.studio.rtl",
+          "name": "m55-reference",
+          "element": "firmware"
+        },
+        "timeDomainId": "host-observation",
+        "samplingIntent": "Capture all seven contract words after requested virtual intervals of 100ms and 110ms; host receipt time is separate.",
+        "payloadSchema": "urn:xverse:hardware-capture:1.0",
+        "unitSemantics": "unsigned-32-bit-words",
+        "evidenceSinkRef": "urn:xverse:hardware-argus:1.0"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-case-assessment",
+        "observerIds": [
+          "hardware-capture"
+        ],
+        "calculationRef": "urn:xverse:verification:reference-oracle:v1",
+        "unitSemantics": "case-assessment-and-firmware-verdict",
+        "acceptance": "Apply the fixed case oracle to both complete snapshots; retain lifecycle, cleanup and integrity independently."
+      }
+    ],
+    "acceptanceIntent": "Run the admitted firmware and RTL with the selected fixed case; static readiness alone cannot satisfy acceptance."
+  },
+  "extensions": {
+    "io.xverse.experiment": {
+      "schemaVersion": "0.1",
+      "kind": "scenario-intent",
+      "target": {
+        "apiVersion": "xverse.io/xdl/v1alpha1",
+        "kind": "Scenario",
+        "namespace": "org.xverse.studio.rtl",
+        "name": "reference-case"
+      },
+      "seed": {
+        "value": 0,
+        "unitSemantics": "fixed-no-random-stimulus"
+      },
+      "parameters": [],
+      "fidelityLimitations": [
+        "CPU instruction model is not cycle-accurate.",
+        "No mapping between host, requested virtual time and RTL cycles."
+      ]
+    },
+    "io.xverse.verification.rtl": {
+      "version": "1.0",
+      "contractRef": "urn:xverse:verification:m55-apb3-reference:v1",
+      "providerId": "renode.verilator",
+      "fixtureIdentity": "m55-apb3-reference-v1",
+      "cpu": {
+        "model": "cortex-m55",
+        "endian": "little",
+        "performanceMips": 100
+      },
+      "memory": {
+        "rom": {
+          "base": 0,
+          "size": 65536
+        },
+        "ram": {
+          "base": 536870912,
+          "size": 65536
+        },
+        "mailbox": {
+          "base": 536870912,
+          "size": 16
+        }
+      },
+      "bus": {
+        "kind": "apb3",
+        "base": 1073741824,
+        "size": 256,
+        "dataBits": 32,
+        "addressBits": 8,
+        "alignment": 4,
+        "waitStates": false,
+        "errorResponse": false
+      },
+      "clock": {
+        "ipHz": 1000000,
+        "resetPolarity": "active-high",
+        "assertedResetCycles": 1,
+        "releasedResetCycles": 1
+      },
+      "execution": {
+        "virtualDurationNs": 110000000,
+        "wallTimeoutSeconds": 30,
+        "startupTimeoutSeconds": 10,
+        "cleanupTimeoutSeconds": 5
+      },
+      "firmwareArtifact": {
+        "uri": "{{FIRMWARE_URI}}",
+        "sha256": "{{FIRMWARE_DIGEST}}"
+      },
+      "modelArtifact": {
+        "uri": "{{MODEL_URI}}",
+        "sha256": "{{MODEL_DIGEST}}"
+      },
+      "buildReceiptDigest": "{{BUILD_RECEIPT_DIGEST}}",
+      "caseId": "{{CASE_ID}}",
+      "irq": {
+        "modelLine": 0,
+        "nvicLine": 0,
+        "connected": "{{IRQ_CONNECTED}}"
+      },
+      "trace": "{{TRACE}}"
+    }
+  }
+}
