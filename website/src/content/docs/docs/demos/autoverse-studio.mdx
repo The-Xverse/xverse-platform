@@ -1,0 +1,29 @@
+---
+title: Autoverse in X-Verse Studio
+description: A recorded demo of a simulated car that is modelled, run, driven and observed through X-Verse.
+sidebar:
+  order: 1
+---
+
+import DemoVideo from '../../../../components/DemoVideo.astro';
+import demo from '../../../../data/autoverse-studio-demo.json';
+
+Autoverse is a simulated car with cruise control, a vehicle control unit and an Android instrument cluster. X-Verse Studio describes it as one system, starts its parts, and records what happens.
+
+<DemoVideo demo={demo} label="Recorded demo of X-Verse Studio running the Autoverse simulated car, 89 seconds, no sound" />
+
+## What to look for
+
+1. **The model.** Nine elements and 26 connections. The functions (cruise controller, cluster, driver controls) are separate from what runs them (the CARLA simulator, the control unit and a SOME/IP bridge).
+2. **The fault.** The car stops publishing its speed while it is moving. It then brakes to a stop, but the cluster keeps showing 39 km/h. Studio marks its own last reading as *stale* and shows how old it is.
+3. **The evidence.** Studio reports the run, its cleanup and its evidence separately. Here the run stopped, cleanup completed, and the evidence is *partial*. Nothing is presented as a pass.
+
+## How the video was made
+
+The screens come from two runs on one laptop. The cleanup section plays at 8× speed. In the driving section, the speed panel labelled *Studio telemetry* is redrawn from the values Studio reported during that run.
+
+## Status and credit
+
+X-Verse Studio is in alpha and is not part of X-Verse Lite. The video shows that these runs worked; it does not establish production readiness or timing accuracy. See [status and roadmap](/docs/status/).
+
+Autoverse is a team hackathon project. X-Verse adds the system model, the run lifecycle and the evidence.

@@ -33,6 +33,7 @@ export default defineConfig({
         { label: 'Your first system', slug: 'docs/getting-started/first-system' },
         { label: 'Status & roadmap', slug: 'docs/status' },
       ] },
+      { label: 'Demos', items: [{ autogenerate: { directory: 'docs/demos' } }] },
       { label: 'Concepts', items: [{ autogenerate: { directory: 'docs/concepts' } }] },
       { label: 'Guides', items: [{ autogenerate: { directory: 'docs/guides' } }] },
       { label: 'Reference', items: [
