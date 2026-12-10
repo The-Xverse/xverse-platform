@@ -1,0 +1,37 @@
+---
+title: X-Verse modules in action
+description: XDL, Maestro, X-COM and Argus, each demonstrated on recorded runs.
+sidebar:
+  order: 3
+---
+
+import DemoVideo from '../../../../components/DemoVideo.astro';
+import demo from '../../../../data/x-verse-modules.json';
+
+X-Verse has four main modules. Each one answers a simple question. X-Verse Studio brings them together in one application.
+
+<DemoVideo demo={demo} label="Recorded demo of the X-Verse modules XDL, Maestro, X-COM and Argus, 122 seconds, no sound" />
+
+## What each module does
+
+| Module | Question | In the video |
+| --- | --- | --- |
+| [XDL](/docs/guides/xdl/) | What is the system? | A wrong name is found on line 63 before anything runs. The corrected description becomes one exact plan. |
+| [Maestro](/docs/guides/maestro/) | What runs, and when? | The parts of a simulated car start in order, in 73 seconds. They stop in reverse order, in 42 seconds. |
+| [X-COM](/docs/guides/xcom/) | What do the parts say? | The car stops sending its speed. The count of speed messages stops, while the other counts continue. |
+| [Argus](/docs/guides/argus/) | What really happened? | A run of 1,160 records is rated incomplete. After one digit is changed, Argus reports that the records were altered. |
+
+## How the video was made
+
+- The simulated car is [Autoverse](/docs/demos/autoverse-studio/), recorded in two runs on one laptop. The X-COM section and the start and stop times come from different runs.
+- The start and stop times are replayed faster. The message counts come from the run's records, with values between samples estimated.
+- XDL is shown on a public example and on the Autoverse model. Text and command output are shortened.
+- Argus is shown on a copy of the run's records.
+
+## Why the run is incomplete
+
+To limit the amount of data, the run merged repeated messages instead of keeping each one. Argus treats that as a known loss, so it does not rate the evidence as complete.
+
+## Status
+
+The modules are bounded prototypes, and X-Verse Studio is in alpha. The video shows that these runs worked; it does not establish production readiness. See [status and roadmap](/docs/status/).

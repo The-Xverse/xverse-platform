@@ -1,0 +1,36 @@
+---
+title: Why X-Verse
+description: What X-Verse is, and how it helps teams start without hardware, test early and ship sooner.
+sidebar:
+  order: 0
+---
+
+import DemoVideo from '../../../../components/DemoVideo.astro';
+import demo from '../../../../data/why-x-verse.json';
+
+Product software often waits for a chip, a control unit or a prototype. X-Verse describes the whole system once, so that each part can run as a simulation or a virtual device until the real one is ready.
+
+<DemoVideo demo={demo} label="Explainer video: what X-Verse is and how it helps teams start without hardware, test early and ship sooner, 107 seconds, no sound" />
+
+## What you gain
+
+| Benefit | How X-Verse helps |
+| --- | --- |
+| **Start without hardware** | The system description stays the same. A separate [deployment](/docs/concepts/identity/) chooses what each part runs on. |
+| **Shift left** | Tests run during design, when a mistake is easier to fix. |
+| **Shorter time to market** | Software and hardware teams work side by side. Tests do not wait for a shared prototype. |
+
+## The examples in the video
+
+- **The car.** A simulated car, a virtual control unit and a virtual Android dashboard run on one laptop. See the [full demo](/docs/demos/autoverse-studio/).
+- **The radar.** A simulated car radar. It runs on its own today; connecting it to X-Verse is a **target**. See the [Radar Digital Twin](/docs/demos/radar-digital-twin/).
+- **The chip.** Firmware runs on a modelled Arm Cortex-M55 processor. The circuit it controls is simulated from its hardware design code and has never been manufactured. The example is in [`examples/rtl-cosim`](https://github.com/The-Xverse/xverse-platform/tree/main/examples/rtl-cosim/m55-apb3).
+- **The bug.** For the video, one line was removed from that firmware, so it no longer cleared its interrupt. Building and testing it took 20.1 seconds and failed. With the line restored, the same steps took 18.3 seconds and passed. The chip example is a standalone test; X-Verse does not start it.
+
+## Limits
+
+- The timelines in the video are illustrations, not measured project data.
+- Hardware connections are still in development. A system description that stays the same does not mean that a simulated and a real part behave the same.
+- Final tests still need real hardware.
+
+See [status and roadmap](/docs/status/).
