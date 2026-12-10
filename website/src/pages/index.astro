@@ -1,6 +1,9 @@
 ---
 import { Code } from 'astro:components';
 import Search from '../components/Search.astro';
+import DemoVideo from '../components/DemoVideo.astro';
+import studioDemo from '../data/autoverse-studio-demo.json';
+import radarDemo from '../data/radar-digital-twin-demo.json';
 import exampleSource from '../../examples/system.xdl.yaml?raw';
 import '../styles/home.css';
 const base = import.meta.env.BASE_URL;
@@ -24,6 +27,8 @@ const example = exampleSource.trim();
       <a class="wordmark" href={base} aria-label="X-Verse home"><img src={`${base}favicon.svg`} alt="" width="32" height="32" />X-VERSE<span class="wordmark-dot">/</span></a>
       <nav aria-label="Main navigation">
         <a href={doc()}>Documentation</a>
+        <a class="wide-nav" href="#demos">Demos</a>
+        <a class="wide-nav" href="#radar-digital-twin">Radar Digital Twin</a>
         <a class="wide-nav" href={doc('concepts/architecture/')}>Architecture</a>
         <a class="wide-nav" href={doc('reference/')}>API reference</a>
       </nav>
@@ -52,6 +57,23 @@ const example = exampleSource.trim();
       </section>
 
       <div class="principles-strip"><div class="wrap strip-inner"><span>DESCRIBE ONCE.</span><p>Logical identity <span>≠</span> physical realization</p><span>EXPERIMENT EXPLICITLY.</span></div></div>
+
+      <section class="section wrap" id="demos" aria-labelledby="demos-title">
+        <div class="section-heading"><div><span class="eyebrow">SEE IT RUN / RECORDED DEMO</span><h2 id="demos-title">Drive a modelled car.<br />Then break a signal.</h2></div><p>X-Verse Studio runs Autoverse, a simulated cruise-control car. In 89 seconds: see the model, drive the car, freeze its speed signal, and read the evidence.</p></div>
+        <DemoVideo demo={studioDemo} label="Recorded demo of X-Verse Studio running the Autoverse simulated car, 89 seconds, no sound" />
+        <p class="demo-note">Edited from real runs on one laptop. X-Verse Studio is in alpha and is not part of the Lite release. <a class="text-link" href={doc('demos/autoverse-studio/')}>About this demo <span>→</span></a></p>
+      </section>
+
+      <section class="example-section" id="radar-digital-twin" aria-labelledby="radar-title"><div class="wrap">
+        <div class="section-heading"><div><span class="eyebrow">RADAR DIGITAL TWIN / RECORDED DEMO</span><h2 id="radar-title">See what a radar sees.<br />And why.</h2></div><p>A simulated 77 GHz car radar that runs live in a CARLA scene. Change the scene, the reflections or the receiver, and watch the radar picture change.</p></div>
+        <DemoVideo demo={radarDemo} label="Recorded demo of the Radar Digital Twin dashboard, 85 seconds, no sound" />
+        <div class="platform-grid twin-grid">
+          <div class="platform-item"><span class="module-code">[ SCENE ]</span><h3>Place the target</h3><p>CARLA supplies the geometry: guardrails, vehicles, and test objects of metal, wood, glass or human tissue.</p></div>
+          <div class="platform-item"><span class="module-code">[ REFLECTIONS ]</span><h3>Find the ghosts</h3><p>Echoes that bounce off the ground and guardrails create false targets. The twin separates them from direct echoes.</p></div>
+          <div class="platform-item"><span class="module-code">[ RECEIVER ]</span><h3>Model the electronics</h3><p>Amplifier gain, noise and digital conversion shape the final signal. Each one can be changed during the run.</p></div>
+        </div>
+        <p class="demo-note">Receiver values are provisional and not calibrated against radar hardware. The twin runs on its own today; connecting it to X-Verse is a target. <a class="text-link" href={doc('demos/radar-digital-twin/')}>About the Radar Digital Twin <span>→</span></a></p>
+      </div></section>
 
       <section class="section wrap" aria-labelledby="architecture-title">
         <div class="section-heading"><div><span class="eyebrow">01 / THE PLATFORM</span><h2 id="architecture-title">A shared language.<br />Clear responsibilities.</h2></div><p>From system intent to evidence, each part has a defined boundary. Use the tools available today while the platform evolves.</p></div>
