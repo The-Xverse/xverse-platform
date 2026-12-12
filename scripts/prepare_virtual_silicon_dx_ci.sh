@@ -12,7 +12,6 @@ platform=$(realpath -e -- "$2")
 renode=$(realpath -e -- "$3")
 rvi=$(realpath -e -- "$4")
 output=$(realpath -m -- "$5")
-python=${DX_CI_PYTHON:-python3}
 sdk_revision=e1d5e77e00614b332c0e488be00c1c697233c968
 helper_revision=c9692ca32c8c160e0c268bd0f5207359cee1626d
 
@@ -43,22 +42,23 @@ reference="$sdk/examples/rtl-cosim/m55-apb3/run.py"
 build="$sdk/build/rtl-verification"
 base_args=(--renode-root "$renode" --rvi-root "$rvi" --build-dir "$build")
 
-"$python" -I "$reference" qualify "${base_args[@]}" --trace-mode none | tee "$output/reference-qualification.log"
+# Renode's Robot launcher resolves python3 on PATH. Use the same entry point.
+python3 -I "$reference" qualify "${base_args[@]}" --trace-mode none | tee "$output/reference-qualification.log"
 mapfile -t receipts < <(find "$build/evidence" -name verification-receipt.json -type f)
 test "${#receipts[@]}" -eq 1
 receipt=${receipts[0]}
 bundle="$output/rtl-reference"
-"$python" -I "$reference" package "${base_args[@]}" --verification-receipt "$receipt" --output "$bundle" |
+python3 -I "$reference" package "${base_args[@]}" --verification-receipt "$receipt" --output "$bundle" |
     tee "$output/reference-package.log"
 
 hdk="$output/m55-apb3-reference-hdk-1.1.0"
-"$python" -I "$platform/examples/rtl-cosim/virtual-hdk/m55-apb3/build_hdk.py" \
+python3 -I "$platform/examples/rtl-cosim/virtual-hdk/m55-apb3/build_hdk.py" \
     --bundle "$bundle" --formal-trust "$bundle.trust-candidate.json" --renode-root "$renode" \
     --hdk-version 1.1.0 --output "$hdk" | tee "$output/hdk-rebuild.log"
 
 # The 024 trace cases use the VCD build in the same source checkout. The
 # formal and HDK tests use the trace-off bundle packaged above.
-"$python" -I "$reference" qualify "${base_args[@]}" --trace-mode vcd | tee "$output/reference-vcd-qualification.log"
+python3 -I "$reference" qualify "${base_args[@]}" --trace-mode vcd | tee "$output/reference-vcd-qualification.log"
 
 runtime=$(mktemp -d /tmp/xvdx.XXXXXXXX)
 
