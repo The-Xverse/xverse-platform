@@ -25,7 +25,7 @@ maturity promotion, and merge or publication remain the author's decisions.
 
 | Criterion | Evidence | Result |
 |---|---|---|
-| SC-001 official vectors | `evidence/slice-a/vectors.md`, `reference/` | AUTOSAR R24-11 P05/P11 examples (6), FIPS-197, RFC 4493/SP 800-38B pass; independent Python/OpenSSL confirmation |
+| SC-001 official vectors | `evidence/slice-a/vectors.md`, `reference/` | AUTOSAR R24-11 P05/P11 examples (all 7; SC-001 miscounts 6, see `vectors.md` obs. 2; recomputed independently in `evidence/e2e-vectors/`), FIPS-197, RFC 4493/SP 800-38B pass; independent Python/OpenSSL confirmation |
 | SC-002 vsomeip interop | `evidence/consumer/README.md` §T040 | vsomeip 3.6.1 (S-CORE `someipd`) subscribes to native services and a native client consumes a vsomeip service; acknowledged, no Nack |
 | SC-003 fault classes | `evidence/consumer/README.md` §T041 | 7 injected classes detected (E2E error, replay, sequence gap, SecOC rejects, PRP masking); no corrupted value applied in a recorded run |
 | SC-004 Zephyr | `evidence/rf005/20-zephyr-build.log`, `21-zephyr-run.log` | `native_sim/native/64`: 10 suites, 0 failures |
@@ -33,7 +33,7 @@ maturity promotion, and merge or publication remain the author's decisions.
 | Tests | `evidence/rf005/`, `evidence/t051/` | subtree CTest 16/16 (+ vcan container); root CTest 557/557 with the dependency prefix; ASan+UBSan; Python 111; provider gtests in the vcan container |
 | Separate review | `review/findings.md` (14 findings: 3 MAJOR, 7 MINOR, 4 NIT; recorded before repair) | repaired or dispositioned: `review/repairs.md` |
 | Integration findings | `review/integration-findings.md` (IF-001..IF-006) | repaired with regression tests |
-| Governance | spec (Spec Kit), ADR-0022 written before code, SADS dispositions (spec §SADS), maturity, `traceability.json` | X-COM core untouched; `provider.hpp`/`provider.cpp` hashes equal HEAD |
+| Governance | spec (Spec Kit), ADR-0022 written before code (`evidence/e2e-vectors/README.md`), SADS dispositions (spec §SADS), maturity, `traceability.json` | X-COM core untouched; `provider.hpp`/`provider.cpp` hashes equal HEAD |
 
 ## Delegated engineering decisions (made under the standing delegation; flagged for review)
 
