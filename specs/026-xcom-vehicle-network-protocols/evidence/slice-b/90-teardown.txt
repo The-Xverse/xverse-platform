@@ -1,0 +1,46 @@
+$ docker exec xcv-vnet-test-e9513a-fz python3 /xcv/tool/xcom_vehicle_vnet.py node-down --node fz --table /xcv/table/binding-table.json
++ ip link del dev eth-bb.10
++ ip link del dev prp0
++ ip link del dev eth-bb
++ ip link del dev eth-b
++ ip link del dev eth-a
++ ip link del dev can_ch
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-fz ip -br link show
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-vc python3 /xcv/tool/xcom_vehicle_vnet.py node-down --node vc --table /xcv/table/binding-table.json
++ kill -TERM 274  (ptp4l)
++ ip link del dev ms20
++ ip link del dev eth-bb.20
++ ip link del dev eth-bb.10
++ ip link del dev prp0
++ ip link del dev eth-bb
++ ip link del dev eth-b
++ ip link del dev eth-a
++ ip link del dev can_ch
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-vc ip -br link show
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-cz python3 /xcv/tool/xcom_vehicle_vnet.py node-down --node cz --table /xcv/table/binding-table.json
++ kill -TERM 1405  (ptp4l)
++ ip link del dev ms20
++ ip link del dev eth-bb.20
++ ip link del dev eth-bb
++ ip link del dev can_ch
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-cz ip -br link show
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-hub python3 /xcv/tool/xcom_vehicle_vnet.py hub-down --table /xcv/table/binding-table.json
++ ip link del dev br-b
++ ip link del dev br-a
++ ip link del dev br-bb
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-hub ip -br link show
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-hub cangw -L
+[exit 36]
+ANALYSIS: {"hubLinksLeft": [], "cangwRulesLeft": 0, "worked": true}

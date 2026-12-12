@@ -1,0 +1,230 @@
+## ASan+UBSan (gcc, Debug, -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer).
+## xcom_vehicle.freestanding_symbols is excluded (instrumented archives reference sanitizer runtime symbols).
+## xcom_vehicle.capi_python_smoke runs separately: the uninstrumented python3 needs the sanitizer
+## runtimes preloaded (LD_PRELOAD) and LeakSanitizer off (CPython interpreter allocations).
+$ cmake -S src/xverse/xcom_vehicle -B <scratch>/ev-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS='-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer' -DCMAKE_C_FLAGS='-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer' -DCMAKE_EXE_LINKER_FLAGS='-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer' -DCMAKE_SHARED_LINKER_FLAGS='-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer'
+-- The CXX compiler identification is GNU 11.4.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The C compiler identification is GNU 11.4.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Configuring done
+-- Generating done
+-- Build files have been written to: <scratch>/ev-asan
+exit=0
+$ cmake --build <scratch>/ev-asan
+[1/46] Building C object CMakeFiles/xverse_xcom_vehicle_capi_c_test.dir/tests/capi/capi_test.c.o
+[2/46] Building CXX object CMakeFiles/xverse_xcom_vehicle_posix.dir/src/posix/monotonic_clock.cpp.o
+[3/46] Building CXX object CMakeFiles/xverse_xcom_vehicle_codec.dir/src/codec/crc.cpp.o
+[4/46] Building CXX object CMakeFiles/xverse_xcom_vehicle_codec.dir/src/codec/aes128.cpp.o
+[5/46] Building CXX object tests/CMakeFiles/xverse_xcom_vehicle_codec_crc_test.dir/codec_crc_test.cpp.o
+[6/46] Building CXX object CMakeFiles/xverse_xcom_vehicle_codec.dir/src/codec/e2e_p05.cpp.o
+[7/46] Building CXX object CMakeFiles/xverse_xcom_vehicle_codec.dir/src/codec/secoc.cpp.o
+[8/46] Building CXX object CMakeFiles/xverse_xcom_vehicle_posix.dir/src/posix/socketcan_port.cpp.o
+[9/46] Building CXX object CMakeFiles/xverse_xcom_vehicle_codec.dir/src/codec/cmac.cpp.o
+[10/46] Building CXX object CMakeFiles/xverse_xcom_vehicle_codec.dir/src/codec/e2e_p11.cpp.o
+[11/46] Building CXX object CMakeFiles/xverse_xcom_vehicle_stack.dir/src/stack/sd_common.cpp.o
+[12/46] Building CXX object tests/CMakeFiles/xverse_xcom_vehicle_codec_crypto_test.dir/codec_crypto_test.cpp.o
+[13/46] Building CXX object tests/CMakeFiles/xverse_xcom_vehicle_codec_e2e_p05_test.dir/codec_e2e_p05_test.cpp.o
+[14/46] Building CXX object CMakeFiles/xverse_xcom_vehicle_posix_socketcan_test.dir/tests/posix/posix_socketcan_test.cpp.o
+[15/46] Building CXX object CMakeFiles/xverse_xcom_vehicle_codec.dir/src/codec/someip.cpp.o
+[16/46] Building CXX object CMakeFiles/xverse_xcom_vehicle_posix.dir/src/posix/udp_datagram_port.cpp.o
+[17/46] Building CXX object tests/CMakeFiles/xverse_xcom_vehicle_codec_e2e_p11_test.dir/codec_e2e_p11_test.cpp.o
+[18/46] Building CXX object tests/CMakeFiles/xverse_xcom_vehicle_codec_someip_test.dir/codec_someip_test.cpp.o
+[19/46] Building CXX object CMakeFiles/xverse_xcom_vehicle_capi.dir/src/capi/xcv_capi.cpp.o
+[20/46] Building CXX object CMakeFiles/xverse_xcom_vehicle_codec.dir/src/codec/canfd.cpp.o
+[21/46] Building CXX object CMakeFiles/xverse_xcom_vehicle_posix_udp_test.dir/tests/posix/posix_udp_test.cpp.o
+[22/46] Building CXX object tests/CMakeFiles/xverse_xcom_vehicle_codec_secoc_test.dir/codec_secoc_test.cpp.o
+[23/46] Building CXX object tests/CMakeFiles/xverse_xcom_vehicle_codec_canfd_test.dir/codec_canfd_test.cpp.o
+[24/46] Building CXX object CMakeFiles/xverse_xcom_vehicle_stack.dir/src/stack/protected_pdu.cpp.o
+[25/46] Building CXX object CMakeFiles/xverse_xcom_vehicle_codec.dir/src/codec/someip_sd.cpp.o
+[26/46] Building CXX object tests/CMakeFiles/xverse_xcom_vehicle_stack_protected_pdu_test.dir/stack_protected_pdu_test.cpp.o
+[27/46] Linking CXX static library libxverse_xcom_vehicle_codec.a
+[28/46] Linking CXX executable tests/xverse_xcom_vehicle_codec_crc_test
+[29/46] Linking CXX executable tests/xverse_xcom_vehicle_codec_e2e_p11_test
+[30/46] Linking CXX executable tests/xverse_xcom_vehicle_codec_crypto_test
+[31/46] Linking CXX executable tests/xverse_xcom_vehicle_codec_someip_test
+[32/46] Linking CXX executable tests/xverse_xcom_vehicle_codec_secoc_test
+[33/46] Linking CXX executable tests/xverse_xcom_vehicle_codec_e2e_p05_test
+[34/46] Linking CXX executable tests/xverse_xcom_vehicle_codec_canfd_test
+[35/46] Linking CXX shared library libxverse_xcom_vehicle_capi.so
+[36/46] Linking C executable xverse_xcom_vehicle_capi_c_test
+[37/46] Building CXX object tests/CMakeFiles/xverse_xcom_vehicle_codec_someip_sd_test.dir/codec_someip_sd_test.cpp.o
+[38/46] Linking CXX executable tests/xverse_xcom_vehicle_codec_someip_sd_test
+[39/46] Building CXX object CMakeFiles/xverse_xcom_vehicle_stack.dir/src/stack/sd_instantiations.cpp.o
+[40/46] Linking CXX static library libxverse_xcom_vehicle_stack.a
+[41/46] Linking CXX static library libxverse_xcom_vehicle_posix.a
+[42/46] Linking CXX executable tests/xverse_xcom_vehicle_stack_protected_pdu_test
+[43/46] Linking CXX executable xverse_xcom_vehicle_posix_udp_test
+[44/46] Linking CXX executable xverse_xcom_vehicle_posix_socketcan_test
+[45/46] Building CXX object tests/CMakeFiles/xverse_xcom_vehicle_stack_sd_test.dir/stack_sd_test.cpp.o
+[46/46] Linking CXX executable tests/xverse_xcom_vehicle_stack_sd_test
+exit=0
+$ ASAN_OPTIONS=detect_leaks=1:abort_on_error=1 UBSAN_OPTIONS=print_stacktrace=1 ctest --test-dir <scratch>/ev-asan --output-on-failure -V -E 'freestanding_symbols|capi_python_smoke'
+Internal ctest changing into directory: <scratch>/ev-asan
+UpdateCTestConfiguration  from :<scratch>/ev-asan/DartConfiguration.tcl
+Parse Config file:<scratch>/ev-asan/DartConfiguration.tcl
+UpdateCTestConfiguration  from :<scratch>/ev-asan/DartConfiguration.tcl
+Parse Config file:<scratch>/ev-asan/DartConfiguration.tcl
+Test project <scratch>/ev-asan
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+      Start  1: xcom_vehicle.posix_udp_test
+
+1: Test command: <scratch>/ev-asan/xverse_xcom_vehicle_posix_udp_test
+1: Test timeout computed to be: 60
+1: [ RUN      ] posix.udp
+1: note: SO_BINDTODEVICE lo: ok (errno 0)
+1: [       OK ] posix.udp: 50 checks, 0 failures
+ 1/14 Test  #1: xcom_vehicle.posix_udp_test .............   Passed    0.44 sec
+test 2
+      Start  2: xcom_vehicle.posix_socketcan_test
+
+2: Test command: <scratch>/ev-asan/xverse_xcom_vehicle_posix_socketcan_test
+2: Test timeout computed to be: 60
+2: SKIP: CAN interface vcan0 not present in this network namespace
+ 2/14 Test  #2: xcom_vehicle.posix_socketcan_test .......***Skipped   0.01 sec
+test 3
+      Start  3: xcom_vehicle.capi_c_test
+
+3: Test command: <scratch>/ev-asan/xverse_xcom_vehicle_capi_c_test
+3: Test timeout computed to be: 60
+3: [ RUN      ] capi.c
+3: version: xverse.xcom.vehicle 0.1.0; capi 0.1; source 01f265e3b969+uncommitted
+3: [       OK ] capi.c: 114 checks, 0 failures
+ 3/14 Test  #3: xcom_vehicle.capi_c_test ................   Passed    0.01 sec
+test 4
+      Start  4: xcom_vehicle.capi_exports
+
+4: Test command: /usr/bin/cmake "-DNM=/usr/bin/nm" "-DLIBRARY=<scratch>/ev-asan/libxverse_xcom_vehicle_capi.so" "-P" "/media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/worktrees/platform-026/src/xverse/xcom_vehicle/cmake/check_capi_exports.cmake"
+4: Test timeout computed to be: 1500
+4: -- capi exports match the contract (20 symbols)
+ 4/14 Test  #4: xcom_vehicle.capi_exports ...............   Passed    0.02 sec
+test 5
+      Start  5: xcom_vehicle.codec_crc_test
+
+5: Test command: <scratch>/ev-asan/tests/xverse_xcom_vehicle_codec_crc_test
+5: Test timeout computed to be: 60
+5: [ RUN      ] codec.crc
+5: [       OK ] codec.crc: 20 checks, 0 failures
+ 5/14 Test  #5: xcom_vehicle.codec_crc_test .............   Passed    0.01 sec
+test 6
+      Start  6: xcom_vehicle.codec_e2e_p05_test
+
+6: Test command: <scratch>/ev-asan/tests/xverse_xcom_vehicle_codec_e2e_p05_test
+6: Test timeout computed to be: 60
+6: [ RUN      ] codec.e2e_p05
+6: [       OK ] codec.e2e_p05: 42 checks, 0 failures
+ 6/14 Test  #6: xcom_vehicle.codec_e2e_p05_test .........   Passed    0.01 sec
+test 7
+      Start  7: xcom_vehicle.codec_e2e_p11_test
+
+7: Test command: <scratch>/ev-asan/tests/xverse_xcom_vehicle_codec_e2e_p11_test
+7: Test timeout computed to be: 60
+7: [ RUN      ] codec.e2e_p11
+7: [       OK ] codec.e2e_p11: 171 checks, 0 failures
+ 7/14 Test  #7: xcom_vehicle.codec_e2e_p11_test .........   Passed    0.01 sec
+test 8
+      Start  8: xcom_vehicle.codec_crypto_test
+
+8: Test command: <scratch>/ev-asan/tests/xverse_xcom_vehicle_codec_crypto_test
+8: Test timeout computed to be: 60
+8: [ RUN      ] codec.crypto
+8: [       OK ] codec.crypto: 13 checks, 0 failures
+ 8/14 Test  #8: xcom_vehicle.codec_crypto_test ..........   Passed    0.01 sec
+test 9
+      Start  9: xcom_vehicle.codec_secoc_test
+
+9: Test command: <scratch>/ev-asan/tests/xverse_xcom_vehicle_codec_secoc_test
+9: Test timeout computed to be: 60
+9: [ RUN      ] codec.secoc
+9: [       OK ] codec.secoc: 852 checks, 0 failures
+ 9/14 Test  #9: xcom_vehicle.codec_secoc_test ...........   Passed    0.26 sec
+test 10
+      Start 10: xcom_vehicle.codec_someip_test
+
+10: Test command: <scratch>/ev-asan/tests/xverse_xcom_vehicle_codec_someip_test
+10: Test timeout computed to be: 60
+10: [ RUN      ] codec.someip
+10: [       OK ] codec.someip: 40 checks, 0 failures
+10/14 Test #10: xcom_vehicle.codec_someip_test ..........   Passed    0.01 sec
+test 11
+      Start 11: xcom_vehicle.codec_someip_sd_test
+
+11: Test command: <scratch>/ev-asan/tests/xverse_xcom_vehicle_codec_someip_sd_test
+11: Test timeout computed to be: 60
+11: [ RUN      ] codec.someip_sd
+11: [       OK ] codec.someip_sd: 73 checks, 0 failures
+11/14 Test #11: xcom_vehicle.codec_someip_sd_test .......   Passed    0.01 sec
+test 12
+      Start 12: xcom_vehicle.codec_canfd_test
+
+12: Test command: <scratch>/ev-asan/tests/xverse_xcom_vehicle_codec_canfd_test
+12: Test timeout computed to be: 60
+12: [ RUN      ] codec.canfd
+12: [       OK ] codec.canfd: 69 checks, 0 failures
+12/14 Test #12: xcom_vehicle.codec_canfd_test ...........   Passed    0.01 sec
+test 13
+      Start 13: xcom_vehicle.stack_sd_test
+
+13: Test command: <scratch>/ev-asan/tests/xverse_xcom_vehicle_stack_sd_test
+13: Test timeout computed to be: 60
+13: [ RUN      ] stack.someip_sd
+13: [       OK ] stack.someip_sd: 197 checks, 0 failures
+13/14 Test #13: xcom_vehicle.stack_sd_test ..............   Passed    0.01 sec
+test 14
+      Start 14: xcom_vehicle.stack_protected_pdu_test
+
+14: Test command: <scratch>/ev-asan/tests/xverse_xcom_vehicle_stack_protected_pdu_test
+14: Test timeout computed to be: 60
+14: [ RUN      ] stack.protected_pdu
+14: [       OK ] stack.protected_pdu: 352 checks, 0 failures
+14/14 Test #14: xcom_vehicle.stack_protected_pdu_test ...   Passed    0.03 sec
+
+The following tests passed:
+	xcom_vehicle.posix_udp_test
+	xcom_vehicle.posix_socketcan_test
+	xcom_vehicle.capi_c_test
+	xcom_vehicle.capi_exports
+	xcom_vehicle.codec_crc_test
+	xcom_vehicle.codec_e2e_p05_test
+	xcom_vehicle.codec_e2e_p11_test
+	xcom_vehicle.codec_crypto_test
+	xcom_vehicle.codec_secoc_test
+	xcom_vehicle.codec_someip_test
+	xcom_vehicle.codec_someip_sd_test
+	xcom_vehicle.codec_canfd_test
+	xcom_vehicle.stack_sd_test
+	xcom_vehicle.stack_protected_pdu_test
+
+100% tests passed, 0 tests failed out of 14
+
+Label Time Summary:
+live                  =   0.45 sec*proc (2 tests)
+vcan                  =   0.01 sec*proc (1 test)
+xcom-vehicle-capi     =   0.04 sec*proc (2 tests)
+xcom-vehicle-codec    =   0.33 sec*proc (8 tests)
+xcom-vehicle-posix    =   0.45 sec*proc (2 tests)
+xcom-vehicle-stack    =   0.04 sec*proc (2 tests)
+
+Total Test time (real) =   0.87 sec
+
+The following tests did not run:
+	  2 - xcom_vehicle.posix_socketcan_test (Skipped)
+exit=0
+$ LD_PRELOAD='libasan.so libubsan.so' ASAN_OPTIONS=detect_leaks=0 python3 -I tests/capi/capi_smoke.py <scratch>/ev-asan/libxverse_xcom_vehicle_capi.so
+version: xverse.xcom.vehicle 0.1.0; capi 0.1; source 01f265e3b969+uncommitted
+[       OK ] capi.python: 41 checks, 0 failures
+exit=0

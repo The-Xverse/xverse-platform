@@ -1,0 +1,93 @@
+# T051 regression checks: every new regression test fails without its repair.
+# Run during the repair pass (2026-12-12), before the final logs 01-04. Two methods:
+#  - baseline: the new test file compiled against a copy of src/xverse/xcom_vehicle taken before any
+#    T051 edit (<scratch>/baseline-src; RF-002, RF-003, RF-011, RF-004);
+#  - mutant: a copy of the repaired code with only the repair under test removed (line marked MUTANT)
+#    (RF-001, RF-007, RF-008, RF-012, RF-013). The two provider mutants were applied to the worktree
+#    file for one build and restored; sha256 of the restored file was compared equal to the repaired one.
+
+## RF-002, RF-003, RF-011: new stack_sd_test.cpp against the pre-repair headers
+$ <scratch>/baseline/tests/xverse_xcom_vehicle_stack_sd_test
+FAIL <scratch>/baseline-src/tests/stack_sd_test.cpp:603: client_1.subscription(1) == SubscriptionState::subscribed
+FAIL <scratch>/baseline-src/tests/stack_sd_test.cpp:607: client_1.counters().nacks_received == 0U (0x5 != 0x0)
+FAIL <scratch>/baseline-src/tests/stack_sd_test.cpp:608: client_2.counters().nacks_received == 0U (0x5 != 0x0)
+FAIL <scratch>/baseline-src/tests/stack_sd_test.cpp:609: server_1.counters().subscribes_nacked == 0U (0x5 != 0x0)
+FAIL <scratch>/baseline-src/tests/stack_sd_test.cpp:610: server_2.counters().subscribes_nacked == 0U (0x5 != 0x0)
+FAIL <scratch>/baseline-src/tests/stack_sd_test.cpp:697: !a2.has_value()
+FAIL <scratch>/baseline-src/tests/stack_sd_test.cpp:698: ca.counters().events_rejected == rejected_before + 1U (0x0 != 0x1)
+FAIL <scratch>/baseline-src/tests/stack_sd_test.cpp:699: ca.counters().events_received == 1U (0x2 != 0x1)
+FAIL <scratch>/baseline-src/tests/stack_sd_test.cpp:740: server.counters().subscribes_acked == 1U (0x0 != 0x1)
+FAIL <scratch>/baseline-src/tests/stack_sd_test.cpp:741: server.subscriber_count(1) == 1U (0x0 != 0x1)
+FAIL <scratch>/baseline-src/tests/stack_sd_test.cpp:765: observer.available() && observer.service()->service_endpoint == kServerSvc
+FAIL <scratch>/baseline-src/tests/stack_sd_test.cpp:780: event.has_value() && event->header.method_id == 0x8002U
+FAIL <scratch>/baseline-src/tests/stack_sd_test.cpp:782: client.counters().events_received == 1U (0x0 != 0x1)
+[   FAILED ] stack.someip_sd: 197 checks, 13 failures
+#   lines 603-610 two_instances_on_one_node (RF-002); 697-699 shared_receive_buffer_is_detected (RF-003);
+#   740-741 server, 765 client SD, 780-782 client events: wrong_protocol_version_skips_one_message (RF-011)
+
+## RF-001: secoc.cpp mutant 'const unsigned total = reconstruction;' (resynchronization windows removed)
+FAIL <scratch>/mutant-src/tests/codec_secoc_test.cpp:181: result.status == SecOcStatus::ok
+FAIL <scratch>/mutant-src/tests/codec_secoc_test.cpp:182: result.resynchronized && !result.resync_exhausted
+FAIL <scratch>/mutant-src/tests/codec_secoc_test.cpp:183: result.freshness_value == 311U (0x0 != 0x137)
+FAIL <scratch>/mutant-src/tests/codec_secoc_test.cpp:184: rx.last_accepted() == 311U (0xa != 0x137)
+FAIL <scratch>/mutant-src/tests/codec_secoc_test.cpp:188: result.status == SecOcStatus::ok && !result.resynchronized
+FAIL <scratch>/mutant-src/tests/codec_secoc_test.cpp:193: result.status == SecOcStatus::verification_failure
+FAIL <scratch>/mutant-src/tests/codec_secoc_test.cpp:194: result.resync_exhausted && !result.resynchronized
+FAIL <scratch>/mutant-src/tests/codec_secoc_test.cpp:193: result.status == SecOcStatus::verification_failure
+FAIL <scratch>/mutant-src/tests/codec_secoc_test.cpp:194: result.resync_exhausted && !result.resynchronized
+FAIL <scratch>/mutant-src/tests/codec_secoc_test.cpp:201: result.status == SecOcStatus::ok && result.resynchronized
+FAIL <scratch>/mutant-src/tests/codec_secoc_test.cpp:202: result.freshness_value == 312U + 16U * 256U + 1U (0x0 != 0x1139)
+[   FAILED ] codec.secoc: 852 checks, 11 failures
+FAIL <scratch>/mutant-src/tests/stack_protected_pdu_test.cpp:126: !result.delivered && result.secoc == SecOcStatus::ok && result.e2e == E2EStatus::wrong_sequence
+FAIL <scratch>/mutant-src/tests/stack_protected_pdu_test.cpp:129: result.delivered && result.e2e == E2EStatus::ok
+FAIL <scratch>/mutant-src/tests/stack_protected_pdu_test.cpp:133: c.rx_secoc_resynchronized == 1U (0x0 != 0x1)
+FAIL <scratch>/mutant-src/tests/stack_protected_pdu_test.cpp:134: c.rx_secoc_resync_exhausted == 1U (0x3 != 0x1)
+FAIL <scratch>/mutant-src/tests/stack_protected_pdu_test.cpp:135: c.rx_secoc_ok == 3U (0x1 != 0x3)
+FAIL <scratch>/mutant-src/tests/stack_protected_pdu_test.cpp:136: c.rx_delivered == 2U (0x1 != 0x2)
+[   FAILED ] stack.protected_pdu: 352 checks, 6 failures
+
+## RF-004: new capi_smoke.py against the pre-repair .so (the C test does not link: no xcv_someip_decode_next)
+  File "/home/jefferson/.pyenv/versions/3.13.13/lib/python3.13/ctypes/__init__.py", line 419, in __getitem__
+    func = self._FuncPtr((name_or_ordinal, self))
+AttributeError: <scratch>/baseline/libxverse_xcom_vehicle_capi.so: undefined symbol: xcv_someip_decode_next. Did you mean: 'xcv_someip_encode_header'?
+exit=1
+
+$ pytest tests/test_xcom_vehicle_plan.py against a copy of the compiler with the RF-007 check and the RF-008 scope emission removed (MUTANT markers)
+E       AssertionError: /tmp/pytest-of-jefferson/pytest-324/test_header_compiles_when_a_cx0/check.cpp:6:50: error: static assertion failed
+E        +  where 1 = CompletedProcess(args=['/usr/bin/g++', '-std=c++20', '-Wall', '-Wextra', '-Werror', '-pedantic', '-fsyntax-only', '/tm...c assertion failed\n    6 | static_assert(g::kSomeIpEvents[0].e2e.data_scope == g::E2EDataScope::kHeaderInclusive);\n').returncode
+FAILED ../../../../../../..<scratch>/pymutant/tests/test_xcom_vehicle_plan.py::test_header_compiles_when_a_cxx_compiler_is_available
+FAILED ../../../../../../..<scratch>/pymutant/tests/test_xcom_vehicle_plan.py::test_failure_fixture_reports_code_and_pointer[XCV-E078:/someipServices/0/events/0/e2e/profile0]
+FAILED ../../../../../../..<scratch>/pymutant/tests/test_xcom_vehicle_plan.py::test_failure_fixture_reports_code_and_pointer[XCV-E078:/someipServices/0/events/0/e2e/profile1]
+FAILED ../../../../../../..<scratch>/pymutant/tests/test_xcom_vehicle_plan.py::test_p05_codec_bound_is_enforced
+FAILED ../../../../../../..<scratch>/pymutant/tests/test_xcom_vehicle_plan.py::test_header_emits_the_e2e_data_scope
+5 failed, 73 passed in 2.78s
+
+$ providers_binding_tests with the RF-012 branch removed from someip_provider.cpp (temporary mutant)
+<wt>/src/xverse/xcom_vehicle/tests/providers/providers_binding_tests.cpp:184: Failure
+Expected equality of these values:
+    Which is: 0
+  1U
+    Which is: 1
+<wt>/src/xverse/xcom_vehicle/tests/providers/providers_binding_tests.cpp:185: Failure
+Expected equality of these values:
+    Which is: 1
+  0U
+    Which is: 0
+[  FAILED  ] XcvProviderBinding.ItemPayloadMustMatchAuthenticLength (1 ms)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] XcvProviderBinding.ItemPayloadMustMatchAuthenticLength
+ 1 FAILED TEST
+
+## RF-008 (provider side; behaviour pre-existed, the test pins it): protection_matches mutant
+$ providers_binding_tests with the P05 DataLength check removed from protection_matches (temporary mutant)
+<wt>/src/xverse/xcom_vehicle/tests/providers/providers_binding_tests.cpp:208: Failure
+[  FAILED  ] XcvProviderBinding.HeaderInclusiveE2EScopeIsRejected (1 ms)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] XcvProviderBinding.HeaderInclusiveE2EScopeIsRejected
+ 1 FAILED TEST
+
+$ pytest test_xcom_vehicle_vnet.py against a copy of the tool whose redact() returns argv unchanged (MUTANT)
+FAILED ../../../../../../..<scratch>/vnetmutant/tools/xcom_vehicle/test_xcom_vehicle_vnet.py::test_macsec_key_material_is_redacted_in_output
+1 failed, 12 passed in 0.63s

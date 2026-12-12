@@ -1,0 +1,64 @@
+# VLAN: fz (eth-bb.10, 10.77.10.10) <-> vc (eth-bb.10, 10.77.10.30) through hub br-bb (vlan_filtering).
+$ docker exec xcv-vnet-test-e9513a-hub bridge vlan show
+port              vlan-id  
+br-bb             1 PVID Egress Untagged
+br-a              1 PVID Egress Untagged
+br-b              1 PVID Egress Untagged
+h-fz-a            1 PVID Egress Untagged
+h-fz-b            1 PVID Egress Untagged
+h-fz-bb           10
+h-vc-a            1 PVID Egress Untagged
+h-vc-b            1 PVID Egress Untagged
+h-vc-bb           10
+                  20
+                  99 PVID Egress Untagged
+h-cz-bb           20
+                  99 PVID Egress Untagged
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-fz ping -c 3 -W 1 10.77.10.30
+PING 10.77.10.30 (10.77.10.30) 56(84) bytes of data.
+64 bytes from 10.77.10.30: icmp_seq=1 ttl=64 time=0.178 ms
+64 bytes from 10.77.10.30: icmp_seq=2 ttl=64 time=0.140 ms
+64 bytes from 10.77.10.30: icmp_seq=3 ttl=64 time=0.230 ms
+
+--- 10.77.10.30 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2047ms
+rtt min/avg/max/mdev = 0.140/0.182/0.230/0.036 ms
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-hub timeout 8 tcpdump -i h-fz-bb -e -nn -l -c 6 vlan and icmp   (background)
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on h-fz-bb, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+16:49:55.575045 1a:a4:07:5d:66:09 > 96:10:60:5d:0b:c4, ethertype 802.1Q (0x8100), length 102: vlan 10, p 3, ethertype IPv4 (0x0800), 10.77.10.10 > 10.77.10.30: ICMP echo request, id 22, seq 1, length 64
+16:49:55.575075 96:10:60:5d:0b:c4 > 1a:a4:07:5d:66:09, ethertype 802.1Q (0x8100), length 102: vlan 10, p 3, ethertype IPv4 (0x0800), 10.77.10.30 > 10.77.10.10: ICMP echo reply, id 22, seq 1, length 64
+16:49:56.596910 1a:a4:07:5d:66:09 > 96:10:60:5d:0b:c4, ethertype 802.1Q (0x8100), length 102: vlan 10, p 3, ethertype IPv4 (0x0800), 10.77.10.10 > 10.77.10.30: ICMP echo request, id 22, seq 2, length 64
+16:49:56.597021 96:10:60:5d:0b:c4 > 1a:a4:07:5d:66:09, ethertype 802.1Q (0x8100), length 102: vlan 10, p 3, ethertype IPv4 (0x0800), 10.77.10.30 > 10.77.10.10: ICMP echo reply, id 22, seq 2, length 64
+16:49:57.621819 1a:a4:07:5d:66:09 > 96:10:60:5d:0b:c4, ethertype 802.1Q (0x8100), length 102: vlan 10, p 3, ethertype IPv4 (0x0800), 10.77.10.10 > 10.77.10.30: ICMP echo request, id 22, seq 3, length 64
+16:49:57.622020 96:10:60:5d:0b:c4 > 1a:a4:07:5d:66:09, ethertype 802.1Q (0x8100), length 102: vlan 10, p 3, ethertype IPv4 (0x0800), 10.77.10.30 > 10.77.10.10: ICMP echo reply, id 22, seq 3, length 64
+6 packets captured
+6 packets received by filter
+0 packets dropped by kernel
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-cz timeout 8 tcpdump -i eth-bb -e -nn -l vlan 10   (background)
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on eth-bb, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+
+0 packets captured
+0 packets received by filter
+0 packets dropped by kernel
+[exit 124]
+# Negative: fz temporarily adds VLAN 20 (not a member on hub port h-fz-bb) and pings cz 10.77.20.40.
+$ docker exec xcv-vnet-test-e9513a-fz ip link add link eth-bb name probe.20 type vlan id 20
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-fz ip addr add 10.77.20.99/24 dev probe.20
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-fz ip link set dev probe.20 up
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-fz ping -c 3 -W 1 10.77.20.40
+PING 10.77.20.40 (10.77.20.40) 56(84) bytes of data.
+
+--- 10.77.20.40 ping statistics ---
+3 packets transmitted, 0 received, 100% packet loss, time 2089ms
+[exit 1]
+$ docker exec xcv-vnet-test-e9513a-fz ip link del dev probe.20
+[exit 0]
+ANALYSIS: {"pingVlan10": true, "taggedOnHubPort": true, "vlan10AbsentAtCz": true, "vlan20BlockedForNonMember": true, "worked": true}

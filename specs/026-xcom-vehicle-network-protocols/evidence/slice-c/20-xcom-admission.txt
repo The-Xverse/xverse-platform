@@ -1,0 +1,23 @@
+procedure: docs/engineering/xcom/build-environment.md 'Deterministic offline prefix reconstruction'
+inputs: the 13 locked archives + package-manifest.json copied from an existing local retained set
+        (sizes/SHA-256 re-verified by the documented script and by the preflight below).
+        The previously cached prefix (~/.cache/xverse-xcom-grpc-prefix) held c-ares .3 and failed
+        admission with XCOM-BLD-E007 against the current lock (c-ares .4, dependency-maintenance-20261111).
+prefix: <aeb-twin build area>/toolchains/xcom-prefix-026 (new path, dpkg-deb -x only, no apt, no network)
+test prefix: existing admitted T025 GTest prefix (XVERSE_XCOM_T025_TEST_TOOLCHAIN)
+$ sha256sum package-manifest.json
+411fa5dfcdad4f65b27ed864fa319c1812179e4e2b088ff636bc59c2c796c621
+$ python3 scripts/xcom_dependency_preflight.py --verify-toolchain
+{
+  "admitted": true,
+  "diagnostics": [
+    {
+      "category": "ADMITTED",
+      "code": "XCOM-BLD-I000",
+      "message": "exact offline dependency set admitted",
+      "subject": "xcom-build-foundation"
+    }
+  ],
+  "schema_version": 1
+}
+exit=0

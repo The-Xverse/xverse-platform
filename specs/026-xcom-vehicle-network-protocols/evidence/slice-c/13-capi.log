@@ -1,0 +1,54 @@
+so_path: /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/build/xcom-vehicle-026-slice-c/libxverse_xcom_vehicle_capi.so
+$ sha256sum /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/build/xcom-vehicle-026-slice-c/libxverse_xcom_vehicle_capi.so
+fe52ec7ab820456666b7c1f59e53913829fa9661c892da20fa44a8c11eed9528  /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/build/xcom-vehicle-026-slice-c/libxverse_xcom_vehicle_capi.so
+exit=0
+$ file /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/build/xcom-vehicle-026-slice-c/libxverse_xcom_vehicle_capi.so
+/media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/build/xcom-vehicle-026-slice-c/libxverse_xcom_vehicle_capi.so: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[sha1]=a3edb40cfb24a070f335a9c1707073e5605a9cdd, not stripped
+exit=0
+$ nm -D --defined-only libxverse_xcom_vehicle_capi.so
+0000000000001fcc T xcv_canfd_dlc_to_length@@XCV_CAPI_0.1
+0000000000001f5e T xcv_canfd_length_to_dlc@@XCV_CAPI_0.1
+0000000000000000 A XCV_CAPI_0.1
+0000000000001807 T xcv_e2e_p05_check@@XCV_CAPI_0.1
+000000000000165b T xcv_e2e_p05_create@@XCV_CAPI_0.1
+00000000000018ec T xcv_e2e_p05_destroy@@XCV_CAPI_0.1
+0000000000001756 T xcv_e2e_p05_protect@@XCV_CAPI_0.1
+00000000000014fd T xcv_e2e_p11_check@@XCV_CAPI_0.1
+00000000000012e1 T xcv_e2e_p11_create@@XCV_CAPI_0.1
+00000000000015e2 T xcv_e2e_p11_destroy@@XCV_CAPI_0.1
+000000000000144c T xcv_e2e_p11_protect@@XCV_CAPI_0.1
+0000000000001910 T xcv_secoc_p1_create@@XCV_CAPI_0.1
+0000000000001d05 T xcv_secoc_p1_destroy@@XCV_CAPI_0.1
+0000000000001a2f T xcv_secoc_p1_protect@@XCV_CAPI_0.1
+0000000000001c00 T xcv_secoc_p1_verify@@XCV_CAPI_0.1
+0000000000001d29 T xcv_signal_pack@@XCV_CAPI_0.1
+0000000000001e2a T xcv_signal_unpack@@XCV_CAPI_0.1
+0000000000002189 T xcv_someip_decode_header@@XCV_CAPI_0.1
+000000000000203f T xcv_someip_encode_header@@XCV_CAPI_0.1
+0000000000002370 T xcv_version@@XCV_CAPI_0.1
+$ readelf -d (NEEDED/SONAME)
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x000000000000000e (SONAME)             Library soname: [libxverse_xcom_vehicle_capi.so]
+$ /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/build/xcom-vehicle-026-slice-c/xverse_xcom_vehicle_capi_c_test
+[ RUN      ] capi.c
+version: xverse.xcom.vehicle 0.1.0; capi 0.1; source 01f265e3b969+uncommitted
+[       OK ] capi.c: 95 checks, 0 failures
+exit=0
+$ python3 -I src/xverse/xcom_vehicle/tests/capi/capi_smoke.py /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/build/xcom-vehicle-026-slice-c/libxverse_xcom_vehicle_capi.so
+version: xverse.xcom.vehicle 0.1.0; capi 0.1; source 01f265e3b969+uncommitted
+[       OK ] capi.python: 37 checks, 0 failures
+exit=0
+# consumer import check: twin_bus.py (read-only) loads the library and declares its argtypes
+$ python3 -c 
+import sys; sys.path.insert(0, '/home/jefferson/autoverse/ee_twin/common')
+import twin_bus
+lib = twin_bus.capi()
+print('twin_bus capi loaded:', lib._name)
+key = bytearray.fromhex('2b7e151628aed2a6abf7158809cf4f3c')
+h = lib.xcv_secoc_p1_create(0x0102, twin_bus._buf(key), 0)
+print('secoc handle non-null:', bool(h))
+
+twin_bus capi loaded: /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/build/xcom-vehicle-026-slice-c/libxverse_xcom_vehicle_capi.so
+secoc handle non-null: True
+exit=0

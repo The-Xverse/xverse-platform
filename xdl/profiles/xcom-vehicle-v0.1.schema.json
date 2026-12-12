@@ -1,0 +1,491 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xverse.io/profiles/xcom-vehicle/v0.1/schema.json",
+  "title": "io.xverse.xcom.vehicle Profile v0.1",
+  "description": "Closed, versioned vehicle-network binding payload (capability 026, ADR-0022) attached at the resource-level extensions of exactly one Deployment and selected by a Profile resource schemaRef. It binds X-COM routes (System flow ids) to CAN FD frames and SOME/IP events/methods, and System networks, links, nodes and protocols to their vehicle-network realization. Every *Ref-like member names an existing XDL element by identifier; the compiler xverse_xdl.xcom_vehicle_plan resolves them, applies the semantic rules of contracts/binding-table.md and emits the canonical binding table. Key material is demonstration-only. The schema uses only the keyword subset interpreted by the stdlib validator in xcom_vehicle_plan.py.",
+  "type": "object",
+  "required": ["schemaVersion", "target"],
+  "properties": {
+    "schemaVersion": {"const": "0.1"},
+    "target": {"$ref": "#/$defs/target"},
+    "protocolRefs": {"$ref": "#/$defs/protocolRefs"},
+    "canBuses": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/canBus"}},
+    "canFrames": {"type": "array", "maxItems": 4096, "items": {"$ref": "#/$defs/canFrame"}},
+    "someipServices": {"type": "array", "maxItems": 1024, "items": {"$ref": "#/$defs/someipService"}},
+    "sd": {"$ref": "#/$defs/sd"},
+    "nodes": {"type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/node"}},
+    "ethernet": {"$ref": "#/$defs/ethernet"},
+    "keys": {"type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/key"}}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "identifier": {
+      "description": "XDL v1alpha1 identifier grammar (common.schema.json#/$defs/identifier).",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "minLength": 1,
+      "maxLength": 63
+    },
+    "namespace": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)+$",
+      "maxLength": 253
+    },
+    "routeRef": {
+      "description": "X-COM route identity: the id of a System flow, or null for an unbound frame/event.",
+      "anyOf": [{"$ref": "#/$defs/identifier"}, {"type": "null"}]
+    },
+    "dbcName": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "interfaceName": {
+      "description": "Linux network interface name inside the ECU network namespace.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+      "minLength": 1,
+      "maxLength": 15
+    },
+    "ipv4": {
+      "type": "string",
+      "pattern": "^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])$"
+    },
+    "ipv4Cidr": {
+      "type": "string",
+      "pattern": "^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])/(?:3[0-2]|[12]?[0-9])$"
+    },
+    "udpPort": {"type": "integer", "minimum": 1, "maximum": 65535},
+    "sha256Hex": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "sci": {
+      "description": "MACsec secure channel identifier: 64-bit value as 16 lowercase hex digits.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "target": {
+      "type": "object",
+      "required": ["apiVersion", "kind", "namespace", "name"],
+      "properties": {
+        "apiVersion": {"const": "xverse.io/xdl/v1alpha1"},
+        "kind": {"const": "Deployment"},
+        "namespace": {"$ref": "#/$defs/namespace"},
+        "name": {"$ref": "#/$defs/identifier"},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?$"}
+      },
+      "additionalProperties": false
+    },
+    "protocolRefs": {
+      "description": "Ids of System protocols elements that declare the realized protocols.",
+      "type": "object",
+      "properties": {
+        "canFd": {"$ref": "#/$defs/identifier"},
+        "someip": {"$ref": "#/$defs/identifier"},
+        "ethernet": {"$ref": "#/$defs/identifier"}
+      },
+      "additionalProperties": false
+    },
+    "canBus": {
+      "type": "object",
+      "required": ["id", "network", "interface", "fd", "brs", "dbc"],
+      "properties": {
+        "id": {"$ref": "#/$defs/identifier"},
+        "network": {"$ref": "#/$defs/identifier", "description": "System networks element id."},
+        "interface": {"$ref": "#/$defs/interfaceName"},
+        "fd": {"type": "boolean"},
+        "brs": {"type": "boolean"},
+        "nodes": {
+          "description": "Node ids attached to this bus. In a twin each gets a vxcan pair: the node side is named by interface, the hub side vx-<bus>-<node>; the switch node gateways all hub sides with can-gw.",
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/identifier"}
+        },
+        "dbc": {
+          "type": "object",
+          "required": ["path", "sha256"],
+          "properties": {
+            "path": {
+              "description": "Relative path of the DBC file, resolved against the directory of the document carrying this payload (or the compiler dbc root).",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]*\\.dbc$",
+              "maxLength": 255
+            },
+            "sha256": {"$ref": "#/$defs/sha256Hex"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "canFrame": {
+      "type": "object",
+      "required": ["route", "bus", "frame"],
+      "properties": {
+        "route": {"$ref": "#/$defs/routeRef"},
+        "bus": {"$ref": "#/$defs/identifier"},
+        "frame": {"$ref": "#/$defs/dbcName", "description": "DBC BO_ message name."},
+        "fd": {"type": "boolean", "description": "CAN FD format when the DBC has no VFrameFormat attribute."},
+        "brs": {"type": "boolean"},
+        "cycleMs": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 3600000}, {"type": "null"}]},
+        "e2e": {"$ref": "#/$defs/e2e"},
+        "secoc": {"$ref": "#/$defs/secoc"},
+        "protocolSignals": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/dbcName"},
+          "description": "DBC signals written by the E2E/SecOC layer (e.g. E2E_CRC). Each must exactly cover one E2E header field or lie wholly in the SecOC trailer."}
+      },
+      "additionalProperties": false
+    },
+    "e2e": {
+      "description": "AUTOSAR E2E protection. Offsets are in bits from the start of the protected data: the CAN frame data, or for SOME/IP the 8 header bytes from Request ID onwards followed by the payload (so payload byte 0 is bit 64).",
+      "type": "object",
+      "required": ["profile", "dataId", "maxDeltaCounter"],
+      "properties": {
+        "profile": {"enum": ["P05", "P11"]},
+        "dataId": {"type": "integer", "minimum": 0, "maximum": 65535},
+        "maxDeltaCounter": {"type": "integer", "minimum": 1, "maximum": 255},
+        "offsetBits": {"type": "integer", "minimum": 0, "maximum": 32768},
+        "dataIdMode": {"enum": ["both", "nibble"]},
+        "crcOffsetBits": {"type": "integer", "minimum": 0, "maximum": 32768},
+        "counterOffsetBits": {"type": "integer", "minimum": 0, "maximum": 32768},
+        "nibbleOffsetBits": {"type": "integer", "minimum": 0, "maximum": 32768},
+        "dataScope": {"enum": ["someip-header-and-payload", "payload"],
+          "description": "SOME/IP only. Absent means someip-header-and-payload (AUTOSAR PRS conformant). payload: the protected data is the payload alone (payload byte 0 is bit 0), a declared deviation for application-level protection where the SOME/IP stack assigns the Request ID."}
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"properties": {"profile": {"const": "P05"}}, "required": ["profile"]},
+          "then": {
+            "required": ["offsetBits"],
+            "properties": {
+              "dataIdMode": false,
+              "crcOffsetBits": false,
+              "counterOffsetBits": false,
+              "nibbleOffsetBits": false
+            }
+          }
+        },
+        {
+          "if": {"properties": {"profile": {"const": "P11"}}, "required": ["profile"]},
+          "then": {
+            "required": ["dataIdMode", "crcOffsetBits", "counterOffsetBits"],
+            "properties": {"offsetBits": false, "maxDeltaCounter": {"maximum": 14}}
+          }
+        },
+        {
+          "if": {"properties": {"dataIdMode": {"const": "nibble"}}, "required": ["dataIdMode"]},
+          "then": {"required": ["nibbleOffsetBits"]}
+        }
+      ]
+    },
+    "secoc": {
+      "description": "SecOC Profile 1: AES-128 CMAC, 8-bit truncated freshness, 24-bit truncated MAC; secured PDU = authentic PDU | truncated freshness | truncated MAC (4 trailing bytes).",
+      "type": "object",
+      "required": ["profile", "dataId", "keyId"],
+      "properties": {
+        "profile": {"const": 1},
+        "dataId": {"type": "integer", "minimum": 0, "maximum": 65535},
+        "keyId": {"$ref": "#/$defs/identifier"},
+        "freshnessValueBits": {"type": "integer", "minimum": 8, "maximum": 64}
+      },
+      "additionalProperties": false
+    },
+    "signal": {
+      "description": "Signal layout in DBC bit numbering (bit = byte*8 + bit-in-byte, LSB = 0); startBit is the LSB for intel and the MSB for motorola.",
+      "type": "object",
+      "required": ["name", "startBit", "length", "byteOrder", "signed", "factor", "offset", "min", "max", "unit"],
+      "properties": {
+        "name": {"$ref": "#/$defs/dbcName"},
+        "startBit": {"type": "integer", "minimum": 0, "maximum": 11263},
+        "length": {"type": "integer", "minimum": 1, "maximum": 64},
+        "byteOrder": {"enum": ["intel", "motorola"]},
+        "signed": {"type": "boolean"},
+        "factor": {"type": "number"},
+        "offset": {"type": "number"},
+        "min": {"type": "number"},
+        "max": {"type": "number"},
+        "unit": {"type": "string", "maxLength": 64}
+      },
+      "additionalProperties": false
+    },
+    "eventPayload": {
+      "description": "Either opaque bytes or a fixed-length layout; lengthBytes includes any E2E header and SecOC trailer.",
+      "type": "object",
+      "properties": {
+        "opaqueBytes": {"type": "integer", "minimum": 0, "maximum": 1400},
+        "lengthBytes": {"type": "integer", "minimum": 0, "maximum": 1400},
+        "signals": {"type": "array", "maxItems": 512, "items": {"$ref": "#/$defs/signal"}}
+      },
+      "additionalProperties": false,
+      "oneOf": [{"required": ["opaqueBytes"]}, {"required": ["lengthBytes"]}],
+      "allOf": [
+        {"if": {"required": ["signals"]}, "then": {"required": ["lengthBytes"]}}
+      ]
+    },
+    "someipEvent": {
+      "type": "object",
+      "required": ["route", "name", "eventId", "payload"],
+      "properties": {
+        "route": {"$ref": "#/$defs/routeRef"},
+        "name": {"$ref": "#/$defs/identifier"},
+        "eventId": {"type": "integer", "minimum": 32768, "maximum": 65534},
+        "payload": {"$ref": "#/$defs/eventPayload"},
+        "e2e": {"$ref": "#/$defs/e2e"},
+        "secoc": {"$ref": "#/$defs/secoc"},
+        "cycleMs": {"type": "integer", "minimum": 1, "maximum": 3600000}
+      },
+      "additionalProperties": false
+    },
+    "someipMethod": {
+      "type": "object",
+      "required": ["route", "name", "methodId"],
+      "properties": {
+        "route": {"$ref": "#/$defs/routeRef"},
+        "name": {"$ref": "#/$defs/identifier"},
+        "methodId": {"type": "integer", "minimum": 1, "maximum": 32767},
+        "e2e": {"$ref": "#/$defs/e2e"}
+      },
+      "additionalProperties": false
+    },
+    "eventgroup": {
+      "type": "object",
+      "required": ["id", "events"],
+      "properties": {
+        "id": {"type": "integer", "minimum": 1, "maximum": 65534},
+        "events": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}},
+        "multicast": {
+          "type": "object",
+          "required": ["ipv4", "udpPort"],
+          "properties": {"ipv4": {"$ref": "#/$defs/ipv4"}, "udpPort": {"$ref": "#/$defs/udpPort"}},
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "someipService": {
+      "type": "object",
+      "required": ["name", "serviceId", "instanceId", "majorVersion", "minorVersion", "provider", "unicast", "eventgroups", "events"],
+      "properties": {
+        "name": {"$ref": "#/$defs/identifier"},
+        "serviceId": {"type": "integer", "minimum": 1, "maximum": 65534},
+        "instanceId": {"type": "integer", "minimum": 1, "maximum": 65534},
+        "majorVersion": {"type": "integer", "minimum": 0, "maximum": 254},
+        "minorVersion": {"type": "integer", "minimum": 0, "maximum": 4294967294},
+        "provider": {"$ref": "#/$defs/identifier", "description": "System nodes element id of the offering node."},
+        "unicast": {
+          "type": "object",
+          "required": ["ipv4", "udpPort"],
+          "properties": {"ipv4": {"$ref": "#/$defs/ipv4"}, "udpPort": {"$ref": "#/$defs/udpPort"}},
+          "additionalProperties": false
+        },
+        "eventgroups": {"type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/eventgroup"}},
+        "events": {"type": "array", "maxItems": 1024, "items": {"$ref": "#/$defs/someipEvent"}},
+        "methods": {"type": "array", "maxItems": 1024, "items": {"$ref": "#/$defs/someipMethod"}}
+      },
+      "additionalProperties": false
+    },
+    "sd": {
+      "type": "object",
+      "required": ["multicastIpv4", "port", "initialDelayMinMs", "initialDelayMaxMs", "repetitionBaseDelayMs", "repetitionMax", "cyclicOfferDelayMs", "ttlSeconds", "requestResponseDelayMs"],
+      "properties": {
+        "multicastIpv4": {"$ref": "#/$defs/ipv4"},
+        "port": {"$ref": "#/$defs/udpPort"},
+        "initialDelayMinMs": {"type": "integer", "minimum": 0, "maximum": 60000},
+        "initialDelayMaxMs": {"type": "integer", "minimum": 0, "maximum": 60000},
+        "repetitionBaseDelayMs": {"type": "integer", "minimum": 0, "maximum": 60000},
+        "repetitionMax": {"type": "integer", "minimum": 0, "maximum": 255},
+        "cyclicOfferDelayMs": {"type": "integer", "minimum": 0, "maximum": 3600000},
+        "ttlSeconds": {"type": "integer", "minimum": 1, "maximum": 16777215},
+        "requestResponseDelayMs": {"type": "integer", "minimum": 0, "maximum": 60000}
+      },
+      "additionalProperties": false
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "kind", "ipv4", "vlans"],
+      "properties": {
+        "id": {"$ref": "#/$defs/identifier", "description": "System nodes element id."},
+        "kind": {"enum": ["zephyr-ecu", "linux-ecu", "hpc", "switch"]},
+        "ipv4": {"type": "array", "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/ipv4Cidr"}},
+        "vlans": {"type": "array", "maxItems": 64, "uniqueItems": true, "items": {"type": "integer", "minimum": 1, "maximum": 4094}}
+      },
+      "additionalProperties": false
+    },
+    "ethernet": {
+      "type": "object",
+      "required": ["links"],
+      "properties": {
+        "links": {"type": "array", "maxItems": 1024, "items": {"$ref": "#/$defs/ethernetLink"}},
+        "bridges": {"type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/bridge"}}
+      },
+      "additionalProperties": false
+    },
+    "bridge": {
+      "description": "Linux bridge realized in a node namespace: the Ethernet switch of a switch node (members are the peers of veth attachments naming it) or a housing bridge (e.g. a Zephyr TAP joined with a MACsec device). Explicit members are pre-existing or profile-created interfaces of the same node.",
+      "type": "object",
+      "required": ["id", "node", "name"],
+      "properties": {
+        "id": {"$ref": "#/$defs/identifier"},
+        "node": {"$ref": "#/$defs/identifier"},
+        "name": {"$ref": "#/$defs/interfaceName"},
+        "vlanFiltering": {"type": "boolean"},
+        "forwardPtp": {"type": "boolean", "description": "Forward 01:80:C2:00:00:0E (group_fwd_mask bit 14) so gPTP peer-delay frames cross this non-time-aware bridge."},
+        "members": {"type": "array", "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/interfaceName"}},
+        "ipv4": {"$ref": "#/$defs/ipv4Cidr"},
+        "mode": {"enum": ["bridge", "redirect"], "description": "Housing attachment of a TAP ECU. bridge (default): a Linux bridge. redirect: no bridge; tc mirred wires the TAP and the single member back to back, so the ECU behind the TAP owns the member's link identity (needed for PRP, whose Linux hsr device does not forward unicast for foreign MAC addresses)."},
+        "adoptMac": {"type": "string", "pattern": "^[0-9a-f]{2}(:[0-9a-f]{2}){5}$", "description": "redirect only: MAC address of the ECU behind the TAP, given to the member (for a PRP member: to both PRP slaves before the PRP device is created)."}
+      },
+      "additionalProperties": false
+    },
+    "attachment": {
+      "description": "Point-to-point veth cable from this node's interface to a peer interface created in the namespace of the switch node (the hub, PID 1 of the shared PID namespace) and enslaved to one of its bridges.",
+      "type": "object",
+      "required": ["kind", "peer", "peerNode", "bridge"],
+      "properties": {
+        "kind": {"const": "veth"},
+        "peer": {"$ref": "#/$defs/interfaceName"},
+        "peerNode": {"$ref": "#/$defs/identifier"},
+        "bridge": {"$ref": "#/$defs/identifier"},
+        "txQueues": {"type": "integer", "minimum": 1, "maximum": 16},
+        "portVlans": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "required": ["id"],
+            "properties": {
+              "id": {"type": "integer", "minimum": 1, "maximum": 4094},
+              "pvid": {"type": "boolean"},
+              "untagged": {"type": "boolean"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ethernetLink": {
+      "type": "object",
+      "required": ["id", "link", "node", "interface"],
+      "properties": {
+        "id": {"$ref": "#/$defs/identifier"},
+        "link": {"$ref": "#/$defs/identifier", "description": "System links element id realized by this port."},
+        "node": {"$ref": "#/$defs/identifier", "description": "System nodes element id owning this port."},
+        "interface": {"$ref": "#/$defs/interfaceName", "description": "Port device; with prp it names the PRP device created over slaveA/slaveB."},
+        "ipv4": {"$ref": "#/$defs/ipv4Cidr", "description": "Address assigned to the top-most realized device."},
+        "attachment": {"$ref": "#/$defs/attachment"},
+        "vlan": {
+          "type": "object",
+          "required": ["id"],
+          "properties": {
+            "id": {"type": "integer", "minimum": 1, "maximum": 4094},
+            "pcp": {"type": "integer", "minimum": 0, "maximum": 7}
+          },
+          "additionalProperties": false
+        },
+        "macsec": {
+          "type": "object",
+          "required": ["sci", "txKeyId", "rxKeys"],
+          "properties": {
+            "name": {"$ref": "#/$defs/interfaceName"},
+            "sci": {"$ref": "#/$defs/sci"},
+            "txKeyId": {"$ref": "#/$defs/identifier"},
+            "rxKeys": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "type": "object",
+                "required": ["sci", "keyId"],
+                "properties": {"sci": {"$ref": "#/$defs/sci"}, "keyId": {"$ref": "#/$defs/identifier"}},
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "prp": {
+          "type": "object",
+          "required": ["slaveA", "slaveB"],
+          "properties": {
+            "slaveA": {"$ref": "#/$defs/interfaceName"},
+            "slaveB": {"$ref": "#/$defs/interfaceName"}
+          },
+          "additionalProperties": false
+        },
+        "taprio": {
+          "type": "object",
+          "required": ["numTc", "map", "queues", "baseTimeNs", "cycleNs", "entries"],
+          "properties": {
+            "numTc": {"type": "integer", "minimum": 1, "maximum": 8},
+            "map": {"type": "array", "minItems": 16, "maxItems": 16, "items": {"type": "integer", "minimum": 0, "maximum": 7}},
+            "queues": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "required": ["count", "offset"],
+                "properties": {
+                  "count": {"type": "integer", "minimum": 1, "maximum": 16},
+                  "offset": {"type": "integer", "minimum": 0, "maximum": 15}
+                },
+                "additionalProperties": false
+              }
+            },
+            "baseTimeNs": {"type": "integer", "minimum": 0},
+            "cycleNs": {"type": "integer", "minimum": 1, "maximum": 1000000000},
+            "entries": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "required": ["gateMask", "intervalNs"],
+                "properties": {
+                  "gateMask": {"type": "integer", "minimum": 1, "maximum": 255},
+                  "intervalNs": {"type": "integer", "minimum": 1, "maximum": 1000000000}
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "gptp": {
+          "type": "object",
+          "required": ["role", "domain", "profile"],
+          "properties": {
+            "role": {"enum": ["grandmaster", "slave", "auto"]},
+            "domain": {"type": "integer", "minimum": 0, "maximum": 127},
+            "profile": {"const": "gptp"},
+            "transport": {"enum": ["l2", "udpv4"]},
+            "multicast": {
+              "description": "ieee-802.1as uses 01:80:C2:00:00:0E; forwardable uses 01:1B:19:00:00:00, a declared deviation for software bridges that do not forward link-local group addresses.",
+              "enum": ["ieee-802.1as", "forwardable"]
+            },
+            "neighborPropDelayThreshNs": {"type": "integer", "minimum": 1, "maximum": 1000000000}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "key": {
+      "type": "object",
+      "required": ["id", "purpose", "material"],
+      "properties": {
+        "id": {"$ref": "#/$defs/identifier"},
+        "purpose": {"enum": ["secoc", "macsec"]},
+        "material": {
+          "description": "Demonstration key material only; never a production secret.",
+          "type": "object",
+          "required": ["hex"],
+          "properties": {"hex": {"type": "string", "pattern": "^[0-9a-f]+$", "minLength": 2, "maxLength": 64}},
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

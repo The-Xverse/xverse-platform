@@ -1,0 +1,36 @@
+# taprio on vc eth-bb (4 tx queues), software mode (flags 0x0): installed and passing traffic; NO timing guarantee.
+$ docker exec xcv-vnet-test-e9513a-vc tc qdisc show dev eth-bb
+qdisc taprio 100: root refcnt 5 tc 2 map 0 0 0 0 0 1 1 1 0 0 0 0 0 0 0 0
+queues offset 0 count 2 offset 2 count 2
+clockid TAI	base-time 0 cycle-time 1000000 cycle-time-extension 0
+	index 0 cmd S gatemask 0x1 interval 800000
+	index 1 cmd S gatemask 0x2 interval 200000
+
+qdisc pfifo 0: parent 100:4 limit 1000p
+qdisc pfifo 0: parent 100:3 limit 1000p
+qdisc pfifo 0: parent 100:2 limit 1000p
+qdisc pfifo 0: parent 100:1 limit 1000p
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-vc tc -s qdisc show dev eth-bb
+qdisc taprio 100: root refcnt 5 tc 2 map 0 0 0 0 0 1 1 1 0 0 0 0 0 0 0 0
+queues offset 0 count 2 offset 2 count 2
+clockid TAI	base-time 0 cycle-time 1000000 cycle-time-extension 0
+	index 0 cmd S gatemask 0x1 interval 800000
+	index 1 cmd S gatemask 0x2 interval 200000
+
+ Sent 49798 bytes 665 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc pfifo 0: parent 100:4 limit 1000p
+ Sent 360 bytes 4 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc pfifo 0: parent 100:3 limit 1000p
+ Sent 1208 bytes 12 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc pfifo 0: parent 100:2 limit 1000p
+ Sent 450 bytes 7 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc pfifo 0: parent 100:1 limit 1000p
+ Sent 47780 bytes 642 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+[exit 0]
+ANALYSIS: {"installed": true, "worked": true, "timingGuarantee": false}

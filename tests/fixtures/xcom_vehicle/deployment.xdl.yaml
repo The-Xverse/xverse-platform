@@ -1,0 +1,214 @@
+apiVersion: xverse.io/xdl/v1alpha1
+kind: Deployment
+metadata:
+  namespace: org.xverse.examples
+  name: zonal-twin-local
+  version: 0.1.0
+  description: Container realization of the zonal twin fixture with vehicle-network bindings.
+  provenance:
+    source: xverse-platform/tests/fixtures/xcom_vehicle
+    revision: unknown
+    maturity: prototype
+    limitations:
+      - Synthetic fixture; demonstration keys only.
+extensions:
+  io.xverse.xcom.vehicle:
+    schemaVersion: "0.1"
+    target:
+      apiVersion: xverse.io/xdl/v1alpha1
+      kind: Deployment
+      namespace: org.xverse.examples
+      name: zonal-twin-local
+      version: 0.1.0
+    protocolRefs:
+      canFd: can-fd
+      someip: someip
+      ethernet: ethernet
+    canBuses:
+      - id: ch
+        network: chassis-can
+        interface: can_ch
+        fd: true
+        brs: true
+        nodes: [cz, fz, vc]
+        dbc:
+          path: chassis.dbc
+          sha256: 49d6daaace7c5d7db011c84b4b511ad934d690fb85068a1699464976b7bbed76
+    canFrames:
+      - route: brake-request
+        bus: ch
+        frame: BrakeRequest
+        e2e: {profile: P11, dataId: 272, dataIdMode: both, crcOffsetBits: 0, counterOffsetBits: 8, maxDeltaCounter: 1}
+      - route: radar-objects
+        bus: ch
+        frame: RadarObjects
+        e2e: {profile: P05, dataId: 512, offsetBits: 0, maxDeltaCounter: 2}
+        secoc: {profile: 1, dataId: 32, keyId: sk-radar}
+      - route: vehicle-speed
+        bus: ch
+        frame: VehicleSpeed
+        cycleMs: 25
+    someipServices:
+      - name: object-list
+        serviceId: 4660
+        instanceId: 1
+        majorVersion: 1
+        minorVersion: 0
+        provider: vc
+        unicast: {ipv4: 10.77.10.30, udpPort: 30509}
+        eventgroups:
+          - id: 1
+            events: [objects, status]
+            multicast: {ipv4: 239.77.10.1, udpPort: 30510}
+        events:
+          - route: object-list
+            name: objects
+            eventId: 32769
+            cycleMs: 50
+            payload:
+              lengthBytes: 40
+              signals:
+                - {name: ObjCount, startBit: 24, length: 8, byteOrder: intel, signed: false, factor: 1, offset: 0, min: 0, max: 255, unit: ""}
+                - {name: ObjX1, startBit: 39, length: 16, byteOrder: motorola, signed: true, factor: 0.01, offset: 0, min: -327.68, max: 327.67, unit: m}
+                - {name: ObjY1, startBit: 55, length: 16, byteOrder: motorola, signed: true, factor: 0.01, offset: 0, min: -327.68, max: 327.67, unit: m}
+            e2e: {profile: P05, dataId: 768, offsetBits: 64, maxDeltaCounter: 3}
+            secoc: {profile: 1, dataId: 33, keyId: sk-objects, freshnessValueBits: 32}
+          - route: null
+            name: status
+            eventId: 32770
+            payload: {opaqueBytes: 16}
+        methods:
+          - route: drive-mode
+            name: set-drive-mode
+            methodId: 1
+            e2e: {profile: P05, dataId: 769, offsetBits: 64, maxDeltaCounter: 1}
+    sd:
+      multicastIpv4: 224.244.224.245
+      port: 30490
+      initialDelayMinMs: 10
+      initialDelayMaxMs: 50
+      repetitionBaseDelayMs: 30
+      repetitionMax: 3
+      cyclicOfferDelayMs: 1000
+      ttlSeconds: 3
+      requestResponseDelayMs: 10
+    nodes:
+      - {id: fz, kind: zephyr-ecu, ipv4: [10.77.10.10/24, 10.77.30.10/24], vlans: [10]}
+      - {id: vc, kind: hpc, ipv4: [10.77.10.30/24, 10.77.20.30/24, 10.77.30.30/24], vlans: [10, 20]}
+      - {id: cz, kind: linux-ecu, ipv4: [10.77.20.40/24], vlans: [20]}
+      - {id: hub, kind: switch, ipv4: [], vlans: [10, 20, 99]}
+    ethernet:
+      bridges:
+        - {id: bb, node: hub, name: br-bb, vlanFiltering: true, forwardPtp: true}
+        - {id: lan-a, node: hub, name: br-a}
+        - {id: lan-b, node: hub, name: br-b}
+      links:
+        # Front zone: backbone port (VLAN 10) and PRP over LAN A/B.
+        - id: fz-bb
+          link: fz-backbone
+          node: fz
+          interface: eth-bb
+          attachment: {kind: veth, peer: h-fz-bb, peerNode: hub, bridge: bb, portVlans: [{id: 10}]}
+        - {id: fz-v10, link: fz-backbone, node: fz, interface: eth-bb, vlan: {id: 10, pcp: 3}, ipv4: 10.77.10.10/24}
+        - {id: fz-a, link: lan-a-seg, node: fz, interface: eth-a, attachment: {kind: veth, peer: h-fz-a, peerNode: hub, bridge: lan-a}}
+        - {id: fz-b, link: lan-b-seg, node: fz, interface: eth-b, attachment: {kind: veth, peer: h-fz-b, peerNode: hub, bridge: lan-b}}
+        - {id: fz-prp, link: lan-a-seg, node: fz, interface: prp0, prp: {slaveA: eth-a, slaveB: eth-b}, ipv4: 10.77.30.10/24}
+        # Vehicle-control HPC: trunk (VLAN 10, 20, native 99 for gPTP), taprio, gPTP grandmaster.
+        - id: vc-bb
+          link: vc-backbone
+          node: vc
+          interface: eth-bb
+          attachment:
+            kind: veth
+            peer: h-vc-bb
+            peerNode: hub
+            bridge: bb
+            txQueues: 4
+            portVlans: [{id: 10}, {id: 20}, {id: 99, pvid: true, untagged: true}]
+          taprio:
+            numTc: 2
+            map: [0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0]
+            queues: [{count: 2, offset: 0}, {count: 2, offset: 2}]
+            baseTimeNs: 0
+            cycleNs: 1000000
+            entries: [{gateMask: 1, intervalNs: 800000}, {gateMask: 2, intervalNs: 200000}]
+          gptp: {role: grandmaster, domain: 0, profile: gptp, transport: l2, multicast: ieee-802.1as, neighborPropDelayThreshNs: 10000000}
+        - {id: vc-v10, link: vc-backbone, node: vc, interface: eth-bb, vlan: {id: 10, pcp: 3}, ipv4: 10.77.10.30/24}
+        - id: vc-v20
+          link: vc-backbone
+          node: vc
+          interface: eth-bb
+          vlan: {id: 20, pcp: 5}
+          macsec: {name: ms20, sci: "0000000000001e30", txKeyId: mk-vc, rxKeys: [{sci: "0000000000001e40", keyId: mk-cz}]}
+          ipv4: 10.77.20.30/24
+        - {id: vc-a, link: lan-a-seg, node: vc, interface: eth-a, attachment: {kind: veth, peer: h-vc-a, peerNode: hub, bridge: lan-a}}
+        - {id: vc-b, link: lan-b-seg, node: vc, interface: eth-b, attachment: {kind: veth, peer: h-vc-b, peerNode: hub, bridge: lan-b}}
+        - {id: vc-prp, link: lan-a-seg, node: vc, interface: prp0, prp: {slaveA: eth-a, slaveB: eth-b}, ipv4: 10.77.30.30/24}
+        # Chassis zone: VLAN 20 with MACsec, native 99 for gPTP slave.
+        - id: cz-bb
+          link: cz-backbone
+          node: cz
+          interface: eth-bb
+          attachment: {kind: veth, peer: h-cz-bb, peerNode: hub, bridge: bb, portVlans: [{id: 20}, {id: 99, pvid: true, untagged: true}]}
+          gptp: {role: slave, domain: 0, profile: gptp, transport: l2, multicast: ieee-802.1as, neighborPropDelayThreshNs: 10000000}
+        - id: cz-v20
+          link: cz-backbone
+          node: cz
+          interface: eth-bb
+          vlan: {id: 20, pcp: 5}
+          macsec: {name: ms20, sci: "0000000000001e40", txKeyId: mk-cz, rxKeys: [{sci: "0000000000001e30", keyId: mk-vc}]}
+          ipv4: 10.77.20.40/24
+    keys:
+      - {id: mk-vc, purpose: macsec, material: {hex: 000102030405060708090a0b0c0d0e0f}}
+      - {id: mk-cz, purpose: macsec, material: {hex: 0f0e0d0c0b0a09080706050403020100}}
+      - {id: sk-radar, purpose: secoc, material: {hex: 2b7e151628aed2a6abf7158809cf4f3c}}
+      - {id: sk-objects, purpose: secoc, material: {hex: 603deb1015ca71be2b73aef0857d7781}}
+spec:
+  systemRef:
+    apiVersion: xverse.io/xdl/v1alpha1
+    kind: System
+    namespace: org.xverse.examples
+    name: zonal-twin
+  targets:
+    - id: housing
+      targetClass: container
+      capabilities: [net-admin, socketcan, ethernet]
+      lifecycle: &lifecycle
+        prepare: housing container created from a pinned image
+        ready: node-up reports every declared device present
+        start: ECU process started after node-up
+        stop: node-down removes labelled devices
+        failure: report the missing prerequisite and stop
+        ownership: housing entrypoint
+  bindings:
+    - id: vc-binding
+      logicalRef:
+        apiVersion: xverse.io/xdl/v1alpha1
+        kind: System
+        namespace: org.xverse.examples
+        name: zonal-twin
+        element: vc
+      realizationClass: virtual
+      targetId: housing
+      lifecycle: *lifecycle
+  networkBindings:
+    - id: chassis-can-binding
+      logicalNetworkRef: {apiVersion: xverse.io/xdl/v1alpha1, kind: System, namespace: org.xverse.examples, name: zonal-twin, element: chassis-can}
+      profileRef: {apiVersion: xverse.io/xdl/v1alpha1, kind: Profile, namespace: org.xverse.examples, name: xcom-vehicle}
+      limitations: [vxcan pairs gatewayed by can-gw; no bit timing]
+    - id: backbone-binding
+      logicalNetworkRef: {apiVersion: xverse.io/xdl/v1alpha1, kind: System, namespace: org.xverse.examples, name: zonal-twin, element: backbone}
+      profileRef: {apiVersion: xverse.io/xdl/v1alpha1, kind: Profile, namespace: org.xverse.examples, name: xcom-vehicle}
+      limitations: [Linux bridge is not time-aware; software taprio and timestamps]
+    - id: lan-a-binding
+      logicalNetworkRef: {apiVersion: xverse.io/xdl/v1alpha1, kind: System, namespace: org.xverse.examples, name: zonal-twin, element: lan-a}
+      profileRef: {apiVersion: xverse.io/xdl/v1alpha1, kind: Profile, namespace: org.xverse.examples, name: xcom-vehicle}
+      limitations: [PRP via the Linux hsr module]
+    - id: lan-b-binding
+      logicalNetworkRef: {apiVersion: xverse.io/xdl/v1alpha1, kind: System, namespace: org.xverse.examples, name: zonal-twin, element: lan-b}
+      profileRef: {apiVersion: xverse.io/xdl/v1alpha1, kind: Profile, namespace: org.xverse.examples, name: xcom-vehicle}
+      limitations: [PRP via the Linux hsr module]
+  readiness:
+    requiredConditions:
+      - every declared device is present in its node namespace
+    failurePolicy: collect-all
