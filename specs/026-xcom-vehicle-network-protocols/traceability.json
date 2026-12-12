@@ -1,0 +1,215 @@
+{
+  "feature": "026-xcom-vehicle-network-protocols",
+  "state": "CANDIDATE - pending author acceptance (T052)",
+  "frozenChangeSet": "specs/026-xcom-vehicle-network-protocols/evidence/t051/10-hashes.txt",
+  "requirements": [
+    {
+      "id": "FR-001",
+      "code": [
+        "CMakeLists.txt",
+        "src/xverse/xcom_vehicle/CMakeLists.txt"
+      ],
+      "tests": [],
+      "evidence": [
+        "specs/026-xcom-vehicle-network-protocols/evidence/t051/10-hashes.txt",
+        "specs/026-xcom-vehicle-network-protocols/evidence/slice-c/20-xcom-admission.txt"
+      ]
+    },
+    {
+      "id": "FR-002",
+      "code": [
+        "src/xverse/xcom_vehicle/src/codec/"
+      ],
+      "tests": [
+        "src/xverse/xcom_vehicle/cmake/check_freestanding.cmake"
+      ],
+      "evidence": [
+        "specs/026-xcom-vehicle-network-protocols/evidence/slice-a/freestanding-check.log"
+      ]
+    },
+    {
+      "id": "FR-003",
+      "code": [
+        "src/xverse/xcom_vehicle/src/codec/crc.cpp"
+      ],
+      "tests": [
+        "src/xverse/xcom_vehicle/tests/codec_crc_test.cpp"
+      ],
+      "evidence": [
+        "specs/026-xcom-vehicle-network-protocols/evidence/slice-a/vectors.md"
+      ]
+    },
+    {
+      "id": "FR-004",
+      "code": [
+        "src/xverse/xcom_vehicle/src/codec/e2e_p05.cpp",
+        "src/xverse/xcom_vehicle/src/codec/e2e_p11.cpp"
+      ],
+      "tests": [
+        "src/xverse/xcom_vehicle/tests/codec_e2e_p05_test.cpp",
+        "src/xverse/xcom_vehicle/tests/codec_e2e_p11_test.cpp"
+      ],
+      "evidence": [
+        "specs/026-xcom-vehicle-network-protocols/evidence/slice-a/vectors.md",
+        "specs/026-xcom-vehicle-network-protocols/evidence/rf005/21-zephyr-run.log"
+      ]
+    },
+    {
+      "id": "FR-005",
+      "code": [
+        "src/xverse/xcom_vehicle/src/codec/someip.cpp"
+      ],
+      "tests": [
+        "src/xverse/xcom_vehicle/tests/codec_someip_test.cpp"
+      ],
+      "evidence": [
+        "specs/026-xcom-vehicle-network-protocols/evidence/consumer/README.md"
+      ]
+    },
+    {
+      "id": "FR-006",
+      "code": [
+        "src/xverse/xcom_vehicle/src/codec/someip_sd.cpp",
+        "src/xverse/xcom_vehicle/src/stack/sd_common.cpp"
+      ],
+      "tests": [
+        "src/xverse/xcom_vehicle/tests/codec_someip_sd_test.cpp",
+        "src/xverse/xcom_vehicle/tests/stack_sd_test.cpp"
+      ],
+      "evidence": [
+        "specs/026-xcom-vehicle-network-protocols/evidence/consumer/README.md"
+      ]
+    },
+    {
+      "id": "FR-007",
+      "code": [
+        "src/xverse/xcom_vehicle/src/codec/secoc.cpp",
+        "src/xverse/xcom_vehicle/src/codec/cmac.cpp",
+        "src/xverse/xcom_vehicle/src/codec/aes128.cpp"
+      ],
+      "tests": [
+        "src/xverse/xcom_vehicle/tests/codec_secoc_test.cpp",
+        "src/xverse/xcom_vehicle/tests/codec_crypto_test.cpp"
+      ],
+      "evidence": [
+        "specs/026-xcom-vehicle-network-protocols/evidence/slice-a/vectors.md"
+      ]
+    },
+    {
+      "id": "FR-008",
+      "code": [
+        "src/xverse/xcom_vehicle/src/codec/canfd.cpp",
+        "src/xverse_xdl/xcom_vehicle_dbc.py",
+        "src/xverse/xcom_vehicle/src/posix/socketcan_port.cpp"
+      ],
+      "tests": [
+        "src/xverse/xcom_vehicle/tests/codec_canfd_test.cpp",
+        "src/xverse/xcom_vehicle/tests/posix/posix_socketcan_test.cpp"
+      ],
+      "evidence": [
+        "specs/026-xcom-vehicle-network-protocols/evidence/rf005/12-posix-container-vcan.log"
+      ]
+    },
+    {
+      "id": "FR-009",
+      "code": [
+        "src/xverse/xcom_vehicle/src/providers/someip_provider.cpp",
+        "src/xverse/xcom_vehicle/src/providers/socketcan_fd_provider.cpp"
+      ],
+      "tests": [
+        "src/xverse/xcom_vehicle/tests/providers/providers_contract_suite_tests.cpp",
+        "src/xverse/xcom_vehicle/tests/providers/providers_someip_live_tests.cpp",
+        "src/xverse/xcom_vehicle/tests/providers/providers_canfd_live_tests.cpp"
+      ],
+      "evidence": [
+        "specs/026-xcom-vehicle-network-protocols/evidence/rf005/32-providers-container-vcan.log"
+      ]
+    },
+    {
+      "id": "FR-010",
+      "code": [
+        "tools/xcom_vehicle/xcom_vehicle_vnet.py"
+      ],
+      "tests": [
+        "tools/xcom_vehicle/test_xcom_vehicle_vnet.py"
+      ],
+      "evidence": [
+        "specs/026-xcom-vehicle-network-protocols/evidence/consumer/README.md"
+      ]
+    },
+    {
+      "id": "FR-011",
+      "code": [
+        "src/xverse/xcom_vehicle/src/stack/protected_pdu.cpp"
+      ],
+      "tests": [
+        "src/xverse/xcom_vehicle/tests/stack_protected_pdu_test.cpp"
+      ],
+      "evidence": [
+        "specs/026-xcom-vehicle-network-protocols/evidence/consumer/README.md"
+      ]
+    },
+    {
+      "id": "FR-012",
+      "code": [
+        "xdl/profiles/xcom-vehicle-v0.1.schema.json",
+        "src/xverse_xdl/xcom_vehicle_plan.py",
+        "src/xverse_xdl/xcom_vehicle_schema.py"
+      ],
+      "tests": [
+        "tests/test_xcom_vehicle_plan.py",
+        "tests/fixtures/xcom_vehicle/failures/cases.json"
+      ],
+      "evidence": [
+        "specs/026-xcom-vehicle-network-protocols/evidence/t051/03-python.log"
+      ]
+    },
+    {
+      "id": "SC-001",
+      "code": [],
+      "tests": [
+        "src/xverse/xcom_vehicle/tests/codec_e2e_p05_test.cpp",
+        "src/xverse/xcom_vehicle/tests/codec_e2e_p11_test.cpp",
+        "src/xverse/xcom_vehicle/tests/codec_crypto_test.cpp"
+      ],
+      "evidence": [
+        "specs/026-xcom-vehicle-network-protocols/evidence/slice-a/vectors.md"
+      ]
+    },
+    {
+      "id": "SC-002",
+      "code": [],
+      "tests": [],
+      "evidence": [
+        "specs/026-xcom-vehicle-network-protocols/evidence/consumer/README.md"
+      ]
+    },
+    {
+      "id": "SC-003",
+      "code": [],
+      "tests": [],
+      "evidence": [
+        "specs/026-xcom-vehicle-network-protocols/evidence/consumer/README.md"
+      ]
+    },
+    {
+      "id": "SC-004",
+      "code": [
+        "src/xverse/xcom_vehicle/tests/zephyr/CMakeLists.txt"
+      ],
+      "tests": [],
+      "evidence": [
+        "specs/026-xcom-vehicle-network-protocols/evidence/rf005/20-zephyr-build.log",
+        "specs/026-xcom-vehicle-network-protocols/evidence/rf005/21-zephyr-run.log"
+      ]
+    },
+    {
+      "id": "SC-005",
+      "code": [],
+      "tests": [],
+      "evidence": [
+        "specs/026-xcom-vehicle-network-protocols/evidence/consumer/README.md"
+      ]
+    }
+  ]
+}

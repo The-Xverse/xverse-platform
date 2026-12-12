@@ -1,0 +1,282 @@
+$ docker exec xcv-vnet-test-e9513a-hub python3 /xcv/tool/xcom_vehicle_vnet.py status --hub --table /xcv/table/binding-table.json
+{
+  "bridgeVlans": [
+    {
+      "ifname": "br-bb",
+      "vlans": [
+        {
+          "flags": [
+            "PVID",
+            "Egress Untagged"
+          ],
+          "vlan": 1
+        }
+      ]
+    },
+    {
+      "ifname": "br-a",
+      "vlans": [
+        {
+          "flags": [
+            "PVID",
+            "Egress Untagged"
+          ],
+          "vlan": 1
+        }
+      ]
+    },
+    {
+      "ifname": "br-b",
+      "vlans": [
+        {
+          "flags": [
+            "PVID",
+            "Egress Untagged"
+          ],
+          "vlan": 1
+        }
+      ]
+    },
+    {
+      "ifname": "h-fz-a",
+      "vlans": [
+        {
+          "flags": [
+            "PVID",
+            "Egress Untagged"
+          ],
+          "vlan": 1
+        }
+      ]
+    },
+    {
+      "ifname": "h-fz-b",
+      "vlans": [
+        {
+          "flags": [
+            "PVID",
+            "Egress Untagged"
+          ],
+          "vlan": 1
+        }
+      ]
+    },
+    {
+      "ifname": "h-fz-bb",
+      "vlans": [
+        {
+          "vlan": 10
+        }
+      ]
+    },
+    {
+      "ifname": "h-vc-a",
+      "vlans": [
+        {
+          "flags": [
+            "PVID",
+            "Egress Untagged"
+          ],
+          "vlan": 1
+        }
+      ]
+    },
+    {
+      "ifname": "h-vc-b",
+      "vlans": [
+        {
+          "flags": [
+            "PVID",
+            "Egress Untagged"
+          ],
+          "vlan": 1
+        }
+      ]
+    },
+    {
+      "ifname": "h-vc-bb",
+      "vlans": [
+        {
+          "vlan": 10
+        },
+        {
+          "vlan": 20
+        },
+        {
+          "flags": [
+            "PVID",
+            "Egress Untagged"
+          ],
+          "vlan": 99
+        }
+      ]
+    },
+    {
+      "ifname": "h-cz-bb",
+      "vlans": [
+        {
+          "vlan": 20
+        },
+        {
+          "flags": [
+            "PVID",
+            "Egress Untagged"
+          ],
+          "vlan": 99
+        }
+      ]
+    }
+  ],
+  "bridges": [
+    {
+      "device": "br-bb",
+      "labelled": true,
+      "present": true
+    },
+    {
+      "device": "br-a",
+      "labelled": true,
+      "present": true
+    },
+    {
+      "device": "br-b",
+      "labelled": true,
+      "present": true
+    }
+  ],
+  "cangw": [
+    {
+      "installed": true,
+      "rule": "-s vx-ch-cz -d vx-ch-fz -e"
+    },
+    {
+      "installed": true,
+      "rule": "-s vx-ch-cz -d vx-ch-fz -X -e"
+    },
+    {
+      "installed": true,
+      "rule": "-s vx-ch-cz -d vx-ch-vc -e"
+    },
+    {
+      "installed": true,
+      "rule": "-s vx-ch-cz -d vx-ch-vc -X -e"
+    },
+    {
+      "installed": true,
+      "rule": "-s vx-ch-fz -d vx-ch-cz -e"
+    },
+    {
+      "installed": true,
+      "rule": "-s vx-ch-fz -d vx-ch-cz -X -e"
+    },
+    {
+      "installed": true,
+      "rule": "-s vx-ch-fz -d vx-ch-vc -e"
+    },
+    {
+      "installed": true,
+      "rule": "-s vx-ch-fz -d vx-ch-vc -X -e"
+    },
+    {
+      "installed": true,
+      "rule": "-s vx-ch-vc -d vx-ch-cz -e"
+    },
+    {
+      "installed": true,
+      "rule": "-s vx-ch-vc -d vx-ch-cz -X -e"
+    },
+    {
+      "installed": true,
+      "rule": "-s vx-ch-vc -d vx-ch-fz -e"
+    },
+    {
+      "installed": true,
+      "rule": "-s vx-ch-vc -d vx-ch-fz -X -e"
+    }
+  ],
+  "node": "hub",
+  "ports": [
+    {
+      "from": "cz:eth-bb",
+      "labelled": true,
+      "master": "br-bb",
+      "port": "h-cz-bb",
+      "present": true,
+      "up": true
+    },
+    {
+      "from": "fz:eth-a",
+      "labelled": true,
+      "master": "br-a",
+      "port": "h-fz-a",
+      "present": true,
+      "up": true
+    },
+    {
+      "from": "fz:eth-b",
+      "labelled": true,
+      "master": "br-b",
+      "port": "h-fz-b",
+      "present": true,
+      "up": true
+    },
+    {
+      "from": "fz:eth-bb",
+      "labelled": true,
+      "master": "br-bb",
+      "port": "h-fz-bb",
+      "present": true,
+      "up": true
+    },
+    {
+      "from": "vc:eth-a",
+      "labelled": true,
+      "master": "br-a",
+      "port": "h-vc-a",
+      "present": true,
+      "up": true
+    },
+    {
+      "from": "vc:eth-b",
+      "labelled": true,
+      "master": "br-b",
+      "port": "h-vc-b",
+      "present": true,
+      "up": true
+    },
+    {
+      "from": "vc:eth-bb",
+      "labelled": true,
+      "master": "br-bb",
+      "port": "h-vc-bb",
+      "present": true,
+      "up": true
+    },
+    {
+      "from": "cz:can_ch",
+      "labelled": true,
+      "master": null,
+      "port": "vx-ch-cz",
+      "present": true,
+      "up": true
+    },
+    {
+      "from": "fz:can_ch",
+      "labelled": true,
+      "master": null,
+      "port": "vx-ch-fz",
+      "present": true,
+      "up": true
+    },
+    {
+      "from": "vc:can_ch",
+      "labelled": true,
+      "master": null,
+      "port": "vx-ch-vc",
+      "present": true,
+      "up": true
+    }
+  ],
+  "role": "hub"
+}
+[exit 0]

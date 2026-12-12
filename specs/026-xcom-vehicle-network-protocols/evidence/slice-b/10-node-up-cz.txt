@@ -1,0 +1,20 @@
+$ docker exec xcv-vnet-test-e9513a-cz python3 /xcv/tool/xcom_vehicle_vnet.py node-up --node cz --table /xcv/table/binding-table.json
++ ip link add can_ch type vxcan peer name vx-ch-cz netns 1
++ ip link set dev can_ch alias xcv:cz:vxcan:ch
++ ip link set dev can_ch mtu 72
++ ip link set dev can_ch up
++ ip link add eth-bb type veth peer name h-cz-bb netns 1
++ ip link set dev eth-bb alias xcv:cz:veth:cz-bb
++ ip link set dev eth-bb up
++ ip link add link eth-bb name eth-bb.20 type vlan id 20 egress-qos-map 0:5 1:5 2:5 3:5 4:5 5:5 6:5 7:5
++ ip link set dev eth-bb.20 alias xcv:cz:vlan:cz-v20
++ ip link set dev eth-bb.20 up
++ ip link add link eth-bb.20 name ms20 type macsec sci 0000000000001e40 cipher gcm-aes-128 encrypt on
++ ip link set dev ms20 alias xcv:cz:macsec:cz-v20
++ ip macsec add ms20 tx sa 0 pn 1 on key b3fb31699749695cf99193962d830d90 0f0e0d0c0b0a09080706050403020100
++ ip macsec add ms20 rx sci 0000000000001e30 on
++ ip macsec add ms20 rx sci 0000000000001e30 sa 0 pn 1 on key cd3664e336874e704824bd5a442861d5 000102030405060708090a0b0c0d0e0f
++ ip link set dev ms20 up
++ ip addr replace 10.77.20.40/24 dev ms20
++ ptp4l -f /run/xcom-vehicle-vnet/ptp4l-cz.cfg -i eth-bb -S -m -q  > /run/xcom-vehicle-vnet/ptp4l-cz.log
+[exit 0]

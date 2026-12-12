@@ -1,0 +1,351 @@
+$ cmake -S . -B <scratch>/ev-root -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON   (X-COM prefix env per docs/engineering/xcom/build-environment.md; toolchains/xcom-prefix-026, T025 GTest prefix)
+-- Configuring done
+-- Generating done
+-- Build files have been written to: <scratch>/ev-root
+exit=0
+$ ninja -C <scratch>/ev-root xverse_xcom_vehicle_providers_{binding,someip_live,contract_suite,canfd_live}_tests
+[13/41] Linking CXX static library src/xverse/xcom_vehicle/libxverse_xcom_vehicle_codec.a
+[18/41] Linking CXX static library src/xverse/xcom_vehicle/libxverse_xcom_vehicle_stack.a
+[19/41] Linking CXX static library src/xverse/xcom_vehicle/libxverse_xcom_vehicle_posix.a
+[24/41] Linking CXX static library src/xverse/xcom/libxverse_xcom_core_types.a
+[27/41] Linking CXX static library src/xverse/xcom/libxverse_xcom_endpoint_route_lifecycle.a
+[28/41] Linking CXX static library src/xverse/xcom/libxverse_xcom_observation.a
+[31/41] Linking CXX static library src/xverse/xcom/libxverse_xcom_provider_loopback.a
+[33/41] Linking CXX static library src/xverse/xcom_vehicle/src/providers/libxverse_xcom_vehicle_providers.a
+[36/41] Linking CXX executable src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_binding_tests
+[38/41] Linking CXX executable src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_canfd_live_tests
+[39/41] Linking CXX executable src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_contract_suite_tests
+[41/41] Linking CXX executable src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_someip_live_tests
+exit=0
+$ ctest --test-dir <scratch>/ev-root -L xcom-vehicle-providers --output-on-failure -V
+Internal ctest changing into directory: <scratch>/ev-root
+UpdateCTestConfiguration  from :<scratch>/ev-root/DartConfiguration.tcl
+Parse Config file:<scratch>/ev-root/DartConfiguration.tcl
+UpdateCTestConfiguration  from :<scratch>/ev-root/DartConfiguration.tcl
+Parse Config file:<scratch>/ev-root/DartConfiguration.tcl
+Test project <scratch>/ev-root
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 91
+      Start  91: xcom_vehicle.providers.XcvProviderContractSuite.SocketCanFdProviderPassesReusedSuite
+
+91: Test command: <scratch>/ev-root/src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_contract_suite_tests "--gtest_filter=XcvProviderContractSuite.SocketCanFdProviderPassesReusedSuite" "--gtest_also_run_disabled_tests"
+91: Test timeout computed to be: 1500
+91: Running main() from ./googletest/src/gtest_main.cc
+91: Note: Google Test filter = XcvProviderContractSuite.SocketCanFdProviderPassesReusedSuite
+91: [==========] Running 1 test from 1 test suite.
+91: [----------] Global test environment set-up.
+91: [----------] 1 test from XcvProviderContractSuite
+91: [ RUN      ] XcvProviderContractSuite.SocketCanFdProviderPassesReusedSuite
+91: /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/worktrees/platform-026/src/xverse/xcom_vehicle/tests/providers/providers_contract_suite_tests.cpp:85: Skipped
+91: CAN interface vcan0 not present (run inside the vcan container)
+91: [  SKIPPED ] XcvProviderContractSuite.SocketCanFdProviderPassesReusedSuite (0 ms)
+91: [----------] 1 test from XcvProviderContractSuite (0 ms total)
+91: 
+91: [----------] Global test environment tear-down
+91: [==========] 1 test from 1 test suite ran. (0 ms total)
+91: [  PASSED  ] 0 tests.
+91: [  SKIPPED ] 1 test, listed below:
+91: [  SKIPPED ] XcvProviderContractSuite.SocketCanFdProviderPassesReusedSuite
+ 1/15 Test  #91: xcom_vehicle.providers.XcvProviderContractSuite.SocketCanFdProviderPassesReusedSuite ............***Skipped   0.00 sec
+test 92
+      Start  92: xcom_vehicle.providers.XcvProviderContractSuite.SomeIpProviderPassesReusedSuite
+
+92: Test command: <scratch>/ev-root/src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_contract_suite_tests "--gtest_filter=XcvProviderContractSuite.SomeIpProviderPassesReusedSuite" "--gtest_also_run_disabled_tests"
+92: Test timeout computed to be: 1500
+92: Running main() from ./googletest/src/gtest_main.cc
+92: Note: Google Test filter = XcvProviderContractSuite.SomeIpProviderPassesReusedSuite
+92: [==========] Running 1 test from 1 test suite.
+92: [----------] Global test environment set-up.
+92: [----------] 1 test from XcvProviderContractSuite
+92: [ RUN      ] XcvProviderContractSuite.SomeIpProviderPassesReusedSuite
+92:   P-01 PASS descriptor identity, compatibility, and instance identity
+92:   P-02 PASS explicit provider registration
+92:   P-03 PASS duplicate registration rejected
+92:   P-04 PASS unsupported contract version rejected before dispatch
+92:   P-05 PASS prepare and activate the exact route
+92:   P-06 PASS first accepted item
+92:   P-07 PASS saturation rejects the new item without dropping earlier items
+92:   P-08 PASS bounded active route state
+92:   P-09 PASS bounded reconcile reporting
+92:   P-10 PASS FIFO receive returns the exact earlier item
+92:   P-11 PASS empty route reported explicitly
+92:   P-12 PASS drain
+92:   P-13 PASS close an empty drained route
+92: [       OK ] XcvProviderContractSuite.SomeIpProviderPassesReusedSuite (2 ms)
+92: [----------] 1 test from XcvProviderContractSuite (2 ms total)
+92: 
+92: [----------] Global test environment tear-down
+92: [==========] 1 test from 1 test suite ran. (2 ms total)
+92: [  PASSED  ] 1 test.
+ 2/15 Test  #92: xcom_vehicle.providers.XcvProviderContractSuite.SomeIpProviderPassesReusedSuite .................   Passed    0.01 sec
+test 93
+      Start  93: xcom_vehicle.providers.XcvProviderBinding.DescriptorClaimsBeyondImplementationAreIncompatible
+
+93: Test command: <scratch>/ev-root/src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_binding_tests "--gtest_filter=XcvProviderBinding.DescriptorClaimsBeyondImplementationAreIncompatible" "--gtest_also_run_disabled_tests"
+93: Test timeout computed to be: 1500
+93: Running main() from ./googletest/src/gtest_main.cc
+93: Note: Google Test filter = XcvProviderBinding.DescriptorClaimsBeyondImplementationAreIncompatible
+93: [==========] Running 1 test from 1 test suite.
+93: [----------] Global test environment set-up.
+93: [----------] 1 test from XcvProviderBinding
+93: [ RUN      ] XcvProviderBinding.DescriptorClaimsBeyondImplementationAreIncompatible
+93: [       OK ] XcvProviderBinding.DescriptorClaimsBeyondImplementationAreIncompatible (0 ms)
+93: [----------] 1 test from XcvProviderBinding (0 ms total)
+93: 
+93: [----------] Global test environment tear-down
+93: [==========] 1 test from 1 test suite ran. (0 ms total)
+93: [  PASSED  ] 1 test.
+ 3/15 Test  #93: xcom_vehicle.providers.XcvProviderBinding.DescriptorClaimsBeyondImplementationAreIncompatible ...   Passed    0.00 sec
+test 94
+      Start  94: xcom_vehicle.providers.XcvProviderBinding.CanInvalidBindingsFailBeforeSockets
+
+94: Test command: <scratch>/ev-root/src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_binding_tests "--gtest_filter=XcvProviderBinding.CanInvalidBindingsFailBeforeSockets" "--gtest_also_run_disabled_tests"
+94: Test timeout computed to be: 1500
+94: Running main() from ./googletest/src/gtest_main.cc
+94: Note: Google Test filter = XcvProviderBinding.CanInvalidBindingsFailBeforeSockets
+94: [==========] Running 1 test from 1 test suite.
+94: [----------] Global test environment set-up.
+94: [----------] 1 test from XcvProviderBinding
+94: [ RUN      ] XcvProviderBinding.CanInvalidBindingsFailBeforeSockets
+94: [       OK ] XcvProviderBinding.CanInvalidBindingsFailBeforeSockets (1 ms)
+94: [----------] 1 test from XcvProviderBinding (1 ms total)
+94: 
+94: [----------] Global test environment tear-down
+94: [==========] 1 test from 1 test suite ran. (1 ms total)
+94: [  PASSED  ] 1 test.
+ 4/15 Test  #94: xcom_vehicle.providers.XcvProviderBinding.CanInvalidBindingsFailBeforeSockets ...................   Passed    0.00 sec
+test 95
+      Start  95: xcom_vehicle.providers.XcvProviderBinding.SomeIpInvalidBindingsFailBeforeSockets
+
+95: Test command: <scratch>/ev-root/src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_binding_tests "--gtest_filter=XcvProviderBinding.SomeIpInvalidBindingsFailBeforeSockets" "--gtest_also_run_disabled_tests"
+95: Test timeout computed to be: 1500
+95: Running main() from ./googletest/src/gtest_main.cc
+95: Note: Google Test filter = XcvProviderBinding.SomeIpInvalidBindingsFailBeforeSockets
+95: [==========] Running 1 test from 1 test suite.
+95: [----------] Global test environment set-up.
+95: [----------] 1 test from XcvProviderBinding
+95: [ RUN      ] XcvProviderBinding.SomeIpInvalidBindingsFailBeforeSockets
+95: [       OK ] XcvProviderBinding.SomeIpInvalidBindingsFailBeforeSockets (1 ms)
+95: [----------] 1 test from XcvProviderBinding (1 ms total)
+95: 
+95: [----------] Global test environment tear-down
+95: [==========] 1 test from 1 test suite ran. (1 ms total)
+95: [  PASSED  ] 1 test.
+ 5/15 Test  #95: xcom_vehicle.providers.XcvProviderBinding.SomeIpInvalidBindingsFailBeforeSockets ................   Passed    0.00 sec
+test 96
+      Start  96: xcom_vehicle.providers.XcvProviderBinding.MethodInteractionsAreNotBound
+
+96: Test command: <scratch>/ev-root/src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_binding_tests "--gtest_filter=XcvProviderBinding.MethodInteractionsAreNotBound" "--gtest_also_run_disabled_tests"
+96: Test timeout computed to be: 1500
+96: Running main() from ./googletest/src/gtest_main.cc
+96: Note: Google Test filter = XcvProviderBinding.MethodInteractionsAreNotBound
+96: [==========] Running 1 test from 1 test suite.
+96: [----------] Global test environment set-up.
+96: [----------] 1 test from XcvProviderBinding
+96: [ RUN      ] XcvProviderBinding.MethodInteractionsAreNotBound
+96: [       OK ] XcvProviderBinding.MethodInteractionsAreNotBound (0 ms)
+96: [----------] 1 test from XcvProviderBinding (0 ms total)
+96: 
+96: [----------] Global test environment tear-down
+96: [==========] 1 test from 1 test suite ran. (0 ms total)
+96: [  PASSED  ] 1 test.
+ 6/15 Test  #96: xcom_vehicle.providers.XcvProviderBinding.MethodInteractionsAreNotBound .........................   Passed    0.00 sec
+test 97
+      Start  97: xcom_vehicle.providers.XcvProviderBinding.ItemPayloadMustMatchAuthenticLength
+
+97: Test command: <scratch>/ev-root/src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_binding_tests "--gtest_filter=XcvProviderBinding.ItemPayloadMustMatchAuthenticLength" "--gtest_also_run_disabled_tests"
+97: Test timeout computed to be: 1500
+97: Running main() from ./googletest/src/gtest_main.cc
+97: Note: Google Test filter = XcvProviderBinding.ItemPayloadMustMatchAuthenticLength
+97: [==========] Running 1 test from 1 test suite.
+97: [----------] Global test environment set-up.
+97: [----------] 1 test from XcvProviderBinding
+97: [ RUN      ] XcvProviderBinding.ItemPayloadMustMatchAuthenticLength
+97: [       OK ] XcvProviderBinding.ItemPayloadMustMatchAuthenticLength (1 ms)
+97: [----------] 1 test from XcvProviderBinding (1 ms total)
+97: 
+97: [----------] Global test environment tear-down
+97: [==========] 1 test from 1 test suite ran. (1 ms total)
+97: [  PASSED  ] 1 test.
+ 7/15 Test  #97: xcom_vehicle.providers.XcvProviderBinding.ItemPayloadMustMatchAuthenticLength ...................   Passed    0.00 sec
+test 98
+      Start  98: xcom_vehicle.providers.XcvProviderBinding.HeaderInclusiveE2EScopeIsRejected
+
+98: Test command: <scratch>/ev-root/src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_binding_tests "--gtest_filter=XcvProviderBinding.HeaderInclusiveE2EScopeIsRejected" "--gtest_also_run_disabled_tests"
+98: Test timeout computed to be: 1500
+98: Running main() from ./googletest/src/gtest_main.cc
+98: Note: Google Test filter = XcvProviderBinding.HeaderInclusiveE2EScopeIsRejected
+98: [==========] Running 1 test from 1 test suite.
+98: [----------] Global test environment set-up.
+98: [----------] 1 test from XcvProviderBinding
+98: [ RUN      ] XcvProviderBinding.HeaderInclusiveE2EScopeIsRejected
+98: [       OK ] XcvProviderBinding.HeaderInclusiveE2EScopeIsRejected (1 ms)
+98: [----------] 1 test from XcvProviderBinding (1 ms total)
+98: 
+98: [----------] Global test environment tear-down
+98: [==========] 1 test from 1 test suite ran. (1 ms total)
+98: [  PASSED  ] 1 test.
+ 8/15 Test  #98: xcom_vehicle.providers.XcvProviderBinding.HeaderInclusiveE2EScopeIsRejected .....................   Passed    0.00 sec
+test 99
+      Start  99: xcom_vehicle.providers.XcvCanFdLive.ProtectedItemsCrossNodes
+
+99: Test command: <scratch>/ev-root/src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_canfd_live_tests "--gtest_filter=XcvCanFdLive.ProtectedItemsCrossNodes" "--gtest_also_run_disabled_tests"
+99: Test timeout computed to be: 1500
+99: Running main() from ./googletest/src/gtest_main.cc
+99: Note: Google Test filter = XcvCanFdLive.ProtectedItemsCrossNodes
+99: [==========] Running 1 test from 1 test suite.
+99: [----------] Global test environment set-up.
+99: [----------] 1 test from XcvCanFdLive
+99: [ RUN      ] XcvCanFdLive.ProtectedItemsCrossNodes
+99: /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/worktrees/platform-026/src/xverse/xcom_vehicle/tests/providers/providers_canfd_live_tests.cpp:89: Skipped
+99: CAN interface vcan0 not present (run inside the vcan container)
+99: [  SKIPPED ] XcvCanFdLive.ProtectedItemsCrossNodes (0 ms)
+99: [----------] 1 test from XcvCanFdLive (0 ms total)
+99: 
+99: [----------] Global test environment tear-down
+99: [==========] 1 test from 1 test suite ran. (0 ms total)
+99: [  PASSED  ] 0 tests.
+99: [  SKIPPED ] 1 test, listed below:
+99: [  SKIPPED ] XcvCanFdLive.ProtectedItemsCrossNodes
+ 9/15 Test  #99: xcom_vehicle.providers.XcvCanFdLive.ProtectedItemsCrossNodes ....................................***Skipped   0.00 sec
+test 100
+      Start 100: xcom_vehicle.providers.XcvCanFdLive.E2EFaultClassesAreDetectedAndNotDelivered
+
+100: Test command: <scratch>/ev-root/src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_canfd_live_tests "--gtest_filter=XcvCanFdLive.E2EFaultClassesAreDetectedAndNotDelivered" "--gtest_also_run_disabled_tests"
+100: Test timeout computed to be: 1500
+100: Running main() from ./googletest/src/gtest_main.cc
+100: Note: Google Test filter = XcvCanFdLive.E2EFaultClassesAreDetectedAndNotDelivered
+100: [==========] Running 1 test from 1 test suite.
+100: [----------] Global test environment set-up.
+100: [----------] 1 test from XcvCanFdLive
+100: [ RUN      ] XcvCanFdLive.E2EFaultClassesAreDetectedAndNotDelivered
+100: /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/worktrees/platform-026/src/xverse/xcom_vehicle/tests/providers/providers_canfd_live_tests.cpp:89: Skipped
+100: CAN interface vcan0 not present (run inside the vcan container)
+100: [  SKIPPED ] XcvCanFdLive.E2EFaultClassesAreDetectedAndNotDelivered (0 ms)
+100: [----------] 1 test from XcvCanFdLive (0 ms total)
+100: 
+100: [----------] Global test environment tear-down
+100: [==========] 1 test from 1 test suite ran. (0 ms total)
+100: [  PASSED  ] 0 tests.
+100: [  SKIPPED ] 1 test, listed below:
+100: [  SKIPPED ] XcvCanFdLive.E2EFaultClassesAreDetectedAndNotDelivered
+10/15 Test #100: xcom_vehicle.providers.XcvCanFdLive.E2EFaultClassesAreDetectedAndNotDelivered ...................***Skipped   0.00 sec
+test 101
+      Start 101: xcom_vehicle.providers.XcvCanFdLive.SecOcRejectsReplayTamperingAndWrongKey
+
+101: Test command: <scratch>/ev-root/src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_canfd_live_tests "--gtest_filter=XcvCanFdLive.SecOcRejectsReplayTamperingAndWrongKey" "--gtest_also_run_disabled_tests"
+101: Test timeout computed to be: 1500
+101: Running main() from ./googletest/src/gtest_main.cc
+101: Note: Google Test filter = XcvCanFdLive.SecOcRejectsReplayTamperingAndWrongKey
+101: [==========] Running 1 test from 1 test suite.
+101: [----------] Global test environment set-up.
+101: [----------] 1 test from XcvCanFdLive
+101: [ RUN      ] XcvCanFdLive.SecOcRejectsReplayTamperingAndWrongKey
+101: /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/worktrees/platform-026/src/xverse/xcom_vehicle/tests/providers/providers_canfd_live_tests.cpp:89: Skipped
+101: CAN interface vcan0 not present (run inside the vcan container)
+101: [  SKIPPED ] XcvCanFdLive.SecOcRejectsReplayTamperingAndWrongKey (0 ms)
+101: [----------] 1 test from XcvCanFdLive (0 ms total)
+101: 
+101: [----------] Global test environment tear-down
+101: [==========] 1 test from 1 test suite ran. (0 ms total)
+101: [  PASSED  ] 0 tests.
+101: [  SKIPPED ] 1 test, listed below:
+101: [  SKIPPED ] XcvCanFdLive.SecOcRejectsReplayTamperingAndWrongKey
+11/15 Test #101: xcom_vehicle.providers.XcvCanFdLive.SecOcRejectsReplayTamperingAndWrongKey ......................***Skipped   0.00 sec
+test 102
+      Start 102: xcom_vehicle.providers.XcvCanFdLive.ItemFromAnotherProcessIsReceived
+
+102: Test command: <scratch>/ev-root/src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_canfd_live_tests "--gtest_filter=XcvCanFdLive.ItemFromAnotherProcessIsReceived" "--gtest_also_run_disabled_tests"
+102: Test timeout computed to be: 1500
+102: Running main() from ./googletest/src/gtest_main.cc
+102: Note: Google Test filter = XcvCanFdLive.ItemFromAnotherProcessIsReceived
+102: [==========] Running 1 test from 1 test suite.
+102: [----------] Global test environment set-up.
+102: [----------] 1 test from XcvCanFdLive
+102: [ RUN      ] XcvCanFdLive.ItemFromAnotherProcessIsReceived
+102: /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/worktrees/platform-026/src/xverse/xcom_vehicle/tests/providers/providers_canfd_live_tests.cpp:89: Skipped
+102: CAN interface vcan0 not present (run inside the vcan container)
+102: [  SKIPPED ] XcvCanFdLive.ItemFromAnotherProcessIsReceived (0 ms)
+102: [----------] 1 test from XcvCanFdLive (0 ms total)
+102: 
+102: [----------] Global test environment tear-down
+102: [==========] 1 test from 1 test suite ran. (0 ms total)
+102: [  PASSED  ] 0 tests.
+102: [  SKIPPED ] 1 test, listed below:
+102: [  SKIPPED ] XcvCanFdLive.ItemFromAnotherProcessIsReceived
+12/15 Test #102: xcom_vehicle.providers.XcvCanFdLive.ItemFromAnotherProcessIsReceived ............................***Skipped   0.00 sec
+test 103
+      Start 103: xcom_vehicle.providers.XcvSomeIpLive.DiscoverySubscriptionAndProtectedEvents
+
+103: Test command: <scratch>/ev-root/src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_someip_live_tests "--gtest_filter=XcvSomeIpLive.DiscoverySubscriptionAndProtectedEvents" "--gtest_also_run_disabled_tests"
+103: Test timeout computed to be: 1500
+103: Running main() from ./googletest/src/gtest_main.cc
+103: Note: Google Test filter = XcvSomeIpLive.DiscoverySubscriptionAndProtectedEvents
+103: [==========] Running 1 test from 1 test suite.
+103: [----------] Global test environment set-up.
+103: [----------] 1 test from XcvSomeIpLive
+103: [ RUN      ] XcvSomeIpLive.DiscoverySubscriptionAndProtectedEvents
+103: SD: offers_sent=1 subscribes_acked=1 events_sent=4; client offers=1 acks=1 events=4
+103: [       OK ] XcvSomeIpLive.DiscoverySubscriptionAndProtectedEvents (10 ms)
+103: [----------] 1 test from XcvSomeIpLive (10 ms total)
+103: 
+103: [----------] Global test environment tear-down
+103: [==========] 1 test from 1 test suite ran. (10 ms total)
+103: [  PASSED  ] 1 test.
+13/15 Test #103: xcom_vehicle.providers.XcvSomeIpLive.DiscoverySubscriptionAndProtectedEvents ....................   Passed    0.01 sec
+test 104
+      Start 104: xcom_vehicle.providers.XcvSomeIpLive.WrongE2EDataIdIsErrorAndNotDelivered
+
+104: Test command: <scratch>/ev-root/src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_someip_live_tests "--gtest_filter=XcvSomeIpLive.WrongE2EDataIdIsErrorAndNotDelivered" "--gtest_also_run_disabled_tests"
+104: Test timeout computed to be: 1500
+104: Running main() from ./googletest/src/gtest_main.cc
+104: Note: Google Test filter = XcvSomeIpLive.WrongE2EDataIdIsErrorAndNotDelivered
+104: [==========] Running 1 test from 1 test suite.
+104: [----------] Global test environment set-up.
+104: [----------] 1 test from XcvSomeIpLive
+104: [ RUN      ] XcvSomeIpLive.WrongE2EDataIdIsErrorAndNotDelivered
+104: [       OK ] XcvSomeIpLive.WrongE2EDataIdIsErrorAndNotDelivered (511 ms)
+104: [----------] 1 test from XcvSomeIpLive (511 ms total)
+104: 
+104: [----------] Global test environment tear-down
+104: [==========] 1 test from 1 test suite ran. (511 ms total)
+104: [  PASSED  ] 1 test.
+14/15 Test #104: xcom_vehicle.providers.XcvSomeIpLive.WrongE2EDataIdIsErrorAndNotDelivered .......................   Passed    0.51 sec
+test 105
+      Start 105: xcom_vehicle.providers.XcvSomeIpLive.ItemFromAnotherProcessIsReceived
+
+105: Test command: <scratch>/ev-root/src/xverse/xcom_vehicle/src/providers/xverse_xcom_vehicle_providers_someip_live_tests "--gtest_filter=XcvSomeIpLive.ItemFromAnotherProcessIsReceived" "--gtest_also_run_disabled_tests"
+105: Test timeout computed to be: 1500
+105: Running main() from ./googletest/src/gtest_main.cc
+105: Note: Google Test filter = XcvSomeIpLive.ItemFromAnotherProcessIsReceived
+105: [==========] Running 1 test from 1 test suite.
+105: [----------] Global test environment set-up.
+105: [----------] 1 test from XcvSomeIpLive
+105: [ RUN      ] XcvSomeIpLive.ItemFromAnotherProcessIsReceived
+105: [       OK ] XcvSomeIpLive.ItemFromAnotherProcessIsReceived (312 ms)
+105: [----------] 1 test from XcvSomeIpLive (312 ms total)
+105: 
+105: [----------] Global test environment tear-down
+105: [==========] 1 test from 1 test suite ran. (312 ms total)
+105: [  PASSED  ] 1 test.
+15/15 Test #105: xcom_vehicle.providers.XcvSomeIpLive.ItemFromAnotherProcessIsReceived ...........................   Passed    0.31 sec
+
+100% tests passed, 0 tests failed out of 15
+
+Label Time Summary:
+xcom-vehicle-providers    =   0.88 sec*proc (15 tests)
+
+Total Test time (real) =   0.88 sec
+
+The following tests did not run:
+	 91 - xcom_vehicle.providers.XcvProviderContractSuite.SocketCanFdProviderPassesReusedSuite (Skipped)
+	 99 - xcom_vehicle.providers.XcvCanFdLive.ProtectedItemsCrossNodes (Skipped)
+	100 - xcom_vehicle.providers.XcvCanFdLive.E2EFaultClassesAreDetectedAndNotDelivered (Skipped)
+	101 - xcom_vehicle.providers.XcvCanFdLive.SecOcRejectsReplayTamperingAndWrongKey (Skipped)
+	102 - xcom_vehicle.providers.XcvCanFdLive.ItemFromAnotherProcessIsReceived (Skipped)
+exit=0

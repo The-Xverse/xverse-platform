@@ -1,0 +1,28 @@
+# CAN FD bus ch: vxcan cables can_ch <-> vx-ch-<node>, hub cangw classic (-e) and FD (-X -e) rules.
+$ docker exec xcv-vnet-test-e9513a-hub cangw -L
+cangw -A -s vx-ch-vc -d vx-ch-cz -X -e # 0 handled 0 dropped 0 deleted
+cangw -A -s vx-ch-vc -d vx-ch-cz -e # 0 handled 0 dropped 0 deleted
+cangw -A -s vx-ch-fz -d vx-ch-cz -X -e # 0 handled 0 dropped 0 deleted
+cangw -A -s vx-ch-fz -d vx-ch-cz -e # 0 handled 0 dropped 0 deleted
+cangw -A -s vx-ch-cz -d vx-ch-vc -X -e # 0 handled 0 dropped 0 deleted
+cangw -A -s vx-ch-cz -d vx-ch-vc -e # 0 handled 0 dropped 0 deleted
+cangw -A -s vx-ch-cz -d vx-ch-fz -X -e # 0 handled 0 dropped 0 deleted
+cangw -A -s vx-ch-cz -d vx-ch-fz -e # 0 handled 0 dropped 0 deleted
+cangw -A -s vx-ch-vc -d vx-ch-fz -X -e # 0 handled 0 dropped 0 deleted
+cangw -A -s vx-ch-vc -d vx-ch-fz -e # 0 handled 0 dropped 0 deleted
+cangw -A -s vx-ch-fz -d vx-ch-vc -X -e # 0 handled 0 dropped 0 deleted
+cangw -A -s vx-ch-fz -d vx-ch-vc -e # 0 handled 0 dropped 0 deleted
+[exit 36]
+$ docker exec xcv-vnet-test-e9513a-fz cansend can_ch 00000200##1000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-fz cansend can_ch 100#1122334455667788
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-vc timeout 6 candump -n 2 can_ch   (background)
+  can_ch  00000200  [32]  00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 14 15 16 17 18 19 1A 1B 1C 1D 1E 1F
+  can_ch       100   [8]  11 22 33 44 55 66 77 88
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-cz timeout 6 candump -n 2 can_ch   (background)
+  can_ch  00000200  [32]  00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F 10 11 12 13 14 15 16 17 18 19 1A 1B 1C 1D 1E 1F
+  can_ch       100   [8]  11 22 33 44 55 66 77 88
+[exit 0]
+ANALYSIS: {"fd32ReceivedAtVcAndCz": true, "classicReceivedAtVcAndCz": true, "worked": true}
