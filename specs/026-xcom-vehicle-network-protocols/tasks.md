@@ -63,4 +63,4 @@ ownership so they can proceed in parallel.
       tests added: `review/repairs.md`, `evidence/t051/` (host, sanitizers, Python 111); RF-005 re-runs
       over the frozen change set: `evidence/rf005/` (Zephyr SC-004, vcan containers, root CTest 557/557
       with the dependency prefix on the loader path); consumer re-run: T041/T042)
-- [x] T052 acceptance package for the author (`review/acceptance-package.md`); author decision pending (not accepted)
+- [x] T052 acceptance package for the author (`review/acceptance-package.md`); accepted by the author on 2026-12-12 (maturity *partial*, D-01..D-13 as proposed)

@@ -1,7 +1,7 @@
 # X-COM vehicle network protocol profile (capability 026)
 
-State: **CANDIDATE — pending the author's acceptance** (ADR-0022 *Proposed*; T052). Maturity:
-*exploratory* (spec 026 §"X-Verse capability obligations").
+State: **ACCEPTED** by the author on 2026-12-12 (ADR-0022 *Accepted*; T052). Maturity: *partial*
+(spec 026 §"X-Verse capability obligations"): no timing guarantees; simulation-grade cryptography.
 
 Specification: `specs/026-xcom-vehicle-network-protocols/` (spec, plan, tasks, contracts, review,
 evidence). Decision record: `docs/adr/ADR-0022-xcom-vehicle-network-protocol-profile.md`.

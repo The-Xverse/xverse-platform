@@ -1,8 +1,11 @@
 # Acceptance package (T052): capability 026, X-COM vehicle network protocols
 
-**State: READY FOR THE AUTHOR'S DECISION. Not accepted.** The implementer prepared this package and
-cannot accept their own X-COM work. Acceptance, ADR-0022 status (*Proposed* → *Accepted*), any
-maturity promotion, and merge or publication remain the author's decisions.
+**State: ACCEPTED by the author on 2026-12-12** ("I accept, merge the PR"), as proposed: maturity
+*partial*, ADR-0022 *Accepted*, delegated decisions D-01 to D-13 confirmed, merge of draft PR #6
+requested. The implementer prepared this package and did not accept their own work.
+
+Open after acceptance: SC-001 still counts 6 E2E vectors where the PRS has 7 (all 7 are tested;
+`evidence/e2e-vectors/README.md`); the spec text is unchanged.
 
 - **Candidate:** worktree `platform-026`, branch `feat/026-xcom-vehicle-network-protocols`, base
   `01f265e3b`, uncommitted. File hashes of the whole change set: `acceptance-manifest.sha256`

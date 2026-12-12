@@ -1,7 +1,7 @@
 # ADR-0022: X-COM vehicle network protocol profile
 
-**Status**: Proposed — written under the author's standing delegation on 2026-12-12 for capability
-026; flagged for the author's review. Acceptance of the capability remains the author's decision.
+**Status**: Accepted — the user accepted capability 026 (maturity *partial*, delegated decisions
+D-01..D-13 as proposed) on 2026-12-12. Written under the author's standing delegation.
 
 **Date**: 2026-12-12
 
