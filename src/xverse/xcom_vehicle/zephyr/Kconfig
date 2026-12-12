@@ -1,0 +1,11 @@
+# X-COM vehicle network protocol profile (capability 026, ADR-0022).
+
+config XVERSE_XCOM_VEHICLE
+	bool "X-Verse X-COM vehicle protocol codec and stack"
+	depends on CPP
+	depends on STD_CPP20
+	help
+	  Freestanding C++20 codecs (E2E Profiles 5 and 11, SecOC Profile 1 with
+	  AES-128-CMAC, SOME/IP, SOME/IP-SD, CAN FD signal packing) and the SOME/IP-SD
+	  server/client and protected-PDU stack. The code uses no heap, exceptions,
+	  RTTI or OS calls; network and clock access goes through abstract ports.

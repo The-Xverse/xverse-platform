@@ -1,0 +1,19 @@
+$ docker run --rm --cap-add NET_ADMIN -v /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/build/xcom-vehicle-026-slice-c:/b:ro aeb-twin-housing:v1 sh -c '<script below>'
+ip link add vcan0 type vcan && ip link set vcan0 mtu 72 up
+ip link add vcan1 type vcan && ip link set vcan1 mtu 16 up
+ip -d link show vcan0; ip link show vcan1
+XCV_CAN_CLASSIC_IF=vcan1 /b/xverse_xcom_vehicle_posix_socketcan_test
+/b/xverse_xcom_vehicle_posix_udp_test
+3: vcan0: <NOARP,UP,LOWER_UP> mtu 72 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/can  promiscuity 0  allmulti 0 minmtu 0 maxmtu 0 
+4: vcan1: <NOARP,UP,LOWER_UP> mtu 16 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+[ RUN      ] posix.socketcan
+interface: vcan0
+classic interface: vcan1
+note: FD send on classic interface errno 22
+[       OK ] posix.socketcan: 159 checks, 0 failures
+exit=0
+[ RUN      ] posix.udp
+note: SO_BINDTODEVICE lo: ok (errno 0)
+[       OK ] posix.udp: 50 checks, 0 failures
+exit=0

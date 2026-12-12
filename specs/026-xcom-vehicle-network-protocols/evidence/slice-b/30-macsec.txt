@@ -1,0 +1,129 @@
+# MACsec GCM-AES-128 on VLAN 20: vc ms20 (10.77.20.30) <-> cz ms20 (10.77.20.40); ICMP pattern 'XCOM' (58434f4d).
+$ docker exec xcv-vnet-test-e9513a-vc ping -c 3 -W 1 -p 58434f4d -s 48 10.77.20.40
+PATTERN: 0x58434f4d
+PING 10.77.20.40 (10.77.20.40) 48(76) bytes of data.
+56 bytes from 10.77.20.40: icmp_seq=1 ttl=64 time=0.281 ms
+56 bytes from 10.77.20.40: icmp_seq=2 ttl=64 time=0.171 ms
+56 bytes from 10.77.20.40: icmp_seq=3 ttl=64 time=0.270 ms
+
+--- 10.77.20.40 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2028ms
+rtt min/avg/max/mdev = 0.171/0.240/0.281/0.049 ms
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-hub timeout 8 tcpdump -i h-cz-bb -e -nn -l -x -c 6 vlan 20   (background)
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on h-cz-bb, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+16:50:05.749030 96:10:60:5d:0b:c4 > 33:33:00:00:00:02, ethertype 802.1Q (0x8100), length 106: vlan 20, p 5, ethertype 802.1AE MACsec (0x88e5), 
+	0x0000:  2c00 0000 0008 0000 0000 0000 1e30 ddcb
+	0x0010:  b817 4f15 5f2f 1d96 684b 69cd 98df bc55
+	0x0020:  f31b f528 3f7e c79e f5d9 0281 12bf 7024
+	0x0030:  07fe 7066 ae1b 2a7d 6ef6 f64d 38dd 793a
+	0x0040:  e5df c595 539e a70d ca90 804d f26e 8cb2
+	0x0050:  bc46 0414 2a21 1386
+16:50:06.260906 06:f7:d8:79:ee:c1 > 33:33:00:00:00:02, ethertype 802.1Q (0x8100), length 106: vlan 20, p 5, ethertype 802.1AE MACsec (0x88e5), 
+	0x0000:  2c00 0000 0008 0000 0000 0000 1e40 30e2
+	0x0010:  8b8b eb2a a0fd df0d 457c aaa1 70b8 58d7
+	0x0020:  1921 2af7 b642 2a38 223e 4330 57f2 8732
+	0x0030:  dd57 8871 4516 b422 ca57 023b d043 b75d
+	0x0040:  5d2d 3b95 7545 0096 6729 a781 a78d 95f0
+	0x0050:  f49d 3672 5800 a041
+16:50:07.112814 96:10:60:5d:0b:c4 > ff:ff:ff:ff:ff:ff, ethertype 802.1Q (0x8100), length 78: vlan 20, p 5, ethertype 802.1AE MACsec (0x88e5), 
+	0x0000:  2c1e 0000 0009 0000 0000 0000 1e30 a261
+	0x0010:  d5c5 2b53 a81b d42c aad4 caba 039e 3bac
+	0x0020:  afd4 eabb c0a1 d790 c865 79bd 7832 754e
+	0x0030:  0279 4f72 2138 0a9f d288 13e5
+16:50:07.112846 06:f7:d8:79:ee:c1 > 96:10:60:5d:0b:c4, ethertype 802.1Q (0x8100), length 78: vlan 20, p 5, ethertype 802.1AE MACsec (0x88e5), 
+	0x0000:  2c1e 0000 0009 0000 0000 0000 1e40 ecd8
+	0x0010:  7044 bf3b f845 40f9 fa0b 17cd dcfe a81c
+	0x0020:  579f 77ff ddbb 22dc 268c 9e54 5b9f 4cdc
+	0x0030:  26b4 ec14 dfe4 a095 cfd4 38ac
+16:50:07.113011 96:10:60:5d:0b:c4 > 06:f7:d8:79:ee:c1, ethertype 802.1Q (0x8100), length 126: vlan 20, p 5, ethertype 802.1AE MACsec (0x88e5), 
+	0x0000:  2c00 0000 000a 0000 0000 0000 1e30 b70d
+	0x0010:  e5dd 109e a425 f2b1 d3b8 06b2 c472 a22e
+	0x0020:  2600 327b e640 73c1 215f eccc 53e1 b4f3
+	0x0030:  9418 8d48 276d 2e83 f08c 64c6 b308 61ed
+	0x0040:  cd33 44ee d3a7 7e3f c31e c718 02f9 2ab3
+	0x0050:  2bf2 7218 2d92 c53e 2ada bda9 9bda b8b0
+	0x0060:  e1f6 f265 481c 6fdb 4522 9188
+16:50:07.113042 06:f7:d8:79:ee:c1 > 96:10:60:5d:0b:c4, ethertype 802.1Q (0x8100), length 126: vlan 20, p 5, ethertype 802.1AE MACsec (0x88e5), 
+	0x0000:  2c00 0000 000a 0000 0000 0000 1e40 1337
+	0x0010:  2769 4f3d aca2 4473 d65e edb6 5846 b4be
+	0x0020:  9f00 21a2 7ec0 6ed9 fab8 7487 9d86 0293
+	0x0030:  ddc0 db09 261f b50d c1c1 81e7 b787 7a40
+	0x0040:  b873 84b9 c2c6 268c f4e7 886c e062 874d
+	0x0050:  22e8 2587 fe04 0e46 4038 3ba0 65b4 5a12
+	0x0060:  7df4 88b1 1acd 243c 265c 38ad
+6 packets captured
+6 packets received by filter
+0 packets dropped by kernel
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-cz timeout 8 tcpdump -i ms20 -nn -l -x -c 4 icmp   (background)
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on ms20, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+16:50:07.113013 IP 10.77.20.30 > 10.77.20.40: ICMP echo request, id 24, seq 1, length 56
+	0x0000:  4500 004c ae9b 4000 4001 4f36 0a4d 141e
+	0x0010:  0a4d 1428 0800 e0c2 0018 0001 3f7b 1d6b
+	0x0020:  0000 0000 7cb8 0100 0000 0000 5843 4f4d
+	0x0030:  5843 4f4d 5843 4f4d 5843 4f4d 5843 4f4d
+	0x0040:  5843 4f4d 5843 4f4d 5843 4f4d
+16:50:07.113038 IP 10.77.20.40 > 10.77.20.30: ICMP echo reply, id 24, seq 1, length 56
+	0x0000:  4500 004c 163c 0000 4001 2796 0a4d 1428
+	0x0010:  0a4d 141e 0000 e8c2 0018 0001 3f7b 1d6b
+	0x0020:  0000 0000 7cb8 0100 0000 0000 5843 4f4d
+	0x0030:  5843 4f4d 5843 4f4d 5843 4f4d 5843 4f4d
+	0x0040:  5843 4f4d 5843 4f4d 5843 4f4d
+16:50:08.117027 IP 10.77.20.30 > 10.77.20.40: ICMP echo request, id 24, seq 2, length 56
+	0x0000:  4500 004c affa 4000 4001 4dd7 0a4d 141e
+	0x0010:  0a4d 1428 0800 a5b1 0018 0002 407b 1d6b
+	0x0020:  0000 0000 b6c8 0100 0000 0000 5843 4f4d
+	0x0030:  5843 4f4d 5843 4f4d 5843 4f4d 5843 4f4d
+	0x0040:  5843 4f4d 5843 4f4d 5843 4f4d
+16:50:08.117073 IP 10.77.20.40 > 10.77.20.30: ICMP echo reply, id 24, seq 2, length 56
+	0x0000:  4500 004c 19e4 0000 4001 23ee 0a4d 1428
+	0x0010:  0a4d 141e 0000 adb1 0018 0002 407b 1d6b
+	0x0020:  0000 0000 b6c8 0100 0000 0000 5843 4f4d
+	0x0030:  5843 4f4d 5843 4f4d 5843 4f4d 5843 4f4d
+	0x0040:  5843 4f4d 5843 4f4d 5843 4f4d
+4 packets captured
+4 packets received by filter
+0 packets dropped by kernel
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-vc ip -s macsec show ms20
+9: ms20: protect on validate strict sc off sa off encrypt on send_sci on end_station off scb off replay off 
+    cipher suite: GCM-AES-128, using ICV length 16
+    TXSC: 0000000000001e30 on SA 0
+    stats: OutPktsUntagged InPktsUntagged OutPktsTooLong InPktsNoTag InPktsBadTag InPktsUnknownSCI InPktsNoSCI InPktsOverrun
+                         0              0              0           8            0                0           0             0
+    stats: OutPktsProtected OutPktsEncrypted OutOctetsProtected OutOctetsEncrypted
+                          0               12                  0                824
+        0: PN 13, state on, key cd3664e336874e704824bd5a442861d5
+    stats: OutPktsProtected OutPktsEncrypted
+                          0               12
+    RXSC: 0000000000001e40, state on
+    stats: InOctetsValidated InOctetsDecrypted InPktsUnchecked InPktsDelayed InPktsOK InPktsInvalid InPktsLate InPktsNotValid InPktsNotUsingSA InPktsUnusedSA
+                           0               824               0             0       12             0          0              0                0              0
+        0: PN 13, state on, key b3fb31699749695cf99193962d830d90
+    stats: InPktsOK InPktsInvalid InPktsNotValid InPktsNotUsingSA InPktsUnusedSA
+                 12             0              0                0              0
+    offload: off
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-cz ip -s macsec show ms20
+5: ms20: protect on validate strict sc off sa off encrypt on send_sci on end_station off scb off replay off 
+    cipher suite: GCM-AES-128, using ICV length 16
+    TXSC: 0000000000001e40 on SA 0
+    stats: OutPktsUntagged InPktsUntagged OutPktsTooLong InPktsNoTag InPktsBadTag InPktsUnknownSCI InPktsNoSCI InPktsOverrun
+                         0              0              0           5            0                0           0             0
+    stats: OutPktsProtected OutPktsEncrypted OutOctetsProtected OutOctetsEncrypted
+                          0               12                  0                824
+        0: PN 13, state on, key b3fb31699749695cf99193962d830d90
+    stats: OutPktsProtected OutPktsEncrypted
+                          0               12
+    RXSC: 0000000000001e30, state on
+    stats: InOctetsValidated InOctetsDecrypted InPktsUnchecked InPktsDelayed InPktsOK InPktsInvalid InPktsLate InPktsNotValid InPktsNotUsingSA InPktsUnusedSA
+                           0               458               0             0        7             0          0              0                0              0
+        0: PN 13, state on, key cd3664e336874e704824bd5a442861d5
+    stats: InPktsOK InPktsInvalid InPktsNotValid InPktsNotUsingSA InPktsUnusedSA
+                  7             0              0                0              0
+    offload: off
+[exit 0]
+ANALYSIS: {"ping": true, "ethertype88e5OnWire": true, "plaintextPatternOnWire": false, "plaintextPatternOnMacsecDevice": true, "worked": true}

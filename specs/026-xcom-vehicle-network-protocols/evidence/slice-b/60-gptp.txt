@@ -1,0 +1,275 @@
+# gPTP: vc grandmaster, cz slave, L2 P2P with 01:80:C2:00:00:0E via hub br-bb group_fwd_mask 0x4000,
+# native VLAN 99 (pvid untagged) on h-vc-bb and h-cz-bb only; software timestamps; no CAP_SYS_TIME.
+$ docker exec xcv-vnet-test-e9513a-vc python3 /xcv/tool/xcom_vehicle_vnet.py status --node vc --table /xcv/table/binding-table.json
+{
+  "devices": [
+    {
+      "device": "can_ch",
+      "ipv4": [],
+      "kind": "vxcan",
+      "labelled": true,
+      "operstate": "UP",
+      "present": true
+    },
+    {
+      "device": "eth-a",
+      "ipv4": [],
+      "kind": "veth",
+      "labelled": true,
+      "operstate": "UP",
+      "present": true
+    },
+    {
+      "device": "eth-b",
+      "ipv4": [],
+      "kind": "veth",
+      "labelled": true,
+      "operstate": "UP",
+      "present": true
+    },
+    {
+      "device": "eth-bb",
+      "ipv4": [],
+      "kind": "veth",
+      "labelled": true,
+      "operstate": "UP",
+      "present": true
+    },
+    {
+      "device": "prp0",
+      "ipv4": [
+        "10.77.30.30/24"
+      ],
+      "kind": "hsr",
+      "labelled": true,
+      "operstate": "UP",
+      "present": true
+    },
+    {
+      "device": "eth-bb.10",
+      "ipv4": [
+        "10.77.10.30/24"
+      ],
+      "kind": "vlan",
+      "labelled": true,
+      "operstate": "UP",
+      "present": true
+    },
+    {
+      "device": "eth-bb.20",
+      "ipv4": [],
+      "kind": "vlan",
+      "labelled": true,
+      "operstate": "UP",
+      "present": true
+    },
+    {
+      "device": "ms20",
+      "ipv4": [
+        "10.77.20.30/24"
+      ],
+      "kind": "macsec",
+      "labelled": true,
+      "operstate": "UP",
+      "present": true
+    }
+  ],
+  "macsec": "9: ms20: protect on validate strict sc off sa off encrypt on send_sci on end_station off scb off replay off \n    cipher suite: GCM-AES-128, using ICV length 16\n    TXSC: 0000000000001e30 on SA 0\n        0: PN 15, state on, key cd3664e336874e704824bd5a442861d5\n    RXSC: 0000000000001e40, state on\n        0: PN 15, state on, key b3fb31699749695cf99193962d830d90\n    offload: off",
+  "node": "vc",
+  "ptp4l": {
+    "clockAdjustRefused": 1,
+    "errors": [
+      "ptp4l[236989.951]: failed to set the clock status: Operation not permitted"
+    ],
+    "lastOffsets": [],
+    "log": "/run/xcom-vehicle-vnet/ptp4l-vc.log",
+    "pid": 274,
+    "portState": "MASTER",
+    "transitions": [
+      "ptp4l[236989.978]: port 1 (eth-bb): INITIALIZING to LISTENING on INIT_COMPLETE",
+      "ptp4l[236989.978]: port 0 (/var/run/ptp4l): INITIALIZING to LISTENING on INIT_COMPLETE",
+      "ptp4l[236989.978]: port 0 (/var/run/ptp4lro): INITIALIZING to LISTENING on INIT_COMPLETE",
+      "ptp4l[236993.126]: port 1 (eth-bb): LISTENING to MASTER on ANNOUNCE_RECEIPT_TIMEOUT_EXPIRES"
+    ]
+  },
+  "qdiscs": {
+    "eth-bb": "qdisc taprio 100: root refcnt 5 tc 2 map 0 0 0 0 0 1 1 1 0 0 0 0 0 0 0 0\nqueues offset 0 count 2 offset 2 count 2\nclockid TAI\tbase-time 0 cycle-time 1000000 cycle-time-extension 0\n\tindex 0 cmd S gatemask 0x1 interval 800000\n\tindex 1 cmd S gatemask 0x2 interval 200000\n\nqdisc pfifo 0: parent 100:4 limit 1000p\nqdisc pfifo 0: parent 100:3 limit 1000p\nqdisc pfifo 0: parent 100:2 limit 1000p\nqdisc pfifo 0: parent 100:1 limit 1000p"
+  },
+  "role": "node"
+}
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-cz python3 /xcv/tool/xcom_vehicle_vnet.py status --node cz --table /xcv/table/binding-table.json
+{
+  "devices": [
+    {
+      "device": "can_ch",
+      "ipv4": [],
+      "kind": "vxcan",
+      "labelled": true,
+      "operstate": "UP",
+      "present": true
+    },
+    {
+      "device": "eth-bb",
+      "ipv4": [],
+      "kind": "veth",
+      "labelled": true,
+      "operstate": "UP",
+      "present": true
+    },
+    {
+      "device": "eth-bb.20",
+      "ipv4": [],
+      "kind": "vlan",
+      "labelled": true,
+      "operstate": "UP",
+      "present": true
+    },
+    {
+      "device": "ms20",
+      "ipv4": [
+        "10.77.20.40/24"
+      ],
+      "kind": "macsec",
+      "labelled": true,
+      "operstate": "UP",
+      "present": true
+    }
+  ],
+  "macsec": "5: ms20: protect on validate strict sc off sa off encrypt on send_sci on end_station off scb off replay off \n    cipher suite: GCM-AES-128, using ICV length 16\n    TXSC: 0000000000001e40 on SA 0\n        0: PN 15, state on, key b3fb31699749695cf99193962d830d90\n    RXSC: 0000000000001e30, state on\n        0: PN 15, state on, key cd3664e336874e704824bd5a442861d5\n    offload: off",
+  "node": "cz",
+  "ptp4l": {
+    "clockAdjustRefused": 2,
+    "errors": [
+      "ptp4l[236991.834]: failed to set the clock status: Operation not permitted",
+      "ptp4l[237034.646]: failed to adjust the clock: Operation not permitted"
+    ],
+    "lastOffsets": [
+      "ptp4l[237041.901]: rms 5360 max 7623 freq -32064 +/-   0 delay 14139 +/-   0",
+      "ptp4l[237042.901]: rms 3959 max 6927 freq -32064 +/-   0 delay 14139 +/-   0",
+      "ptp4l[237043.902]: rms 5052 max 10931 freq -32064 +/-   0 delay 14139 +/-   0",
+      "ptp4l[237044.903]: rms 4926 max 8092 freq -32064 +/-   0 delay 14220 +/-   0",
+      "ptp4l[237045.904]: rms 2555 max 4875 freq -32064 +/-   0 delay 14368 +/-   0"
+    ],
+    "log": "/run/xcom-vehicle-vnet/ptp4l-cz.log",
+    "pid": 349,
+    "portState": "UNCALIBRATED",
+    "transitions": [
+      "ptp4l[236991.858]: port 1 (eth-bb): INITIALIZING to LISTENING on INIT_COMPLETE",
+      "ptp4l[236991.858]: port 0 (/var/run/ptp4l): INITIALIZING to LISTENING on INIT_COMPLETE",
+      "ptp4l[236991.858]: port 0 (/var/run/ptp4lro): INITIALIZING to LISTENING on INIT_COMPLETE",
+      "ptp4l[236997.128]: port 1 (eth-bb): LISTENING to UNCALIBRATED on RS_SLAVE"
+    ]
+  },
+  "qdiscs": {},
+  "role": "node"
+}
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-vc tail -n 25 /run/xcom-vehicle-vnet/ptp4l-vc.log
+ptp4l[236989.951]: failed to set the clock status: Operation not permitted
+ptp4l[236989.978]: port 1 (eth-bb): INITIALIZING to LISTENING on INIT_COMPLETE
+ptp4l[236989.978]: port 0 (/var/run/ptp4l): INITIALIZING to LISTENING on INIT_COMPLETE
+ptp4l[236989.978]: port 0 (/var/run/ptp4lro): INITIALIZING to LISTENING on INIT_COMPLETE
+ptp4l[236993.126]: port 1 (eth-bb): LISTENING to MASTER on ANNOUNCE_RECEIPT_TIMEOUT_EXPIRES
+ptp4l[236993.126]: selected local clock 961060.fffe.5d0bc4 as best master
+ptp4l[236993.126]: port 1 (eth-bb): assuming the grand master role
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-cz tail -n 60 /run/xcom-vehicle-vnet/ptp4l-cz.log
+ptp4l[236991.834]: failed to set the clock status: Operation not permitted
+ptp4l[236991.858]: port 1 (eth-bb): INITIALIZING to LISTENING on INIT_COMPLETE
+ptp4l[236991.858]: port 0 (/var/run/ptp4l): INITIALIZING to LISTENING on INIT_COMPLETE
+ptp4l[236991.858]: port 0 (/var/run/ptp4lro): INITIALIZING to LISTENING on INIT_COMPLETE
+ptp4l[236995.128]: port 1 (eth-bb): new foreign master 961060.fffe.5d0bc4-1
+ptp4l[236995.771]: selected local clock 06f7d8.fffe.79eec1 as best master
+ptp4l[236997.128]: selected best master clock 961060.fffe.5d0bc4
+ptp4l[236997.128]: foreign master not using PTP timescale
+ptp4l[236997.128]: port 1 (eth-bb): LISTENING to UNCALIBRATED on RS_SLAVE
+ptp4l[236998.755]: rms 4649 max 6971 freq -32239 +/-   0 delay 13955 +/-   0
+ptp4l[236999.755]: rms 5233 max 9211 freq -32239 +/-   0 delay 13957 +/-   0
+ptp4l[237000.756]: rms 4540 max 6947 freq -32239 +/-   0 delay 13955 +/-   0
+ptp4l[237001.756]: rms 6255 max 8824 freq -32239 +/-   0 delay 13954 +/-   0
+ptp4l[237002.756]: rms 3184 max 5806 freq -32239 +/-   0 delay 13836 +/-   0
+ptp4l[237003.757]: rms 5323 max 11144 freq -32239 +/-   0 delay 13955 +/-   0
+ptp4l[237004.757]: rms 3724 max 7175 freq -32239 +/-   0 delay 13836 +/-   0
+ptp4l[237005.758]: rms 2288 max 3909 freq -32239 +/-   0 delay 13312 +/-   0
+ptp4l[237006.758]: rms 5429 max 9893 freq -32239 +/-   0 delay 13312 +/-   0
+ptp4l[237007.758]: rms 2705 max 4803 freq -32239 +/-   0 delay 12468 +/-   0
+ptp4l[237008.759]: rms 5154 max 8105 freq -32239 +/-   0 delay 12468 +/-   0
+ptp4l[237009.759]: rms 5358 max 8721 freq -32239 +/-   0 delay 11500 +/-   0
+ptp4l[237010.759]: rms 4328 max 7877 freq -32239 +/-   0 delay 11500 +/-   0
+ptp4l[237011.759]: rms 3939 max 8256 freq -32239 +/-   0 delay 11500 +/-   0
+ptp4l[237012.760]: rms 3278 max 6594 freq -32239 +/-   0 delay 11500 +/-   0
+ptp4l[237013.760]: rms 7170 max 14066 freq -32239 +/-   0 delay 10277 +/-   0
+ptp4l[237014.760]: rms 2900 max 4888 freq -32239 +/-   0 delay 11500 +/-   0
+ptp4l[237015.761]: rms 4290 max 6466 freq -32239 +/-   0 delay 10277 +/-   0
+ptp4l[237016.761]: rms 8208 max 15598 freq -32239 +/-   0 delay 10277 +/-   0
+ptp4l[237017.761]: rms 3400 max 6623 freq -32239 +/-   0 delay 10889 +/-   0
+ptp4l[237018.762]: rms 3156 max 6157 freq -32239 +/-   0 delay 10054 +/-   0
+ptp4l[237019.763]: rms 6583 max 10650 freq -32239 +/-   0 delay 10054 +/-   0
+ptp4l[237020.764]: rms 8268 max 15201 freq -32239 +/-   0 delay  9975 +/-   0
+ptp4l[237021.765]: rms 4772 max 7189 freq -32239 +/-   0 delay 10446 +/-   0
+ptp4l[237022.766]: rms 3802 max 6346 freq -32239 +/-   0 delay 11360 +/-   0
+ptp4l[237023.766]: rms 8227 max 11813 freq -32239 +/-   0 delay 11360 +/-   0
+ptp4l[237024.766]: rms 3263 max 5868 freq -32239 +/-   0 delay 11799 +/-   0
+ptp4l[237025.767]: rms 6474 max 13780 freq -32239 +/-   0 delay 13347 +/-   0
+ptp4l[237026.767]: rms 4348 max 6766 freq -32239 +/-   0 delay 12665 +/-   0
+ptp4l[237027.768]: rms 10964 max 25197 freq -32239 +/-   0 delay 12380 +/-   0
+ptp4l[237028.768]: rms 3832 max 8197 freq -32239 +/-   0 delay 13310 +/-   0
+ptp4l[237029.768]: rms 3870 max 6158 freq -32239 +/-   0 delay 13595 +/-   0
+ptp4l[237030.769]: rms 4005 max 6618 freq -32239 +/-   0 delay 13595 +/-   0
+ptp4l[237031.770]: rms 2936 max 4798 freq -32239 +/-   0 delay 13709 +/-   0
+ptp4l[237032.770]: rms 4588 max 9038 freq -32239 +/-   0 delay 13789 +/-   0
+ptp4l[237033.770]: rms 3884 max 9617 freq -32239 +/-   0 delay 15213 +/-   0
+ptp4l[237034.646]: failed to adjust the clock: Operation not permitted
+ptp4l[237034.896]: rms 7806 max 16765 freq -32195 +/-  76 delay 13789 +/-   0
+ptp4l[237035.896]: rms 2926 max 5157 freq -32064 +/-   0 delay 13789 +/-   0
+ptp4l[237036.897]: rms 5759 max 8820 freq -32064 +/-   0 delay 13789 +/-   0
+ptp4l[237037.897]: rms 3238 max 5941 freq -32064 +/-   0 delay 13748 +/-   0
+ptp4l[237038.898]: rms 8410 max 20368 freq -32064 +/-   0 delay 13748 +/-   0
+ptp4l[237039.899]: rms 3091 max 4861 freq -32064 +/-   0 delay 14064 +/-   0
+ptp4l[237040.900]: rms 3579 max 7205 freq -32064 +/-   0 delay 14139 +/-   0
+ptp4l[237041.901]: rms 5360 max 7623 freq -32064 +/-   0 delay 14139 +/-   0
+ptp4l[237042.901]: rms 3959 max 6927 freq -32064 +/-   0 delay 14139 +/-   0
+ptp4l[237043.902]: rms 5052 max 10931 freq -32064 +/-   0 delay 14139 +/-   0
+ptp4l[237044.903]: rms 4926 max 8092 freq -32064 +/-   0 delay 14220 +/-   0
+ptp4l[237045.904]: rms 2555 max 4875 freq -32064 +/-   0 delay 14368 +/-   0
+[exit 0]
+# Second pass: restart the cz slave in explicit monitor-only mode (free_running 1): it measures
+# offset and path delay but never adjusts the clock shared with the host.
+$ docker exec xcv-vnet-test-e9513a-cz pkill -f ptp4l-cz.cfg
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-cz mv /run/xcom-vehicle-vnet/ptp4l-cz.log /run/xcom-vehicle-vnet/ptp4l-cz.default.log
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-cz python3 /xcv/tool/xcom_vehicle_vnet.py node-up --node cz --ptp-monitor-only --table /xcv/table/binding-table.json
+= can_ch already present with label xcv:cz:vxcan:ch
++ ip link set dev can_ch mtu 72
++ ip link set dev can_ch up
+= eth-bb already present with label xcv:cz:veth:cz-bb
++ ip link set dev eth-bb up
+= eth-bb.20 already present with label xcv:cz:vlan:cz-v20
++ ip link set dev eth-bb.20 up
+= ms20 already present with label xcv:cz:macsec:cz-v20
++ ip link set dev ms20 up
++ ip addr replace 10.77.20.40/24 dev ms20
++ ptp4l -f /run/xcom-vehicle-vnet/ptp4l-cz.cfg -i eth-bb -S -m -q  > /run/xcom-vehicle-vnet/ptp4l-cz.log
+[exit 0]
+# waited 21s for monitor-only offsets
+$ docker exec xcv-vnet-test-e9513a-cz tail -n 40 /run/xcom-vehicle-vnet/ptp4l-cz.log
+ptp4l[237048.163]: port 1 (eth-bb): INITIALIZING to LISTENING on INIT_COMPLETE
+ptp4l[237048.163]: port 0 (/var/run/ptp4l): INITIALIZING to LISTENING on INIT_COMPLETE
+ptp4l[237048.163]: port 0 (/var/run/ptp4lro): INITIALIZING to LISTENING on INIT_COMPLETE
+ptp4l[237052.013]: selected local clock 06f7d8.fffe.79eec1 as best master
+ptp4l[237052.132]: port 1 (eth-bb): new foreign master 961060.fffe.5d0bc4-1
+ptp4l[237054.132]: selected best master clock 961060.fffe.5d0bc4
+ptp4l[237054.132]: foreign master not using PTP timescale
+ptp4l[237054.132]: port 1 (eth-bb): LISTENING to UNCALIBRATED on RS_SLAVE
+ptp4l[237056.158]: master offset       -981 s0 freq   -1923 path delay     11795
+ptp4l[237058.159]: master offset       -924 s0 freq     +28 path delay     11795
+ptp4l[237060.160]: master offset        765 s0 freq   +1262 path delay     12632
+ptp4l[237062.161]: master offset      -2340 s0 freq   -2315 path delay     11106
+ptp4l[237064.162]: master offset       7661 s0 freq   +4998 path delay     11106
+ptp4l[237066.163]: master offset       2342 s0 freq   -2658 path delay     11106
+ptp4l[237068.164]: master offset      -9340 s0 freq   -6203 path delay     10374
+ptp4l[237070.166]: master offset       2158 s0 freq   +5916 path delay     10718
+[exit 0]
+ANALYSIS: {"defaultMode": {"toUncalibrated": true, "uncalibratedToSlave": false, "asCapableOrForeignMaster": true, "rmsLines": ["ptp4l[237043.902]: rms 5052 max 10931 freq -32064 +/-   0 delay 14139 +/-   0", "ptp4l[237044.903]: rms 4926 max 8092 freq -32064 +/-   0 delay 14220 +/-   0", "ptp4l[237045.904]: rms 2555 max 4875 freq -32064 +/-   0 delay 14368 +/-   0"], "clockAdjustRefusedLines": 2}, "monitorOnly": {"offsetLines": 8, "lastOffsets": ["ptp4l[237066.163]: master offset       2342 s0 freq   -2658 path delay     11106", "ptp4l[237068.164]: master offset      -9340 s0 freq   -6203 path delay     10374", "ptp4l[237070.166]: master offset       2158 s0 freq   +5916 path delay     10718"]}, "synchronizedState": false, "worked": false, "partial": true}

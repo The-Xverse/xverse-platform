@@ -1,0 +1,9 @@
+# (a) ECU housing without CAP_NET_ADMIN
+$ docker run --rm --label xcv-vnet-test=e9513a --pid container:xcv-vnet-test-e9513a-hub --network none -v /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/worktrees/platform-026/tools/xcom_vehicle:/xcv/tool:ro -v /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/worktrees/platform-026/specs/026-xcom-vehicle-network-protocols/evidence/slice-b/table:/xcv/table:ro aeb-twin-housing:v1 python3 /xcv/tool/xcom_vehicle_vnet.py node-up --table /xcv/table/binding-table.json --node cz
+xcom-vehicle-vnet: missing prerequisite: capability CAP_NET_ADMIN in this namespace (run the container with --cap-add NET_ADMIN)
+[exit 3]
+# (b) ECU housing with CAP_NET_ADMIN but its own PID namespace (no --pid container:<hub>)
+$ docker run --rm --label xcv-vnet-test=e9513a --init --network none --cap-add NET_ADMIN -v /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/worktrees/platform-026/tools/xcom_vehicle:/xcv/tool:ro -v /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/worktrees/platform-026/specs/026-xcom-vehicle-network-protocols/evidence/slice-b/table:/xcv/table:ro aeb-twin-housing:v1 python3 /xcv/tool/xcom_vehicle_vnet.py node-up --table /xcv/table/binding-table.json --node cz
+xcom-vehicle-vnet: missing prerequisite: PID 1 shares this network namespace; node-up must run in an ECU container started with --pid container:<hub> (hub is PID 1)
+[exit 3]
+ANALYSIS: {"noNetAdminExit": 3, "noHubPidNsExit": 3, "worked": true}

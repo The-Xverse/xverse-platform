@@ -1,0 +1,11 @@
+$ docker run --rm --cap-add NET_ADMIN -v /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/build/xcom-vehicle-026-slice-c:/b:ro aeb-twin-housing:v1 sh -c ip link add vcan0 type vcan && ip link set vcan0 mtu 72 up; ip link add vcan1 type vcan && ip link set vcan1 mtu 16 up; XCV_CAN_CLASSIC_IF=vcan1 /b/xverse_xcom_vehicle_posix_socketcan_test; a=$?; /b/xverse_xcom_vehicle_posix_udp_test; b=$?; echo "exit[socketcan]=$a exit[udp]=$b"; [ $a -eq 0 ] && [ $b -eq 0 ]
+[ RUN      ] posix.socketcan
+interface: vcan0
+classic interface: vcan1
+note: FD send on classic interface errno 22
+[       OK ] posix.socketcan: 159 checks, 0 failures
+[ RUN      ] posix.udp
+note: SO_BINDTODEVICE lo: ok (errno 0)
+[       OK ] posix.udp: 50 checks, 0 failures
+exit[socketcan]=0 exit[udp]=0
+exit=0

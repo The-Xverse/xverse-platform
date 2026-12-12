@@ -1,0 +1,62 @@
+/media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/evidence/live/final-180951
+matrix rc=0
+2026-12-12 18:11:46,985 brake-esc INFO level 1.00 request 1.00 source 1 counters {'accepted': 5444, 'e2e': 0, 'secoc': 0}
+   cz e2e drops: 0
+    30.0 {'result': 'stopped', 'gapM': 6.4} src [0, 1] cfg [0]
+    30.0 {'result': 'stopped', 'gapM': 6.16} src [0, 1] cfg [0]
+    50.0 {'result': 'stopped', 'gapM': 4.99} src [0, 1] cfg [0]
+    50.0 {'result': 'stopped', 'gapM': 4.95} src [0, 1] cfg [0]
+    60.0 {'result': 'stopped', 'gapM': 4.35} src [0, 1] cfg [0]
+    60.0 {'result': 'stopped', 'gapM': 4.12} src [0, 1] cfg [0]
+vc-e2e: radar ok=1996 lost=0 err=0 rep=0 seq=0 | adas ok=5105 lost=0 err=0 rep=0 seq=0 | motion ok=5558 lost=0 err=0 rep=0 seq=1
+adas-stop rc=0
+2026-12-12 18:14:40,682 brake-esc INFO level 0.00 request 0.00 source 0 counters {'accepted': 7702, 'e2e': 0, 'secoc': 0}
+   cz e2e drops: 0
+    30.0 {'result': 'stopped', 'gapM': 6.6} src [0, 2] cfg [0, 1]
+    50.0 {'result': 'stopped', 'gapM': 5.19} src [0, 2] cfg [0, 1]
+    60.0 {'result': 'stopped', 'gapM': 4.64} src [0, 2] cfg [0, 1]
+vc-e2e: radar ok=2915 lost=0 err=0 rep=0 seq=0 | adas ok=4770 lost=0 err=0 rep=0 seq=3 | motion ok=7837 lost=1 err=0 rep=0 seq=0
+fault-someip-radar-corrupt rc=0
+2026-12-12 18:15:29,884 brake-esc INFO level 1.00 request 1.00 source 1 counters {'accepted': 1705, 'e2e': 0, 'secoc': 0}
+   cz e2e drops: 0
+    50.0 {'result': 'stopped', 'gapM': 5.09} src [0, 1] cfg [0]
+{"fault": "someip-radar-corrupt", "start": 1797099325.676, "end": 1797099326.788, "h-vc-a": {"iface": "h-vc-a", "dport": 40001, "mode": "corrupt", "matched": 20, "injected": 20, "frames": [{"t": 17970
+vc-e2e: radar ok=483 lost=0 err=20 rep=0 seq=0 | adas ok=1369 lost=0 err=0 rep=0 seq=0 | motion ok=1805 lost=1 err=0 rep=0 seq=0
+fault-someip-radar-replay rc=0
+2026-12-12 18:16:19,871 brake-esc INFO level 1.00 request 1.00 source 1 counters {'accepted': 1698, 'e2e': 0, 'secoc': 0}
+   cz e2e drops: 0
+    50.0 {'result': 'stopped', 'gapM': 4.91} src [0, 1] cfg [0]
+{"fault": "someip-radar-replay", "start": 1797099375.718, "end": 1797099376.823, "h-vc-a": {"iface": "h-vc-a", "dport": 40001, "mode": "replay", "matched": 20, "injected": 20, "frames": [{"t": 1797099
+vc-e2e: radar ok=469 lost=0 err=0 rep=20 seq=0 | adas ok=1325 lost=0 err=0 rep=0 seq=0 | motion ok=1756 lost=1 err=0 rep=0 seq=0
+fault-lan-a-loss rc=0
+2026-12-12 18:17:07,078 brake-esc INFO level 1.00 request 1.00 source 1 counters {'accepted': 1698, 'e2e': 0, 'secoc': 0}
+   cz e2e drops: 0
+    50.0 {'result': 'stopped', 'gapM': 4.72} src [0, 1] cfg [0]
+{"fault": "lan-a-loss", "start": 1797099422.946, "end": 1797099426.146, "blocked": ["h-vc-a"], "seconds": 3.0}
+vc-e2e: radar ok=474 lost=0 err=0 rep=0 seq=0 | adas ok=1333 lost=0 err=0 rep=0 seq=0 | motion ok=1765 lost=1 err=0 rep=0 seq=0
+fault-vc-lan-loss rc=0
+2026-12-12 18:17:59,867 brake-esc INFO level 1.00 request 1.00 source 2 counters {'accepted': 1690, 'e2e': 0, 'secoc': 0}
+   cz e2e drops: 0
+    50.0 {'result': 'stopped', 'gapM': 5.18} src [0, 2] cfg [0, 1]
+{"fault": "vc-lan-loss", "start": 1797099475.721, "end": 1797099476.356, "blocked": ["h-vc-a", "h-vc-b"], "seconds": 0.25}
+vc-e2e: radar ok=466 lost=0 err=0 rep=0 seq=1 | adas ok=1313 lost=0 err=0 rep=0 seq=1 | motion ok=1761 lost=1 err=0 rep=0 seq=0
+fault-can-brk-corrupt rc=0
+2026-12-12 18:19:35,814 brake-esc INFO level 0.75 request 0.00 source 0 counters {'accepted': 1494, 'e2e': 1, 'secoc': 160}
+   cz e2e drops: 0
+    50.0 {'result': 'stopped', 'gapM': 4.91} src [0, 1] cfg [0]
+{"fault": "can-brk-corrupt", "start": 1797099570.64, "end": 1797099573.903, "rule": ["cangw -A -s vx-chassis-cz -d vx-chassis-be -X -e -M XOR:D:000.0.0.00000000FF00000000000000000000000000000000000000
+vc-e2e: radar ok=480 lost=0 err=0 rep=0 seq=0 | adas ok=1461 lost=0 err=0 rep=0 seq=0 | motion ok=1530 lost=0 err=0 rep=0 seq=0
+fault-can-wheel-corrupt rc=0
+2026-12-12 18:20:31,451 brake-esc INFO level 0.40 request 0.40 source 1 counters {'accepted': 1495, 'e2e': 1, 'secoc': 0}
+   cz e2e drops: 316
+    50.0 {'result': 'stopped', 'gapM': 4.7} src [0, 1] cfg [0]
+{"fault": "can-wheel-corrupt", "start": 1797099629.232, "end": 1797099632.481, "rule": ["cangw -A -s vx-chassis-be -d vx-chassis-cz -X -e -M XOR:D:000.0.0.00000000FF00000000000000000000000000000000000
+vc-e2e: radar ok=467 lost=0 err=0 rep=0 seq=0 | adas ok=1373 lost=0 err=0 rep=0 seq=0 | motion ok=1644 lost=0 err=0 rep=0 seq=0
+fault-can-brk-replay rc=0
+2026-12-12 18:21:46,028 brake-esc INFO level 1.00 request 1.00 source 1 counters {'accepted': 1688, 'e2e': 0, 'secoc': 25}
+   cz e2e drops: 0
+    50.0 {'result': 'stopped', 'gapM': 5.07} src [0, 1] cfg [0]
+{"fault": "can-brk-replay", "start": 1797099701.893, "end": 1797099705.205, "replayed": "0A0##5CC00000000000000CEC8C2D2", "count": 25}
+vc-e2e: radar ok=479 lost=0 err=0 rep=0 seq=0 | adas ok=1339 lost=0 err=0 rep=0 seq=0 | motion ok=1769 lost=1 err=0 rep=0 seq=0
+
+[exited with code 0]

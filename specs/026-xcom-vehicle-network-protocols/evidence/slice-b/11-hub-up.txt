@@ -1,0 +1,77 @@
+$ docker logs xcv-vnet-test-e9513a-hub
++ ip link add name br-bb type bridge vlan_filtering 1 group_fwd_mask 0x4000
++ ip link set dev br-bb alias xcv:hub:bridge:bb
++ ip link set dev br-bb up
++ ip link add name br-a type bridge vlan_filtering 0
++ ip link set dev br-a alias xcv:hub:bridge:lan-a
++ ip link set dev br-a up
++ ip link add name br-b type bridge vlan_filtering 0
++ ip link set dev br-b alias xcv:hub:bridge:lan-b
++ ip link set dev br-b up
+{"hub": "hub", "ports": 10, "missing": ["h-cz-bb", "h-fz-a", "h-fz-b", "h-fz-bb", "h-vc-a", "h-vc-b", "h-vc-bb", "vx-ch-cz", "vx-ch-fz", "vx-ch-vc"]}
+# port vx-ch-fz from fz:can_ch arrived
++ ip link set dev vx-ch-fz alias xcv:hub:can-port:ch-fz
++ ip link set dev vx-ch-fz mtu 72
++ ip link set dev vx-ch-fz up
+{"hub": "hub", "ports": 10, "missing": ["h-cz-bb", "h-fz-a", "h-fz-b", "h-fz-bb", "h-vc-a", "h-vc-b", "h-vc-bb", "vx-ch-cz", "vx-ch-vc"]}
+# port h-fz-a from fz:eth-a arrived
++ ip link set dev h-fz-a alias xcv:hub:port:fz-a
++ ip link set dev h-fz-a master br-a
++ ip link set dev h-fz-a up
+# port h-fz-b from fz:eth-b arrived
++ ip link set dev h-fz-b alias xcv:hub:port:fz-b
++ ip link set dev h-fz-b master br-b
++ ip link set dev h-fz-b up
+# port h-fz-bb from fz:eth-bb arrived
++ ip link set dev h-fz-bb alias xcv:hub:port:fz-bb
++ ip link set dev h-fz-bb master br-bb
++ bridge vlan del dev h-fz-bb vid 1
++ bridge vlan add dev h-fz-bb vid 10
++ ip link set dev h-fz-bb up
+{"hub": "hub", "ports": 10, "missing": ["h-cz-bb", "h-vc-a", "h-vc-b", "h-vc-bb", "vx-ch-cz", "vx-ch-vc"]}
+# port h-vc-a from vc:eth-a arrived
++ ip link set dev h-vc-a alias xcv:hub:port:vc-a
++ ip link set dev h-vc-a master br-a
++ ip link set dev h-vc-a up
+# port h-vc-b from vc:eth-b arrived
++ ip link set dev h-vc-b alias xcv:hub:port:vc-b
++ ip link set dev h-vc-b master br-b
++ ip link set dev h-vc-b up
+# port h-vc-bb from vc:eth-bb arrived
++ ip link set dev h-vc-bb alias xcv:hub:port:vc-bb
++ ip link set dev h-vc-bb master br-bb
++ bridge vlan del dev h-vc-bb vid 1
++ bridge vlan add dev h-vc-bb vid 10
++ bridge vlan add dev h-vc-bb vid 20
++ bridge vlan add dev h-vc-bb vid 99 pvid untagged
++ ip link set dev h-vc-bb up
+# port vx-ch-vc from vc:can_ch arrived
++ ip link set dev vx-ch-vc alias xcv:hub:can-port:ch-vc
++ ip link set dev vx-ch-vc mtu 72
++ ip link set dev vx-ch-vc up
++ cangw -A -s vx-ch-fz -d vx-ch-vc -e
++ cangw -A -s vx-ch-fz -d vx-ch-vc -X -e
++ cangw -A -s vx-ch-vc -d vx-ch-fz -e
++ cangw -A -s vx-ch-vc -d vx-ch-fz -X -e
+{"hub": "hub", "ports": 10, "missing": ["h-cz-bb", "vx-ch-cz"]}
+# port h-cz-bb from cz:eth-bb arrived
++ ip link set dev h-cz-bb alias xcv:hub:port:cz-bb
++ ip link set dev h-cz-bb master br-bb
++ bridge vlan del dev h-cz-bb vid 1
++ bridge vlan add dev h-cz-bb vid 20
++ bridge vlan add dev h-cz-bb vid 99 pvid untagged
++ ip link set dev h-cz-bb up
+# port vx-ch-cz from cz:can_ch arrived
++ ip link set dev vx-ch-cz alias xcv:hub:can-port:ch-cz
++ ip link set dev vx-ch-cz mtu 72
++ ip link set dev vx-ch-cz up
++ cangw -A -s vx-ch-cz -d vx-ch-fz -e
++ cangw -A -s vx-ch-cz -d vx-ch-fz -X -e
++ cangw -A -s vx-ch-cz -d vx-ch-vc -e
++ cangw -A -s vx-ch-cz -d vx-ch-vc -X -e
++ cangw -A -s vx-ch-fz -d vx-ch-cz -e
++ cangw -A -s vx-ch-fz -d vx-ch-cz -X -e
++ cangw -A -s vx-ch-vc -d vx-ch-cz -e
++ cangw -A -s vx-ch-vc -d vx-ch-cz -X -e
+{"hub": "hub", "ports": 10, "missing": []}
+[exit 0]

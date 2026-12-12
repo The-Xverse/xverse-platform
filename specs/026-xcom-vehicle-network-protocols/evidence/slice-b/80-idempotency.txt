@@ -1,0 +1,36 @@
+$ docker exec xcv-vnet-test-e9513a-vc python3 /xcv/tool/xcom_vehicle_vnet.py node-up --node vc --table /xcv/table/binding-table.json
+= can_ch already present with label xcv:vc:vxcan:ch
++ ip link set dev can_ch mtu 72
++ ip link set dev can_ch up
+= eth-a already present with label xcv:vc:veth:vc-a
++ ip link set dev eth-a up
+= eth-b already present with label xcv:vc:veth:vc-b
++ ip link set dev eth-b up
+= eth-bb already present with label xcv:vc:veth:vc-bb
++ ip link set dev eth-bb up
++ ip link set dev eth-a up
++ ip link set dev eth-b up
+= prp0 already present with label xcv:vc:prp:vc-prp
++ ip link set dev prp0 up
+= eth-bb.10 already present with label xcv:vc:vlan:vc-v10
++ ip link set dev eth-bb.10 up
+= eth-bb.20 already present with label xcv:vc:vlan:vc-v20
++ ip link set dev eth-bb.20 up
+= ms20 already present with label xcv:vc:macsec:vc-v20
++ ip link set dev ms20 up
++ ip addr replace 10.77.30.30/24 dev prp0
++ ip addr replace 10.77.10.30/24 dev eth-bb.10
++ ip addr replace 10.77.20.30/24 dev ms20
++ tc qdisc replace dev eth-bb parent root handle 100: taprio num_tc 2 map 0 0 0 0 0 1 1 1 0 0 0 0 0 0 0 0 queues 2@0 2@2 base-time 0 sched-entry S 01 800000 sched-entry S 02 200000 flags 0x0 clockid CLOCK_TAI
+= ptp4l already running (pid 274)
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-fz ping -c 2 -W 1 10.77.10.30
+PING 10.77.10.30 (10.77.10.30) 56(84) bytes of data.
+64 bytes from 10.77.10.30: icmp_seq=1 ttl=64 time=0.048 ms
+64 bytes from 10.77.10.30: icmp_seq=2 ttl=64 time=0.232 ms
+
+--- 10.77.10.30 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1047ms
+rtt min/avg/max/mdev = 0.048/0.140/0.232/0.092 ms
+[exit 0]
+ANALYSIS: {"rc": 0, "skipped": 8, "worked": true}

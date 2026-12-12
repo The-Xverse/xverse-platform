@@ -1,0 +1,49 @@
+---
+title: Radar Digital Twin
+description: A simulated 77 GHz car radar that runs live in a CARLA scene, with its reflections and receiver.
+sidebar:
+  order: 2
+---
+
+import DemoVideo from '../../../../components/DemoVideo.astro';
+import demo from '../../../../data/radar-digital-twin-demo.json';
+
+The Radar Digital Twin simulates a car radar from the scene to the digitized signal. It answers two questions: what would the radar see, and why?
+
+<DemoVideo demo={demo} label="Recorded demo of the Radar Digital Twin dashboard, 85 seconds, no sound" />
+
+## Read the dashboard
+
+| Part of the screen | What it shows |
+| --- | --- |
+| Left column | Direct echoes only. |
+| Middle column | All echoes together, as a radar would receive them. |
+| Right column | Reflected echoes only. |
+| Top row | Distance and speed (range-Doppler). |
+| Middle row | Distance and angle (range-azimuth). |
+| Bottom row | The scene from above. |
+
+Dots mark the real objects in the simulated scene. Rings mark where geometry predicts a reflection.
+
+## What the demo changes
+
+| Change | Result on screen |
+| --- | --- |
+| Bypass the receiver model | The strongest echo moves by 0.1 dB. The echoes are too weak to overload the receiver. |
+| Extra bounces from 0 to 2 | Ghost targets appear. The strongest echo rises from −39.8 to −23.1 dBFS. |
+| Target from metal to human tissue | The estimated cross-section goes from 0.0213 to 0.0206 m². The strongest echo does not change. |
+| Rain from 0 to 21 mm/h | The strongest echo drops by 0.4 dB. |
+
+The simulated radar has 4 transmitters and 4 receivers, which make 16 virtual channels. Each frame has 128 chirps of 256 samples.
+
+## Limits
+
+- Receiver values are **provisional**. They are not yet calibrated against radar hardware.
+- The maps show signal power, not confirmed detections.
+- The cross-section is a model estimate for part of the target's surface.
+
+## Relationship to X-Verse
+
+Today the twin runs on its own and its source is not public. **Target:** in an X-Verse system, it would be one [realization](/docs/concepts/identity/) of a logical radar sensor. A recording or a physical radar could then replace it without changing the rest of the system.
+
+The twin is team work, built on the CARLA simulator and the C-Shenron radar model.

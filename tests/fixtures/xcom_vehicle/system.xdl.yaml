@@ -1,0 +1,111 @@
+apiVersion: xverse.io/xdl/v1alpha1
+kind: System
+metadata:
+  namespace: org.xverse.examples
+  name: zonal-twin
+  version: 0.1.0
+  description: Synthetic zonal E/E twin fixture (front zone, vehicle-control HPC, chassis zone, Ethernet hub).
+  provenance:
+    source: xverse-platform/tests/fixtures/xcom_vehicle
+    revision: unknown
+    maturity: prototype
+    limitations:
+      - Synthetic fixture; not derived from any vehicle.
+spec:
+  nodes:
+    - id: fz
+      roles: [zone-controller]
+    - id: vc
+      roles: [vehicle-control-hpc]
+    - id: cz
+      roles: [zone-controller]
+    - id: hub
+      roles: [ethernet-switch, can-gateway]
+  interfaces:
+    - id: brake-request-if
+      direction: bidirectional
+      payloadSchema: dbc:chassis.dbc#BrakeRequest
+      compatibility: exact
+    - id: radar-objects-if
+      direction: bidirectional
+      payloadSchema: dbc:chassis.dbc#RadarObjects
+      compatibility: exact
+    - id: vehicle-speed-if
+      direction: bidirectional
+      payloadSchema: dbc:chassis.dbc#VehicleSpeed
+      compatibility: exact
+    - id: object-list-if
+      direction: bidirectional
+      payloadSchema: urn:xverse:fixture:object-list:1
+      compatibility: exact
+    - id: drive-mode-if
+      direction: bidirectional
+      payloadSchema: urn:xverse:fixture:drive-mode:1
+      compatibility: exact
+    - id: ethernet-port-if
+      direction: bidirectional
+      payloadSchema: urn:xverse:fixture:ethernet-port:1
+      compatibility: exact
+  endpoints:
+    - {id: vc-brake-out, ownerId: vc, interfaceId: brake-request-if, direction: output}
+    - {id: cz-brake-in, ownerId: cz, interfaceId: brake-request-if, direction: input}
+    - {id: fz-radar-out, ownerId: fz, interfaceId: radar-objects-if, direction: output}
+    - {id: vc-radar-in, ownerId: vc, interfaceId: radar-objects-if, direction: input}
+    - {id: cz-speed-out, ownerId: cz, interfaceId: vehicle-speed-if, direction: output}
+    - {id: vc-speed-in, ownerId: vc, interfaceId: vehicle-speed-if, direction: input}
+    - {id: vc-objects-out, ownerId: vc, interfaceId: object-list-if, direction: output}
+    - {id: cz-objects-in, ownerId: cz, interfaceId: object-list-if, direction: input}
+    - {id: cz-mode-out, ownerId: cz, interfaceId: drive-mode-if, direction: output}
+    - {id: vc-mode-in, ownerId: vc, interfaceId: drive-mode-if, direction: input}
+    - {id: fz-bb-port, ownerId: fz, interfaceId: ethernet-port-if, direction: bidirectional}
+    - {id: vc-bb-port, ownerId: vc, interfaceId: ethernet-port-if, direction: bidirectional}
+    - {id: cz-bb-port, ownerId: cz, interfaceId: ethernet-port-if, direction: bidirectional}
+    - {id: hub-fz-bb-port, ownerId: hub, interfaceId: ethernet-port-if, direction: bidirectional}
+    - {id: hub-vc-bb-port, ownerId: hub, interfaceId: ethernet-port-if, direction: bidirectional}
+    - {id: hub-cz-bb-port, ownerId: hub, interfaceId: ethernet-port-if, direction: bidirectional}
+    - {id: fz-a-port, ownerId: fz, interfaceId: ethernet-port-if, direction: bidirectional}
+    - {id: fz-b-port, ownerId: fz, interfaceId: ethernet-port-if, direction: bidirectional}
+    - {id: vc-a-port, ownerId: vc, interfaceId: ethernet-port-if, direction: bidirectional}
+    - {id: vc-b-port, ownerId: vc, interfaceId: ethernet-port-if, direction: bidirectional}
+    - {id: hub-a-port, ownerId: hub, interfaceId: ethernet-port-if, direction: bidirectional}
+    - {id: hub-b-port, ownerId: hub, interfaceId: ethernet-port-if, direction: bidirectional}
+  flows:
+    - {id: brake-request, sourceEndpointId: vc-brake-out, destinationEndpointIds: [cz-brake-in], interfaceId: brake-request-if, deliveryIntent: latest-value, networkId: chassis-can}
+    - {id: radar-objects, sourceEndpointId: fz-radar-out, destinationEndpointIds: [vc-radar-in], interfaceId: radar-objects-if, deliveryIntent: latest-value, networkId: chassis-can}
+    - {id: vehicle-speed, sourceEndpointId: cz-speed-out, destinationEndpointIds: [vc-speed-in], interfaceId: vehicle-speed-if, deliveryIntent: latest-value}
+    - {id: object-list, sourceEndpointId: vc-objects-out, destinationEndpointIds: [cz-objects-in], interfaceId: object-list-if, deliveryIntent: latest-value, networkId: backbone}
+    - {id: drive-mode, sourceEndpointId: cz-mode-out, destinationEndpointIds: [vc-mode-in], interfaceId: drive-mode-if, deliveryIntent: reliable, networkId: backbone}
+  networks:
+    - {id: chassis-can, scope: chassis, capabilities: [can-fd]}
+    - {id: backbone, scope: vehicle, capabilities: [ethernet, vlan, macsec, gptp, tsn-scheduling]}
+    - {id: lan-a, scope: vehicle, capabilities: [ethernet, prp-lan-a]}
+    - {id: lan-b, scope: vehicle, capabilities: [ethernet, prp-lan-b]}
+  links:
+    - {id: fz-backbone, networkId: backbone, participantEndpointIds: [fz-bb-port, hub-fz-bb-port], connectivity: bidirectional}
+    - {id: vc-backbone, networkId: backbone, participantEndpointIds: [vc-bb-port, hub-vc-bb-port], connectivity: bidirectional}
+    - {id: cz-backbone, networkId: backbone, participantEndpointIds: [cz-bb-port, hub-cz-bb-port], connectivity: bidirectional}
+    - {id: lan-a-seg, networkId: lan-a, participantEndpointIds: [fz-a-port, vc-a-port, hub-a-port], connectivity: shared}
+    - {id: lan-b-seg, networkId: lan-b, participantEndpointIds: [fz-b-port, vc-b-port, hub-b-port], connectivity: shared}
+  protocols:
+    - id: can-fd
+      standardRef: urn:iso:std:iso:11898:-1
+      capabilities: [can-fd-frames, autosar-e2e, autosar-secoc]
+      compatibility: functional emulation over SocketCAN vxcan
+      limitations: [no physical layer or bit timing]
+    - id: someip
+      standardRef: urn:autosar:fo:r24-11:prs-someip
+      capabilities: [someip, someip-sd, autosar-e2e]
+      compatibility: UDP over IPv4 only
+      limitations: [no SOME/IP-TP, no TCP]
+    - id: ethernet
+      standardRef: urn:ieee:std:802.1q
+      capabilities: [vlan, macsec, prp, taprio, gptp]
+      compatibility: Linux software realization
+      limitations: [no timing guarantees, software timestamping]
+  timeDomains:
+    - id: vehicle-time
+      clockClass: wall
+      epoch: gptp-grandmaster
+      rate: one-second-per-second
+      monotonic: true
+  defaultTimeDomainId: vehicle-time

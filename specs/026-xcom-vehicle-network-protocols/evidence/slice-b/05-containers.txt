@@ -1,0 +1,19 @@
+$ docker run -d --name xcv-vnet-test-e9513a-hub --init --network none --cap-add NET_ADMIN --label xcv-vnet-test=e9513a -v /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/worktrees/platform-026/tools/xcom_vehicle:/xcv/tool:ro -v /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/worktrees/platform-026/specs/026-xcom-vehicle-network-protocols/evidence/slice-b/table:/xcv/table:ro aeb-twin-housing:v1 python3 /xcv/tool/xcom_vehicle_vnet.py hub-up --table /xcv/table/binding-table.json --follow
+cff7863c7307b727467028a84b5f6988568b9487278e80480e793fb1aafc3cb2
+[exit 0]
+$ docker run -d --name xcv-vnet-test-e9513a-fz --pid container:xcv-vnet-test-e9513a-hub --network none --cap-add NET_ADMIN --label xcv-vnet-test=e9513a -v /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/worktrees/platform-026/tools/xcom_vehicle:/xcv/tool:ro -v /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/worktrees/platform-026/specs/026-xcom-vehicle-network-protocols/evidence/slice-b/table:/xcv/table:ro aeb-twin-housing:v1 sleep infinity
+d9d7b3cff5287a32dc5217e5658cad91e93fc1e7c95ca167eb0e9d62d907d2b6
+[exit 0]
+$ docker run -d --name xcv-vnet-test-e9513a-vc --pid container:xcv-vnet-test-e9513a-hub --network none --cap-add NET_ADMIN --label xcv-vnet-test=e9513a -v /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/worktrees/platform-026/tools/xcom_vehicle:/xcv/tool:ro -v /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/worktrees/platform-026/specs/026-xcom-vehicle-network-protocols/evidence/slice-b/table:/xcv/table:ro aeb-twin-housing:v1 sleep infinity
+c5243273508bc0caf3e07a271a44265e6f6d28054e5fbb5f65e56edda2c19b1e
+[exit 0]
+$ docker run -d --name xcv-vnet-test-e9513a-cz --pid container:xcv-vnet-test-e9513a-hub --network none --cap-add NET_ADMIN --label xcv-vnet-test=e9513a -v /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/worktrees/platform-026/tools/xcom_vehicle:/xcv/tool:ro -v /media/jefferson/11c42dee-73a3-4c2b-ab42-a0440011d9e0/.x-verse-build/aeb-twin/worktrees/platform-026/specs/026-xcom-vehicle-network-protocols/evidence/slice-b/table:/xcv/table:ro aeb-twin-housing:v1 sleep infinity
+108fe615e6bd2997a0b67b10e19d912ef4655ae7ef353dd5386ebf536fa0ab41
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-vc ps -o pid,comm -p 1
+    PID COMMAND
+      1 docker-init
+[exit 0]
+$ docker exec xcv-vnet-test-e9513a-vc id
+uid=0(root) gid=0(root) groups=0(root)
+[exit 0]

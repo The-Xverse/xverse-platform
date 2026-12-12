@@ -1,0 +1,116 @@
+$ docker run --rm --cap-add NET_ADMIN -v /dev/shm/xcv-root-evidence/src/xverse/xcom_vehicle:/b:ro aeb-twin-housing:v1 sh -c ip link add vcan0 type vcan && ip link set vcan0 mtu 72 up; ip link add vcan1 type vcan && ip link set vcan1 mtu 16 up; rc=0; for t in /b/xverse_xcom_vehicle_posix_socketcan_test /b/xverse_xcom_vehicle_posix_udp_test /b/src/providers/xverse_xcom_vehicle_providers_*_tests; do [ -x $t ] || continue; echo "== $t"; XCV_CAN_CLASSIC_IF=vcan1 $t; e=$?; echo "exit[$t]=$e"; [ $e -eq 0 ] || rc=1; done; exit $rc
+== /b/xverse_xcom_vehicle_posix_socketcan_test
+[ RUN      ] posix.socketcan
+interface: vcan0
+classic interface: vcan1
+note: FD send on classic interface errno 22
+[       OK ] posix.socketcan: 159 checks, 0 failures
+exit[/b/xverse_xcom_vehicle_posix_socketcan_test]=0
+== /b/xverse_xcom_vehicle_posix_udp_test
+[ RUN      ] posix.udp
+note: SO_BINDTODEVICE lo: ok (errno 0)
+[       OK ] posix.udp: 50 checks, 0 failures
+exit[/b/xverse_xcom_vehicle_posix_udp_test]=0
+== /b/src/providers/xverse_xcom_vehicle_providers_binding_tests
+Running main() from ./googletest/src/gtest_main.cc
+[==========] Running 6 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 6 tests from XcvProviderBinding
+[ RUN      ] XcvProviderBinding.DescriptorClaimsBeyondImplementationAreIncompatible
+[       OK ] XcvProviderBinding.DescriptorClaimsBeyondImplementationAreIncompatible (0 ms)
+[ RUN      ] XcvProviderBinding.CanInvalidBindingsFailBeforeSockets
+[       OK ] XcvProviderBinding.CanInvalidBindingsFailBeforeSockets (3 ms)
+[ RUN      ] XcvProviderBinding.SomeIpInvalidBindingsFailBeforeSockets
+[       OK ] XcvProviderBinding.SomeIpInvalidBindingsFailBeforeSockets (0 ms)
+[ RUN      ] XcvProviderBinding.MethodInteractionsAreNotBound
+[       OK ] XcvProviderBinding.MethodInteractionsAreNotBound (0 ms)
+[ RUN      ] XcvProviderBinding.ItemPayloadMustMatchAuthenticLength
+[       OK ] XcvProviderBinding.ItemPayloadMustMatchAuthenticLength (0 ms)
+[ RUN      ] XcvProviderBinding.HeaderInclusiveE2EScopeIsRejected
+[       OK ] XcvProviderBinding.HeaderInclusiveE2EScopeIsRejected (0 ms)
+[----------] 6 tests from XcvProviderBinding (5 ms total)
+
+[----------] Global test environment tear-down
+[==========] 6 tests from 1 test suite ran. (5 ms total)
+[  PASSED  ] 6 tests.
+exit[/b/src/providers/xverse_xcom_vehicle_providers_binding_tests]=0
+== /b/src/providers/xverse_xcom_vehicle_providers_canfd_live_tests
+Running main() from ./googletest/src/gtest_main.cc
+[==========] Running 4 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 4 tests from XcvCanFdLive
+[ RUN      ] XcvCanFdLive.ProtectedItemsCrossNodes
+[       OK ] XcvCanFdLive.ProtectedItemsCrossNodes (1 ms)
+[ RUN      ] XcvCanFdLive.E2EFaultClassesAreDetectedAndNotDelivered
+[       OK ] XcvCanFdLive.E2EFaultClassesAreDetectedAndNotDelivered (503 ms)
+[ RUN      ] XcvCanFdLive.SecOcRejectsReplayTamperingAndWrongKey
+[       OK ] XcvCanFdLive.SecOcRejectsReplayTamperingAndWrongKey (303 ms)
+[ RUN      ] XcvCanFdLive.ItemFromAnotherProcessIsReceived
+received 3 items from child process 15 over vcan0
+[       OK ] XcvCanFdLive.ItemFromAnotherProcessIsReceived (3 ms)
+[----------] 4 tests from XcvCanFdLive (811 ms total)
+
+[----------] Global test environment tear-down
+[==========] 4 tests from 1 test suite ran. (811 ms total)
+[  PASSED  ] 4 tests.
+exit[/b/src/providers/xverse_xcom_vehicle_providers_canfd_live_tests]=0
+== /b/src/providers/xverse_xcom_vehicle_providers_contract_suite_tests
+Running main() from ./googletest/src/gtest_main.cc
+[==========] Running 2 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 2 tests from XcvProviderContractSuite
+[ RUN      ] XcvProviderContractSuite.SocketCanFdProviderPassesReusedSuite
+  P-01 PASS descriptor identity, compatibility, and instance identity
+  P-02 PASS explicit provider registration
+  P-03 PASS duplicate registration rejected
+  P-04 PASS unsupported contract version rejected before dispatch
+  P-05 PASS prepare and activate the exact route
+  P-06 PASS first accepted item
+  P-07 PASS saturation rejects the new item without dropping earlier items
+  P-08 PASS bounded active route state
+  P-09 PASS bounded reconcile reporting
+  P-10 PASS FIFO receive returns the exact earlier item
+  P-11 PASS empty route reported explicitly
+  P-12 PASS drain
+  P-13 PASS close an empty drained route
+[       OK ] XcvProviderContractSuite.SocketCanFdProviderPassesReusedSuite (1 ms)
+[ RUN      ] XcvProviderContractSuite.SomeIpProviderPassesReusedSuite
+  P-01 PASS descriptor identity, compatibility, and instance identity
+  P-02 PASS explicit provider registration
+  P-03 PASS duplicate registration rejected
+  P-04 PASS unsupported contract version rejected before dispatch
+  P-05 PASS prepare and activate the exact route
+  P-06 PASS first accepted item
+  P-07 PASS saturation rejects the new item without dropping earlier items
+  P-08 PASS bounded active route state
+  P-09 PASS bounded reconcile reporting
+  P-10 PASS FIFO receive returns the exact earlier item
+  P-11 PASS empty route reported explicitly
+  P-12 PASS drain
+  P-13 PASS close an empty drained route
+[       OK ] XcvProviderContractSuite.SomeIpProviderPassesReusedSuite (0 ms)
+[----------] 2 tests from XcvProviderContractSuite (2 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 1 test suite ran. (2 ms total)
+[  PASSED  ] 2 tests.
+exit[/b/src/providers/xverse_xcom_vehicle_providers_contract_suite_tests]=0
+== /b/src/providers/xverse_xcom_vehicle_providers_someip_live_tests
+Running main() from ./googletest/src/gtest_main.cc
+[==========] Running 3 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 3 tests from XcvSomeIpLive
+[ RUN      ] XcvSomeIpLive.DiscoverySubscriptionAndProtectedEvents
+SD: offers_sent=1 subscribes_acked=1 events_sent=4; client offers=1 acks=1 events=4
+[       OK ] XcvSomeIpLive.DiscoverySubscriptionAndProtectedEvents (10 ms)
+[ RUN      ] XcvSomeIpLive.WrongE2EDataIdIsErrorAndNotDelivered
+[       OK ] XcvSomeIpLive.WrongE2EDataIdIsErrorAndNotDelivered (513 ms)
+[ RUN      ] XcvSomeIpLive.ItemFromAnotherProcessIsReceived
+[       OK ] XcvSomeIpLive.ItemFromAnotherProcessIsReceived (315 ms)
+[----------] 3 tests from XcvSomeIpLive (839 ms total)
+
+[----------] Global test environment tear-down
+[==========] 3 tests from 1 test suite ran. (839 ms total)
+[  PASSED  ] 3 tests.
+exit[/b/src/providers/xverse_xcom_vehicle_providers_someip_live_tests]=0
+exit=0

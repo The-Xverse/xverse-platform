@@ -1,0 +1,84 @@
+VERSION "xcv-fixture-0.1"
+
+
+NS_ :
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	CAT_DEF_
+	CAT_
+	FILTER
+	BA_DEF_DEF_
+	EV_DATA_
+	ENVVAR_DATA_
+	SGTYPE_
+	SGTYPE_VAL_
+	BA_DEF_SGTYPE_
+	BA_SGTYPE_
+	SIG_TYPE_REF_
+	VAL_TABLE_
+	SIG_GROUP_
+	SIG_VALTYPE_
+	SIGTYPE_VALTYPE_
+	BO_TX_BU_
+	BA_DEF_REL_
+	BA_REL_
+	BA_DEF_DEF_REL_
+	BU_SG_REL_
+	BU_EV_REL_
+	BU_BO_REL_
+	SG_MUL_VAL_
+
+BS_:
+
+BU_: VC FZ CZ
+
+VAL_TABLE_ OnOff 1 "On" 0 "Off" ;
+
+
+BO_ 256 BrakeRequest: 8 VC
+ SG_ BrakeDecel : 16|16@1+ (0.001,0) [0|20] "m/s^2" CZ
+ SG_ BrakeActive : 32|1@1+ (1,0) [0|1] "" CZ
+ SG_ TargetAccel : 47|12@0- (0.01,-5) [-25|15] "m/s^2" CZ,FZ
+
+BO_ 2147484160 RadarObjects: 32 FZ
+ SG_ ObjDistance : 24|16@1+ (0.01,0) [0|655.35] "m" VC
+ SG_ ObjRelSpeed : 55|16@0- (0.01,0) [-327.68|327.67] "m/s" VC
+ SG_ ObjCount : 64|8@1+ (1,0) [0|255] "" VC
+ SG_ ObjAngle : 72|12@1- (0.1,-90) [-294.8|114.7] "deg" VC
+ SG_ ObjQuality : 200|8@1+ (1,0) [0|255] "" VC
+
+BO_ 768 VehicleSpeed: 8 CZ
+ SG_ VehSpeed : 0|16@1+ (0.01,0) [0|655.35] "km/h" VC,FZ
+ SG_ YawRate : 23|16@0- (0.01,0) [-327.68|327.67] "deg/s" VC
+
+BO_ 1024 MuxDiag: 8 CZ
+ SG_ DiagMux M : 0|8@1+ (1,0) [0|255] "" VC
+ SG_ DiagA m0 : 8|16@1+ (1,0) [0|65535] "" VC
+ SG_ DiagB m1 : 8|16@1+ (1,0) [0|65535] "" VC
+
+BO_ 3221225472 VECTOR__INDEPENDENT_SIG_MSG: 0 Vector__XXX
+ SG_ Orphan : 0|8@1+ (1,0) [0|0] "" Vector__XXX
+
+
+CM_ "Synthetic chassis CAN FD fixture for capability 026; not derived from any vehicle.";
+CM_ BO_ 2147484160 "Front radar object summary;
+spans two lines and contains a semicolon.";
+CM_ SG_ 256 BrakeDecel "Requested deceleration.";
+BA_DEF_ BO_ "VFrameFormat" ENUM "StandardCAN","ExtendedCAN","reserved","J1939PG","reserved","reserved","reserved","reserved","reserved","reserved","reserved","reserved","reserved","reserved","StandardCAN_FD","ExtendedCAN_FD";
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 10000;
+BA_DEF_ BO_ "CANFD_BRS" ENUM "0","1";
+BA_DEF_ "BusType" STRING ;
+BA_DEF_DEF_ "VFrameFormat" "StandardCAN";
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_DEF_DEF_ "CANFD_BRS" "1";
+BA_DEF_DEF_ "BusType" "CAN FD";
+BA_ "BusType" "CAN FD";
+BA_ "VFrameFormat" BO_ 2147484160 15;
+BA_ "CANFD_BRS" BO_ 2147484160 1;
+BA_ "GenMsgCycleTime" BO_ 256 10;
+BA_ "GenMsgCycleTime" BO_ 2147484160 50;
+BA_ "GenMsgCycleTime" BO_ 768 20;
+VAL_ 256 BrakeActive 1 "Active" 0 "Inactive" ;

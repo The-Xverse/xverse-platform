@@ -1,0 +1,31 @@
+$ ip -d link
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+eth-a@if5        UP             2a:0b:9e:15:a9:cd <BROADCAST,MULTICAST,UP,LOWER_UP> 
+eth-b@if6        UP             96:f7:75:44:99:e2 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+eth-bb@if7       UP             d2:7a:01:0b:6a:0e <BROADCAST,MULTICAST,UP,LOWER_UP> 
+prp0             UP             2a:0b:9e:15:a9:cd <BROADCAST,MULTICAST,UP,LOWER_UP> 
+eth-bb.20@eth-bb UP             d2:7a:01:0b:6a:0e <BROADCAST,MULTICAST,UP,LOWER_UP> 
+ms20@eth-bb.20   UP             d2:7a:01:0b:6a:0e <BROADCAST,MULTICAST,UP,LOWER_UP> 
+
+$ ip -d link show type macsec
+    macsec sci 0000000000001e30 protect on cipher GCM-AES-128 icvlen 16 encodingsa 0 validate strict offload off encrypt on send_sci on end_station off scb off replay off addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 65536 tso_max_segs 65535 gro_max_size 65536 
+    alias xcv:vc:macsec:vc-v20
+
+$ ip macsec show
+7: ms20: protect on validate strict sc off sa off encrypt on send_sci on end_station off scb off replay off 
+    cipher suite: GCM-AES-128, using ICV length 16
+    TXSC: 0000000000001e30 on SA 0
+        0: PN 3072, state on, key <redacted>
+    RXSC: 0000000000001e40, state on
+        0: PN 3068, state on, key <redacted>
+    offload: off 
+
+$ tc qdisc show
+qdisc taprio 100: dev eth-bb root refcnt 5 tc 2 map 0 0 0 0 0 1 1 1 0 0 0 0 0 0 0 0
+	index 0 cmd S gatemask 0x1 interval 800000
+	index 1 cmd S gatemask 0x2 interval 200000
+
+$ ps (ptp4l)
+    116 ptp4l -f /run/xcom-vehicle-vnet/ptp4l-vc.cfg -i eth-bb -S -m -q
+    254 ptp4l -f /run/xcom-vehicle-vnet/ptp4l-cz.cfg -i eth-bb -S -m -q
+   1361 sh -c echo "\$ ip -d link"; ip -d -br link; echo; echo "\$ ip -d link show type macsec"; ip -d link show type macsec | grep -E "macsec|cipher|protect|validate"; echo; echo "\$ ip macsec show"; ip macsec show 2>&1 | sed -E "s/key [0-9a-f]+/key <redacted>/"; echo; echo "\$ tc qdisc show"; tc qdisc show | grep -E "taprio|index|sched" | head -12; echo; echo "\$ ps (ptp4l)"; ps -eo pid,args | grep [p]tp4l
