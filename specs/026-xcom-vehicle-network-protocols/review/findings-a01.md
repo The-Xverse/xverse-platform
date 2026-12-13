@@ -27,3 +27,20 @@
 - Header, contract and code agree.
 
 **Not checked:** lld and non-Linux targets; the reviewer's own ASan run; consumers outside the worktree; concurrency.
+
+## Re-review of the repair successor `d080ebcba` (findings before repair)
+
+- **Date:** 2026-12-13. This was a separate read-only re-review by a Claude subagent, not the implementer; it modified no file.
+- **Checks the re-reviewer ran:** Debug ctest 16/16; the export check with GNU nm 2.38 and llvm-nm-14; eight altered nm outputs, all rejected; and a mutation of the wrong-kind case, which the C test catches.
+
+| ID | Verdict |
+| --- | --- |
+| RA-01 | partly repaired: `tasks.md` records A-01. `spec.md` and `traceability.json` do not mention it, `review/acceptance-manifest-a01.sha256` is absent, and the status of the accepted manifest is not stated (9 files now differ from it). |
+| RA-02 to RA-08 | repaired |
+
+| ID | Severity | Where | Finding |
+| --- | --- | --- | --- |
+| RB-01 | MINOR | `capi.md:46-47`, `xcv_capi.h:54-55` | Restarting from an older value re-opens every freshness value in (older, latest] within the resynchronization reach, not only the PDUs that were accepted, so withheld or lost PDUs are re-opened too. A probe showed a never-accepted FV 2 accepted after a restart from 1. |
+| RB-02 | NIT | `xcv_capi.h:55` | "Persisting a newer value is not possible through this ABI" is false: a caller can pass any value. Passing a value that is too high rejects valid PDUs until the sender passes it. The contract has no such sentence, so the header diverges from it. |
+| RB-03 | NIT | `capi.md:46`, `xcv_capi.h:56` | "PDUs sent while it was down still need resynchronization" is loose. A short gap is recovered by normal reconstruction; the accurate statement is that the downtime gap has the same reach limit as a loss. |
+| RB-04 | NIT (predates the repair) | `capi.md:42` | "One-sided restarts keep failing with XCV_SECOC_MAC_FAILED" contradicts the replay text: a receiver restarted on its own from an old value recovers through resynchronization when the sender is within reach, and then accepts replays. |
