@@ -53,7 +53,7 @@ jobs:
           cat "$RUNNER_TEMP/xvdx-tools/test-environment" >> "$GITHUB_ENV"
           printf 'XVERSE_XCOM_TOOLCHAIN=%s\n' "$RUNNER_TEMP/xvdx-xcom/prefix" >> "$GITHUB_ENV"
           printf 'XVERSE_XCOM_PACKAGE_MANIFEST=%s\n' "$RUNNER_TEMP/xvdx-xcom/packages/package-manifest.json" >> "$GITHUB_ENV"
-          printf '%s\n' 'XVERSE_XCOM_T025_TEST_TOOLCHAIN=/' >> "$GITHUB_ENV"
+          printf 'XVERSE_XCOM_T025_TEST_TOOLCHAIN=%s\n' "$RUNNER_TEMP/xvdx-xcom/gtest-prefix" >> "$GITHUB_ENV"
       - name: Qualify the public fixture and rebuild HDK 1.1.0
         run: |
           bash scripts/prepare_virtual_silicon_dx_ci.sh "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE" "$RENODE_ROOT" "$RVI_ROOT" "$RUNNER_TEMP/xvdx-fixtures"
@@ -64,7 +64,7 @@ jobs:
           mkdir "$evidence"
           git rev-parse HEAD 'HEAD^{tree}' > "$evidence/candidate.txt"
           { uname -srm; git --version; python3 --version; uv --version; cmake --version; ninja --version; c++ --version; } > "$evidence/tools.txt"
-          sha256sum uv.lock "$XVERSE_XCOM_PACKAGE_MANIFEST" "$RTL_BUNDLE/bundle-manifest.json" "$DX_HDK/hdk-manifest.json" > "$evidence/inputs.sha256"
+          sha256sum uv.lock "$XVERSE_XCOM_PACKAGE_MANIFEST" "$RUNNER_TEMP"/xvdx-xcom/gtest-packages/*.deb "$RTL_BUNDLE/bundle-manifest.json" "$DX_HDK/hdk-manifest.json" > "$evidence/inputs.sha256"
           export LD_LIBRARY_PATH="$XVERSE_XCOM_TOOLCHAIN/usr/lib/x86_64-linux-gnu"
           cmake -S . -B "$RUNNER_TEMP/xvdx-native" -G Ninja -DBUILD_TESTING=ON 2>&1 | tee "$evidence/native-configure.log"
           cmake --build "$RUNNER_TEMP/xvdx-native" --target xverse_maestro_public_native_exchange 2>&1 | tee "$evidence/native-build.log"
