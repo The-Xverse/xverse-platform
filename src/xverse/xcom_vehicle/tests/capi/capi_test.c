@@ -1,4 +1,4 @@
-/* T033: C99 test of libxverse_xcom_vehicle_capi.so (contracts/capi.md v0.1).
+/* T033: C99 test of libxverse_xcom_vehicle_capi.so (contracts/capi.md v0.2, A-01).
  * Reproduces the AUTOSAR R24-11 PRS E2E examples (Tables 6.27, 6.28, 6.48-6.52; see
  * evidence/slice-a/vectors.md) and a SecOC Profile 1 round trip with the derived known answer
  * (Data ID 0x0102, RFC 4493 key, deadbeef, FV 1 -> deadbeef 01 bcc79e) through the C ABI. */
@@ -163,6 +163,46 @@ static void secoc(void) {
   }
   CHECK(xcv_secoc_p1_create(0x0102, NULL, 0) == NULL);
   CHECK(xcv_secoc_p1_create(0x0102, key, UINT64_MAX) == NULL);
+  {
+    /* A-01: last accepted freshness value of the receive direction. rx accepted 1, 2 and 3. */
+    uint64_t fv = 99;
+    CHECK(xcv_secoc_p1_rx_freshness(rx, &fv) == XCV_OK && fv == 3);
+    CHECK(xcv_secoc_p1_verify(rx, first, 8, &authentic_length) == XCV_SECOC_MAC_FAILED);
+    CHECK(xcv_secoc_p1_rx_freshness(rx, &fv) == XCV_OK && fv == 3); /* failure leaves it */
+    fv = 99;
+    CHECK(xcv_secoc_p1_rx_freshness(NULL, &fv) == XCV_E_INPUT && fv == 99);
+    CHECK(xcv_secoc_p1_rx_freshness(rx, NULL) == XCV_E_INPUT);
+  }
+  {
+    /* A-01: a value accepted through resynchronization is reported exactly (700, not the 444 an
+       8-bit mirror would give), a receiver restarted from it rejects the replay of that PDU and
+       accepts the next one. */
+    void* sender = xcv_secoc_p1_create(0x0102, key, 0);
+    void* receiver = xcv_secoc_p1_create(0x0102, key, 0);
+    void* restarted;
+    uint64_t fv = 0;
+    int i;
+    CHECK(xcv_secoc_p1_rx_freshness(receiver, &fv) == XCV_OK && fv == 0); /* initial value */
+    for (i = 0; i < 700; ++i) {
+      CHECK(xcv_secoc_p1_protect(sender, authentic, 4, secured, sizeof secured, &secured_length) == XCV_OK);
+    }
+    CHECK(xcv_secoc_p1_verify(receiver, secured, 8, &authentic_length) == XCV_SECOC_OK);
+    CHECK(xcv_secoc_p1_rx_freshness(receiver, &fv) == XCV_OK && fv == 700);
+    restarted = xcv_secoc_p1_create(0x0102, key, fv);
+    CHECK(xcv_secoc_p1_verify(restarted, secured, 8, &authentic_length) == XCV_SECOC_MAC_FAILED);
+    CHECK(xcv_secoc_p1_protect(sender, authentic, 4, secured, sizeof secured, &secured_length) == XCV_OK);
+    CHECK(xcv_secoc_p1_verify(restarted, secured, 8, &authentic_length) == XCV_SECOC_OK);
+    CHECK(xcv_secoc_p1_rx_freshness(restarted, &fv) == XCV_OK && fv == 701);
+    {
+      void* p11 = xcv_e2e_p11_create(0x123, 1, 0, 8, 12, 1, 8);
+      fv = 42;
+      CHECK(xcv_secoc_p1_rx_freshness(p11, &fv) == XCV_E_INPUT && fv == 42); /* wrong handle kind */
+      xcv_e2e_p11_destroy(p11);
+    }
+    xcv_secoc_p1_destroy(sender);
+    xcv_secoc_p1_destroy(receiver);
+    xcv_secoc_p1_destroy(restarted);
+  }
   xcv_secoc_p1_destroy(tx);
   xcv_secoc_p1_destroy(rx);
 }
@@ -206,7 +246,8 @@ static void signals_and_helpers(void) {
     CHECK(xcv_someip_decode_header(msg, 19, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL) == XCV_E_INPUT);
     CHECK(xcv_someip_encode_header(NULL, 0, 0, 0, 0, 0, 0, 0, 0) == XCV_E_INPUT);
   }
-  CHECK(xcv_version() != NULL && strstr(xcv_version(), "xverse.xcom.vehicle 0.1") != NULL);
+  CHECK(xcv_version() != NULL && strstr(xcv_version(), "xverse.xcom.vehicle 0.1") != NULL &&
+        strstr(xcv_version(), "capi 0.2") != NULL);
   printf("version: %s\n", xcv_version());
 }
 

@@ -1,6 +1,6 @@
 /*
  * xcv_capi.h - C ABI of the X-COM vehicle network protocol codec (capability 026, contract
- * contracts/capi.md v0.1, task T033).
+ * contracts/capi.md v0.2, task T033; v0.2 adds xcv_secoc_p1_rx_freshness, amendment A-01).
  *
  * Thin, allocation-owning wrapper over the freestanding codec for consumers that cannot use C++
  * (for example Python models through ctypes). It adds no protocol semantics. Handles are opaque;
@@ -21,8 +21,9 @@
  *    use one handle per direction as the contract states. Full freshness length is 64 bits;
  *    initial_freshness = UINT64_MAX is rejected. The receive direction uses the codec defaults:
  *    no extra verification attempt and 16 resynchronization windows (codec/secoc.hpp, RF-001),
- *    so up to 16 * 256 consecutive lost PDUs are recovered; larger gaps and one-sided restarts
- *    keep failing with XCV_SECOC_MAC_FAILED.
+ *    so the receiver accepts exactly the values in (L, L + 4352], L its last accepted value: up
+ *    to 4351 consecutive lost PDUs are recovered, larger gaps keep failing with
+ *    XCV_SECOC_MAC_FAILED (RC-03). For restarts see the v0.2 addition below (RC-02).
  *  - xcv_secoc_p1_protect returns XCV_OK or XCV_E_INPUT (invalid input, too small capacity, or
  *    exhausted freshness counter).
  *  - xcv_secoc_p1_verify returns XCV_SECOC_* for a valid call (XCV_SECOC_INPUT for a PDU shorter
@@ -43,6 +44,21 @@
  *    offset >= length, or a size error (fewer than 16 bytes left, Length < 8, Length beyond the
  *    datagram; *consumed = 0: the rest of the datagram must be dropped, [PRS_SOMEIP_00910]).
  *  - xcv_signal_unpack stores unsigned signals of 64 bits as their two's complement int64 image.
+ *
+ * Contract v0.2 addition (amendment A-01, specified in contracts/capi.md):
+ *  - xcv_secoc_p1_rx_freshness stores in *last_accepted the full freshness value of the receive
+ *    direction: initial_freshness until the first XCV_SECOC_OK, then the value accepted by the
+ *    latest XCV_SECOC_OK, including a value accepted through resynchronization. Failed
+ *    verifications do not change it. It returns XCV_OK, or XCV_E_INPUT (and leaves *last_accepted
+ *    unchanged) for a NULL or wrong-kind handle or a NULL pointer.
+ *  - Restart (the normative text is contracts/capi.md): a receiver created with initial_freshness
+ *    equal to its last accepted value behaves as if it had not restarted; the downtime gap has the
+ *    reach of a loss. A lower value re-opens every freshness value in (lower, last accepted],
+ *    accepted before or not: captured PDUs spaced at most 4352 apart walk the receiver through the
+ *    whole range wherever the sender is (replay, RC-01). A higher value rejects valid PDUs until the
+ *    sender passes it. UINT64_MAX cannot be passed back (create rejects it).
+ *  - Transmit side: a failed xcv_secoc_p1_protect consumes no freshness value, so the last value
+ *    used is initial_freshness + the number of XCV_OK protects.
  */
 #ifndef XVERSE_XCOM_VEHICLE_CAPI_XCV_CAPI_H
 #define XVERSE_XCOM_VEHICLE_CAPI_XCV_CAPI_H
@@ -92,6 +108,8 @@ XCV_API int xcv_secoc_p1_protect(void* h, const uint8_t* authentic, size_t lengt
                                  size_t capacity, size_t* secured_length);
 XCV_API int xcv_secoc_p1_verify(void* h, const uint8_t* secured, size_t length, size_t* authentic_length);
 XCV_API void xcv_secoc_p1_destroy(void* h);
+/* Contract v0.2 (symbol version XCV_CAPI_0.2): last accepted full freshness value. */
+XCV_API int xcv_secoc_p1_rx_freshness(void* h, uint64_t* last_accepted);
 
 /* DBC signal raw value packing; motorola 1 = big endian (DBC @0), signed 1 = two's complement. */
 XCV_API int xcv_signal_pack(uint8_t* data, size_t length, uint16_t start_bit, uint8_t bit_length,

@@ -1,0 +1,48 @@
+ASan/UBSan flags: -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
+warnings: 0
+Internal ctest changing into directory: <scratch>/asan
+Test project <scratch>/asan
+      Start  1: xcom_vehicle.posix_udp_test
+ 1/14 Test  #1: xcom_vehicle.posix_udp_test .............   Passed    0.44 sec
+      Start  2: xcom_vehicle.posix_socketcan_test
+ 2/14 Test  #2: xcom_vehicle.posix_socketcan_test .......***Skipped   0.02 sec
+      Start  3: xcom_vehicle.capi_c_test
+ 3/14 Test  #3: xcom_vehicle.capi_c_test ................   Passed    0.04 sec
+      Start  4: xcom_vehicle.capi_exports
+ 4/14 Test  #4: xcom_vehicle.capi_exports ...............   Passed    0.04 sec
+      Start  5: xcom_vehicle.codec_crc_test
+ 5/14 Test  #5: xcom_vehicle.codec_crc_test .............   Passed    0.02 sec
+      Start  6: xcom_vehicle.codec_e2e_p05_test
+ 6/14 Test  #6: xcom_vehicle.codec_e2e_p05_test .........   Passed    0.02 sec
+      Start  7: xcom_vehicle.codec_e2e_p11_test
+ 7/14 Test  #7: xcom_vehicle.codec_e2e_p11_test .........   Passed    0.01 sec
+      Start  8: xcom_vehicle.codec_crypto_test
+ 8/14 Test  #8: xcom_vehicle.codec_crypto_test ..........   Passed    0.02 sec
+      Start  9: xcom_vehicle.codec_secoc_test
+ 9/14 Test  #9: xcom_vehicle.codec_secoc_test ...........   Passed    0.21 sec
+      Start 10: xcom_vehicle.codec_someip_test
+10/14 Test #10: xcom_vehicle.codec_someip_test ..........   Passed    0.01 sec
+      Start 11: xcom_vehicle.codec_someip_sd_test
+11/14 Test #11: xcom_vehicle.codec_someip_sd_test .......   Passed    0.01 sec
+      Start 12: xcom_vehicle.codec_canfd_test
+12/14 Test #12: xcom_vehicle.codec_canfd_test ...........   Passed    0.01 sec
+      Start 13: xcom_vehicle.stack_sd_test
+13/14 Test #13: xcom_vehicle.stack_sd_test ..............   Passed    0.02 sec
+      Start 14: xcom_vehicle.stack_protected_pdu_test
+14/14 Test #14: xcom_vehicle.stack_protected_pdu_test ...   Passed    0.03 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Label Time Summary:
+live                  =   0.46 sec*proc (2 tests)
+vcan                  =   0.02 sec*proc (1 test)
+xcom-vehicle-capi     =   0.08 sec*proc (2 tests)
+xcom-vehicle-codec    =   0.32 sec*proc (8 tests)
+xcom-vehicle-posix    =   0.46 sec*proc (2 tests)
+xcom-vehicle-stack    =   0.06 sec*proc (2 tests)
+
+Total Test time (real) =   0.92 sec
+
+The following tests did not run:
+	  2 - xcom_vehicle.posix_socketcan_test (Skipped)
+exit=0

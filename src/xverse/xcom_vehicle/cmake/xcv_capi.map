@@ -1,7 +1,15 @@
-/* Export only the contract symbols of libxverse_xcom_vehicle_capi.so (contracts/capi.md v0.1). */
+/* Export only the contract symbols of libxverse_xcom_vehicle_capi.so (contracts/capi.md v0.2).
+   v0.1 symbols keep version XCV_CAPI_0.1; symbols added later get their own node, so a consumer
+   linked against v0.1 still resolves and a consumer that needs v0.2 fails to load on v0.1.
+   An explicit name in a later node takes precedence over the xcv_* pattern of XCV_CAPI_0.1. */
 XCV_CAPI_0.1 {
   global:
     xcv_*;
   local:
     *;
 };
+
+XCV_CAPI_0.2 {
+  global:
+    xcv_secoc_p1_rx_freshness;
+} XCV_CAPI_0.1;

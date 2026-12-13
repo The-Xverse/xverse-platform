@@ -1,0 +1,164 @@
+$ cmake -S src/src/xverse/xcom_vehicle -B <scratch>/dbg -G Ninja -DCMAKE_BUILD_TYPE=Debug
+-- Configuring done
+-- Generating done
+-- Build files have been written to: <scratch>/dbg
+$ cmake --build <scratch>/dbg
+warnings: 0
+$ ctest --test-dir <scratch>/dbg --output-on-failure -V
+Internal ctest changing into directory: <scratch>/dbg
+UpdateCTestConfiguration  from :<scratch>/dbg/DartConfiguration.tcl
+Parse Config file:<scratch>/dbg/DartConfiguration.tcl
+UpdateCTestConfiguration  from :<scratch>/dbg/DartConfiguration.tcl
+Parse Config file:<scratch>/dbg/DartConfiguration.tcl
+Test project <scratch>/dbg
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+      Start  1: xcom_vehicle.posix_udp_test
+
+1: Test command: <scratch>/dbg/xverse_xcom_vehicle_posix_udp_test
+1: Test timeout computed to be: 60
+1: [ RUN      ] posix.udp
+1: note: SO_BINDTODEVICE lo: ok (errno 0)
+1: [       OK ] posix.udp: 50 checks, 0 failures
+ 1/16 Test  #1: xcom_vehicle.posix_udp_test .............   Passed    0.42 sec
+test 2
+      Start  2: xcom_vehicle.posix_socketcan_test
+
+2: Test command: <scratch>/dbg/xverse_xcom_vehicle_posix_socketcan_test
+2: Test timeout computed to be: 60
+2: SKIP: CAN interface vcan0 not present in this network namespace
+ 2/16 Test  #2: xcom_vehicle.posix_socketcan_test .......***Skipped   0.00 sec
+test 3
+      Start  3: xcom_vehicle.capi_c_test
+
+3: Test command: <scratch>/dbg/xverse_xcom_vehicle_capi_c_test
+3: Test timeout computed to be: 60
+3: [ RUN      ] capi.c
+3: version: xverse.xcom.vehicle 0.1.0; capi 0.2; source unknown
+3: [       OK ] capi.c: 827 checks, 0 failures
+ 3/16 Test  #3: xcom_vehicle.capi_c_test ................   Passed    0.02 sec
+test 4
+      Start  4: xcom_vehicle.capi_python_smoke
+
+4: Test command: /home/jefferson/.local/bin/python3.9 "-I" "<scratch>/src/src/xverse/xcom_vehicle/cmake/../tests/capi/capi_smoke.py" "<scratch>/dbg/libxverse_xcom_vehicle_capi.so"
+4: Test timeout computed to be: 60
+4: version: xverse.xcom.vehicle 0.1.0; capi 0.2; source unknown
+4: [       OK ] capi.python: 45 checks, 0 failures
+ 4/16 Test  #4: xcom_vehicle.capi_python_smoke ..........   Passed    0.02 sec
+test 5
+      Start  5: xcom_vehicle.capi_exports
+
+5: Test command: /usr/bin/cmake "-DNM=/usr/bin/nm" "-DLIBRARY=<scratch>/dbg/libxverse_xcom_vehicle_capi.so" "-P" "<scratch>/src/src/xverse/xcom_vehicle/cmake/check_capi_exports.cmake"
+5: Test timeout computed to be: 1500
+5: -- capi exports match the contract (21 symbols)
+ 5/16 Test  #5: xcom_vehicle.capi_exports ...............   Passed    0.03 sec
+test 6
+      Start  6: xcom_vehicle.codec_crc_test
+
+6: Test command: <scratch>/dbg/tests/xverse_xcom_vehicle_codec_crc_test
+6: Test timeout computed to be: 60
+6: [ RUN      ] codec.crc
+6: [       OK ] codec.crc: 20 checks, 0 failures
+ 6/16 Test  #6: xcom_vehicle.codec_crc_test .............   Passed    0.00 sec
+test 7
+      Start  7: xcom_vehicle.codec_e2e_p05_test
+
+7: Test command: <scratch>/dbg/tests/xverse_xcom_vehicle_codec_e2e_p05_test
+7: Test timeout computed to be: 60
+7: [ RUN      ] codec.e2e_p05
+7: [       OK ] codec.e2e_p05: 42 checks, 0 failures
+ 7/16 Test  #7: xcom_vehicle.codec_e2e_p05_test .........   Passed    0.00 sec
+test 8
+      Start  8: xcom_vehicle.codec_e2e_p11_test
+
+8: Test command: <scratch>/dbg/tests/xverse_xcom_vehicle_codec_e2e_p11_test
+8: Test timeout computed to be: 60
+8: [ RUN      ] codec.e2e_p11
+8: [       OK ] codec.e2e_p11: 171 checks, 0 failures
+ 8/16 Test  #8: xcom_vehicle.codec_e2e_p11_test .........   Passed    0.00 sec
+test 9
+      Start  9: xcom_vehicle.codec_crypto_test
+
+9: Test command: <scratch>/dbg/tests/xverse_xcom_vehicle_codec_crypto_test
+9: Test timeout computed to be: 60
+9: [ RUN      ] codec.crypto
+9: [       OK ] codec.crypto: 13 checks, 0 failures
+ 9/16 Test  #9: xcom_vehicle.codec_crypto_test ..........   Passed    0.01 sec
+test 10
+      Start 10: xcom_vehicle.codec_secoc_test
+
+10: Test command: <scratch>/dbg/tests/xverse_xcom_vehicle_codec_secoc_test
+10: Test timeout computed to be: 60
+10: [ RUN      ] codec.secoc
+10: [       OK ] codec.secoc: 852 checks, 0 failures
+10/16 Test #10: xcom_vehicle.codec_secoc_test ...........   Passed    0.09 sec
+test 11
+      Start 11: xcom_vehicle.codec_someip_test
+
+11: Test command: <scratch>/dbg/tests/xverse_xcom_vehicle_codec_someip_test
+11: Test timeout computed to be: 60
+11: [ RUN      ] codec.someip
+11: [       OK ] codec.someip: 40 checks, 0 failures
+11/16 Test #11: xcom_vehicle.codec_someip_test ..........   Passed    0.00 sec
+test 12
+      Start 12: xcom_vehicle.codec_someip_sd_test
+
+12: Test command: <scratch>/dbg/tests/xverse_xcom_vehicle_codec_someip_sd_test
+12: Test timeout computed to be: 60
+12: [ RUN      ] codec.someip_sd
+12: [       OK ] codec.someip_sd: 73 checks, 0 failures
+12/16 Test #12: xcom_vehicle.codec_someip_sd_test .......   Passed    0.00 sec
+test 13
+      Start 13: xcom_vehicle.codec_canfd_test
+
+13: Test command: <scratch>/dbg/tests/xverse_xcom_vehicle_codec_canfd_test
+13: Test timeout computed to be: 60
+13: [ RUN      ] codec.canfd
+13: [       OK ] codec.canfd: 69 checks, 0 failures
+13/16 Test #13: xcom_vehicle.codec_canfd_test ...........   Passed    0.00 sec
+test 14
+      Start 14: xcom_vehicle.stack_sd_test
+
+14: Test command: <scratch>/dbg/tests/xverse_xcom_vehicle_stack_sd_test
+14: Test timeout computed to be: 60
+14: [ RUN      ] stack.someip_sd
+14: [       OK ] stack.someip_sd: 197 checks, 0 failures
+14/16 Test #14: xcom_vehicle.stack_sd_test ..............   Passed    0.00 sec
+test 15
+      Start 15: xcom_vehicle.stack_protected_pdu_test
+
+15: Test command: <scratch>/dbg/tests/xverse_xcom_vehicle_stack_protected_pdu_test
+15: Test timeout computed to be: 60
+15: [ RUN      ] stack.protected_pdu
+15: [       OK ] stack.protected_pdu: 352 checks, 0 failures
+15/16 Test #15: xcom_vehicle.stack_protected_pdu_test ...   Passed    0.01 sec
+test 16
+      Start 16: xcom_vehicle.freestanding_symbols
+
+16: Test command: /usr/bin/cmake "-DNM=/usr/bin/nm" "-DARCHIVES=<scratch>/dbg/libxverse_xcom_vehicle_codec.a;<scratch>/dbg/libxverse_xcom_vehicle_stack.a" "-P" "<scratch>/src/src/xverse/xcom_vehicle/tests/../cmake/check_freestanding.cmake"
+16: Test timeout computed to be: 1500
+16: -- libxverse_xcom_vehicle_codec.a undefined symbols: __stack_chk_fail _ZN6xverse12xcom_vehicle5codec17crc16_ccitt_falseESt4spanIKhLm18446744073709551615EEtb _ZN6xverse12xcom_vehicle5codec14crc8_sae_j1850ESt4spanIKhLm18446744073709551615EEhb _ZNK6xverse12xcom_vehicle5codec6Aes12813encrypt_blockESt4spanIKhLm16EES3_IhLm16EE _ZN6xverse12xcom_vehicle5codec10CmacAes1286updateESt4spanIKhLm18446744073709551615EE _ZN6xverse12xcom_vehicle5codec10CmacAes1288finalizeESt4spanIhLm16EE _ZN6xverse12xcom_vehicle5codec10CmacAes128C1ERKNS1_6Aes128E _ZN6xverse12xcom_vehicle5codec19constant_time_equalESt4spanIKhLm18446744073709551615EES4_ _ZN6xverse12xcom_vehicle5codec6Aes128C1ERKSt5arrayIhLm16EE _ZN6xverse12xcom_vehicle5codec6someip13encode_headerERKNS2_6HeaderESt4spanIhLm18446744073709551615EE
+16: -- libxverse_xcom_vehicle_stack.a undefined symbols: __stack_chk_fail _ZN6xverse12xcom_vehicle5codec9someip_sd18decode_ipv4_optionERKNS2_10OptionViewE _ZNK6xverse12xcom_vehicle5codec9someip_sd11MessageView6optionEm _ZN6xverse12xcom_vehicle5codec11p05_protectERKNS1_9P05ConfigERNS1_15P05ProtectStateESt4spanIhLm18446744073709551615EE _ZN6xverse12xcom_vehicle5codec11p11_protectERKNS1_9P11ConfigERNS1_15P11ProtectStateESt4spanIhLm18446744073709551615EE _ZN6xverse12xcom_vehicle5codec15SecOcProfile1Rx6verifyESt4spanIKhLm18446744073709551615EE _ZN6xverse12xcom_vehicle5codec15SecOcProfile1RxC1ERKNS1_19SecOcProfile1ConfigEm _ZN6xverse12xcom_vehicle5codec15SecOcProfile1Tx7protectESt4spanIKhLm18446744073709551615EES3_IhLm18446744073709551615EE _ZN6xverse12xcom_vehicle5codec15SecOcProfile1TxC1ERKNS1_19SecOcProfile1ConfigEm _ZN6xverse12xcom_vehicle5codec19p05_config_is_validERKNS1_9P05ConfigE _ZN6xverse12xcom_vehicle5codec19p11_config_is_validERKNS1_9P11ConfigE _ZN6xverse12xcom_vehicle5codec30secoc_profile1_config_is_validERKNS1_19SecOcProfile1ConfigE _ZN6xverse12xcom_vehicle5codec9p05_checkERKNS1_9P05ConfigERNS1_13P05CheckStateESt4spanIKhLm18446744073709551615EEb _ZN6xverse12xcom_vehicle5codec9p11_checkERKNS1_9P11ConfigERNS1_13P11CheckStateESt4spanIKhLm18446744073709551615EEb memcmp _ZN6xverse12xcom_vehicle5codec6someip13MessageReader4nextERNS2_7MessageE _ZN6xverse12xcom_vehicle5codec6someip14decode_messageESt4spanIKhLm18446744073709551615EERNS2_7MessageERm _ZN6xverse12xcom_vehicle5codec6someip14encode_messageERKNS2_6HeaderESt4spanIKhLm18446744073709551615EES6_IhLm18446744073709551615EE _ZN6xverse12xcom_vehicle5codec9someip_sd11MessageView5parseERKNS1_6someip7MessageERS3_ _ZN6xverse12xcom_vehicle5codec9someip_sd14encode_messageESt4spanIKNS2_5EntryELm18446744073709551615EES3_IKNS2_10Ipv4OptionELm18446744073709551615EES3_IKNS2_10OptionTypeELm18446744073709551615EEthS3_IhLm18446744073709551615EE _ZN6xverse12xcom_vehicle5stack12find_matchesERKNS0_5codec9someip_sd5EntryERKNS1_15ServiceIdentityE _ZN6xverse12xcom_vehicle5stack13offer_matchesERKNS0_5codec9someip_sd5EntryERKNS1_15ServiceIdentityE _ZN6xverse12xcom_vehicle5stack22evaluate_entry_optionsERKNS0_5codec9someip_sd11MessageViewERKNS3_5EntryE _ZNK6xverse12xcom_vehicle5codec9someip_sd11MessageView5entryEm
+16: -- freestanding check passed
+16/16 Test #16: xcom_vehicle.freestanding_symbols .......   Passed    0.06 sec
+
+100% tests passed, 0 tests failed out of 16
+
+Label Time Summary:
+live                  =   0.43 sec*proc (2 tests)
+vcan                  =   0.00 sec*proc (1 test)
+xcom-vehicle-capi     =   0.07 sec*proc (3 tests)
+xcom-vehicle-codec    =   0.17 sec*proc (9 tests)
+xcom-vehicle-posix    =   0.43 sec*proc (2 tests)
+xcom-vehicle-stack    =   0.07 sec*proc (3 tests)
+
+Total Test time (real) =   0.68 sec
+
+The following tests did not run:
+	  2 - xcom_vehicle.posix_socketcan_test (Skipped)
+exit=0
