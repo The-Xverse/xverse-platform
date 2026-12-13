@@ -163,6 +163,44 @@ static void secoc(void) {
   }
   CHECK(xcv_secoc_p1_create(0x0102, NULL, 0) == NULL);
   CHECK(xcv_secoc_p1_create(0x0102, key, UINT64_MAX) == NULL);
+  {
+    /* A-01: last accepted freshness value of the receive direction. rx accepted 1, 2 and 3. */
+    uint64_t fv = 99;
+    CHECK(xcv_secoc_p1_rx_freshness(rx, &fv) == XCV_OK && fv == 3);
+    CHECK(xcv_secoc_p1_verify(rx, first, 8, &authentic_length) == XCV_SECOC_MAC_FAILED);
+    CHECK(xcv_secoc_p1_rx_freshness(rx, &fv) == XCV_OK && fv == 3); /* failure leaves it */
+    fv = 99;
+    CHECK(xcv_secoc_p1_rx_freshness(NULL, &fv) == XCV_E_INPUT && fv == 99);
+    CHECK(xcv_secoc_p1_rx_freshness(rx, NULL) == XCV_E_INPUT);
+  }
+  {
+    /* A-01: a value accepted through resynchronization is reported exactly, and a receiver
+       restarted from it accepts the next PDU without resynchronizing again. */
+    void* sender = xcv_secoc_p1_create(0x0102, key, 0);
+    void* receiver = xcv_secoc_p1_create(0x0102, key, 0);
+    void* restarted;
+    uint64_t fv = 0;
+    int i;
+    CHECK(xcv_secoc_p1_rx_freshness(receiver, &fv) == XCV_OK && fv == 0); /* initial value */
+    for (i = 0; i < 700; ++i) {
+      CHECK(xcv_secoc_p1_protect(sender, authentic, 4, secured, sizeof secured, &secured_length) == XCV_OK);
+    }
+    CHECK(xcv_secoc_p1_verify(receiver, secured, 8, &authentic_length) == XCV_SECOC_OK);
+    CHECK(xcv_secoc_p1_rx_freshness(receiver, &fv) == XCV_OK && fv == 700);
+    restarted = xcv_secoc_p1_create(0x0102, key, fv);
+    CHECK(xcv_secoc_p1_verify(restarted, secured, 8, &authentic_length) == XCV_SECOC_MAC_FAILED);
+    CHECK(xcv_secoc_p1_protect(sender, authentic, 4, secured, sizeof secured, &secured_length) == XCV_OK);
+    CHECK(xcv_secoc_p1_verify(restarted, secured, 8, &authentic_length) == XCV_SECOC_OK);
+    CHECK(xcv_secoc_p1_rx_freshness(restarted, &fv) == XCV_OK && fv == 701);
+    {
+      void* p11 = xcv_e2e_p11_create(0x123, 1, 0, 8, 12, 1, 8);
+      CHECK(xcv_secoc_p1_rx_freshness(p11, &fv) == XCV_E_INPUT); /* wrong handle kind */
+      xcv_e2e_p11_destroy(p11);
+    }
+    xcv_secoc_p1_destroy(sender);
+    xcv_secoc_p1_destroy(receiver);
+    xcv_secoc_p1_destroy(restarted);
+  }
   xcv_secoc_p1_destroy(tx);
   xcv_secoc_p1_destroy(rx);
 }

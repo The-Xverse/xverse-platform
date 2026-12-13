@@ -1,4 +1,4 @@
-// C ABI over the freestanding codec (capability 026, contracts/capi.md v0.1, T033).
+// C ABI over the freestanding codec (capability 026, contracts/capi.md v0.2, T033, amendment A-01).
 // Handles are heap objects created with nothrow new; each carries a type tag so that a handle
 // of the wrong kind passed through an untyped void* (for example from ctypes) is rejected.
 #include "xverse/xcom_vehicle/capi/xcv_capi.h"
@@ -260,6 +260,15 @@ int xcv_secoc_p1_verify(void* h, const uint8_t* secured, size_t length, size_t* 
 
 void xcv_secoc_p1_destroy(void* h) { destroy<SecOcHandle>(h, kTagSecOc); }
 
+int xcv_secoc_p1_rx_freshness(void* h, uint64_t* last_accepted) {
+  const SecOcHandle* handle = cast<SecOcHandle>(h, kTagSecOc);
+  if (handle == nullptr || last_accepted == nullptr) {
+    return XCV_E_INPUT;
+  }
+  *last_accepted = handle->rx.last_accepted();
+  return XCV_OK;
+}
+
 int xcv_signal_pack(uint8_t* data, size_t length, uint16_t start_bit, uint8_t bit_length, int motorola,
                     int is_signed, int64_t raw) {
   canfd::SignalLayout signal{};
@@ -356,7 +365,7 @@ int xcv_someip_decode_next(const uint8_t* data, size_t length, size_t offset, si
 }
 
 const char* xcv_version(void) {
-  return "xverse.xcom.vehicle 0.1.0; capi 0.1; source " XCV_SOURCE_REVISION;
+  return "xverse.xcom.vehicle 0.1.0; capi 0.2; source " XCV_SOURCE_REVISION;
 }
 
 }  // extern "C"

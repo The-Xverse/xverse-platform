@@ -41,6 +41,7 @@ def load(path):
                                          ctypes.POINTER(ctypes.c_size_t)]
     lib.xcv_secoc_p1_verify.argtypes = [ctypes.c_void_p, u8p, ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t)]
     lib.xcv_secoc_p1_destroy.argtypes = [ctypes.c_void_p]
+    lib.xcv_secoc_p1_rx_freshness.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint64)]
     lib.xcv_signal_pack.argtypes = [u8p, ctypes.c_size_t, ctypes.c_uint16, ctypes.c_uint8, ctypes.c_int,
                                     ctypes.c_int, ctypes.c_int64]
     lib.xcv_signal_unpack.argtypes = [u8p, ctypes.c_size_t, ctypes.c_uint16, ctypes.c_uint8, ctypes.c_int,
@@ -151,6 +152,14 @@ def main(path):
     tampered[0] ^= 1
     check(lib.xcv_secoc_p1_verify(rx, buf(tampered), 8, ctypes.byref(auth_len)) == 1, 'secoc tamper rejected')
     check(lib.xcv_secoc_p1_verify(rx, buf(out), 8, ctypes.byref(auth_len)) == 0, 'secoc next ok')
+    fv = ctypes.c_uint64(0)
+    check(lib.xcv_secoc_p1_rx_freshness(rx, ctypes.byref(fv)) == 0 and fv.value == 2, f'rx freshness {fv.value}')
+    for _ in range(600):  # accepted through resynchronization (A-01)
+        lib.xcv_secoc_p1_protect(tx, buf(authentic), 4, buf(out), 8, ctypes.byref(out_len))
+    check(lib.xcv_secoc_p1_verify(rx, buf(out), 8, ctypes.byref(auth_len)) == 0, 'secoc resync ok')
+    check(lib.xcv_secoc_p1_rx_freshness(rx, ctypes.byref(fv)) == 0 and fv.value == 602,
+          f'rx freshness after resync {fv.value}')
+    check(lib.xcv_secoc_p1_rx_freshness(None, ctypes.byref(fv)) == -1, 'rx freshness null handle')
     lib.xcv_secoc_p1_destroy(tx)
     lib.xcv_secoc_p1_destroy(rx)
 

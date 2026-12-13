@@ -1,6 +1,6 @@
 /*
  * xcv_capi.h - C ABI of the X-COM vehicle network protocol codec (capability 026, contract
- * contracts/capi.md v0.1, task T033).
+ * contracts/capi.md v0.2, task T033; v0.2 adds xcv_secoc_p1_rx_freshness, amendment A-01).
  *
  * Thin, allocation-owning wrapper over the freestanding codec for consumers that cannot use C++
  * (for example Python models through ctypes). It adds no protocol semantics. Handles are opaque;
@@ -27,6 +27,12 @@
  *    exhausted freshness counter).
  *  - xcv_secoc_p1_verify returns XCV_SECOC_* for a valid call (XCV_SECOC_INPUT for a PDU shorter
  *    than the 4-byte trailer) and XCV_E_INPUT for a NULL handle or pointer.
+ *  - xcv_secoc_p1_rx_freshness stores in *last_accepted the full freshness value of the receive
+ *    direction: initial_freshness until the first XCV_SECOC_OK, then the value accepted by the
+ *    latest XCV_SECOC_OK, including a value accepted through resynchronization. Failed
+ *    verifications do not change it. It returns XCV_OK, or XCV_E_INPUT (and leaves *last_accepted
+ *    unchanged) for a NULL or wrong-kind handle or a NULL pointer. A receiver that persists this
+ *    value and passes it as initial_freshness after a restart resumes where it stopped (A-01).
  *  - xcv_someip_encode_header: `length` is the payload length; the header Length field written is
  *    length + 8 (symmetric with payload_length of xcv_someip_decode_header).
  *  - xcv_someip_decode_header returns XCV_OK only when `data` starts with a complete message
@@ -92,6 +98,8 @@ XCV_API int xcv_secoc_p1_protect(void* h, const uint8_t* authentic, size_t lengt
                                  size_t capacity, size_t* secured_length);
 XCV_API int xcv_secoc_p1_verify(void* h, const uint8_t* secured, size_t length, size_t* authentic_length);
 XCV_API void xcv_secoc_p1_destroy(void* h);
+/* Contract v0.2 (symbol version XCV_CAPI_0.2): last accepted full freshness value. */
+XCV_API int xcv_secoc_p1_rx_freshness(void* h, uint64_t* last_accepted);
 
 /* DBC signal raw value packing; motorola 1 = big endian (DBC @0), signed 1 = two's complement. */
 XCV_API int xcv_signal_pack(uint8_t* data, size_t length, uint16_t start_bit, uint8_t bit_length,

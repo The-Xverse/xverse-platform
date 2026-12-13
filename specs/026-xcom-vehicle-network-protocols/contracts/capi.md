@@ -1,4 +1,4 @@
-# Contract: C ABI for non-C++ consumers (v0.1)
+# Contract: C ABI for non-C++ consumers (v0.2)
 
 `libxverse_xcom_vehicle_capi.so` (Linux) exposes the `codec` layer to consumers that cannot use
 C++ (for example Python models via `ctypes`). It is a thin, allocation-owning wrapper over the
@@ -39,12 +39,21 @@ void  xcv_e2e_p05_destroy(void* h);
    receive side owns the last accepted freshness value. The receive side uses the codec
    defaults: no extra verification attempt and 16 resynchronization windows, so a loss of up to
    16 * 256 consecutive PDUs is recovered (RF-001); larger gaps and one-sided restarts keep
-   failing with XCV_SECOC_MAC_FAILED (no freshness synchronization). */
+   failing with XCV_SECOC_MAC_FAILED (no freshness synchronization). A restart resumes without
+   resynchronization when the caller persists the freshness values and passes them back as
+   initial_freshness: the transmit side knows its own count; the receive side reads its value
+   with xcv_secoc_p1_rx_freshness (v0.2). Persistence itself is the caller's responsibility. */
 void* xcv_secoc_p1_create(uint16_t data_id, const uint8_t key[16], uint64_t initial_freshness);
 int   xcv_secoc_p1_protect(void* h, const uint8_t* authentic, size_t length,
                            uint8_t* secured, size_t capacity, size_t* secured_length);
 int   xcv_secoc_p1_verify(void* h, const uint8_t* secured, size_t length, size_t* authentic_length);
 void  xcv_secoc_p1_destroy(void* h);
+/* v0.2 (amendment A-01, symbol version XCV_CAPI_0.2, additive). Stores the last accepted full
+   freshness value of the receive direction: initial_freshness until the first XCV_SECOC_OK, then
+   the value of the latest XCV_SECOC_OK, including one accepted through resynchronization.
+   Failed verifications leave it unchanged. XCV_OK, or XCV_E_INPUT for a NULL or wrong-kind
+   handle or a NULL pointer (*last_accepted unchanged). */
+int   xcv_secoc_p1_rx_freshness(void* h, uint64_t* last_accepted);
 
 /* DBC signal raw value packing; motorola 1 = big endian (DBC @0), signed 1 = two's complement. */
 int   xcv_signal_pack(uint8_t* data, size_t length, uint16_t start_bit, uint8_t bit_length,
@@ -78,4 +87,5 @@ const char* xcv_version(void);   /* profile version and source revision text */
 
 Tests: a C test and a Python `ctypes` smoke test reproduce the official E2E examples and an
 SecOC round trip through the ABI, and walk a multi-message SOME/IP datagram with
-`xcv_someip_decode_next`; an export check requires exactly the 20 `xcv_*` symbols above.
+`xcv_someip_decode_next`; an export check requires exactly the 21 `xcv_*` symbols above, the
+20 of v0.1 with version `XCV_CAPI_0.1` and `xcv_secoc_p1_rx_freshness` with `XCV_CAPI_0.2`.
