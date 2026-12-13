@@ -50,11 +50,11 @@
  *    latest XCV_SECOC_OK, including a value accepted through resynchronization. Failed
  *    verifications do not change it. It returns XCV_OK, or XCV_E_INPUT (and leaves *last_accepted
  *    unchanged) for a NULL or wrong-kind handle or a NULL pointer.
- *  - Restart: a receiver created with initial_freshness = the latest value it accepted accepts
- *    exactly the PDUs it would have accepted without the restart. Persisting an older value
- *    re-opens acceptance of the PDUs accepted since then (replay); persisting a newer value is not
- *    possible through this ABI. PDUs sent while the receiver was down still need resynchronization
- *    within the 16 windows. UINT64_MAX cannot be passed back (create rejects it).
+ *  - Restart (the normative text is contracts/capi.md): a receiver created with initial_freshness
+ *    equal to its last accepted value behaves as if it had not restarted; the downtime gap has the
+ *    reach of a loss. A lower value re-opens every freshness value in (lower, last accepted] within
+ *    the resynchronization reach, accepted or not (replay); a higher value rejects valid PDUs until
+ *    the sender passes it. UINT64_MAX cannot be passed back (create rejects it).
  *  - Transmit side: a failed xcv_secoc_p1_protect consumes no freshness value, so the last value
  *    used is initial_freshness + the number of XCV_OK protects.
  */

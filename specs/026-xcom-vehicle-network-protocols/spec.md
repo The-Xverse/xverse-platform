@@ -191,3 +191,12 @@ them and emits the canonical binding table used by providers and tools.
 | XVE-SYS-0158 | Deferred (unchanged) | PRP is link redundancy, not automatic X-COM failover. |
 | XVE-SYS-0251–0264 | Allocated (unchanged) | gPTP realization is a functional profile; the Time capability owns clock semantics. |
 | XVE-SYS-0048–0049 | Deferred (unchanged) | No protocol bridging; the consumer keeps its existing bridge. |
+
+## Amendments after acceptance
+
+- **A-01 (2026-12-13, CANDIDATE, pending the author's acceptance).** C ABI contract v0.2 adds
+  `xcv_secoc_p1_rx_freshness`, the receive direction's last accepted full freshness value, under the
+  symbol node `XCV_CAPI_0.2`. The change is additive: v0.1 consumers are unaffected. It lets a
+  non-C++ receiver persist its freshness value across a restart. Maturity (*partial*) and the SADS
+  dispositions are unchanged; XVE-SYS-0153 stays Deferred. Record:
+  `review/amendment-a01-capi-rx-freshness.md`.
