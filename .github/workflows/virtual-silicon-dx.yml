@@ -1,0 +1,93 @@
+name: Virtual Silicon DX platform verification
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/virtual-silicon-dx.yml'
+      - 'examples/rtl-cosim/**'
+      - 'specs/025-virtual-silicon-dx/**'
+      - 'scripts/*virtual_silicon_dx*.sh'
+      - 'scripts/provision_xcom_ci_prefix.py'
+  push:
+    branches: [main, 'release/virtual-silicon-dx-e38*']
+    paths:
+      - '.github/workflows/virtual-silicon-dx.yml'
+      - 'examples/rtl-cosim/**'
+      - 'specs/025-virtual-silicon-dx/**'
+      - 'scripts/*virtual_silicon_dx*.sh'
+      - 'scripts/provision_xcom_ci_prefix.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  linux:
+    # The admitted X-COM offline package lock requires the Jammy ABI.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13.13'
+      - name: Install Linux verification prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends autoconf bison bubblewrap flex libabsl20210324 libclang-cpp14 libncursesw5 libprotobuf23 ninja-build
+          python3 -m pip install uv==0.12.17
+          uv sync --frozen --python 3.13.13
+          uv pip install --python .venv/bin/python pytest==9.0.2 robotframework==6.1 robotframework-retryfailed==0.2.0 psutil==5.9.4 PyYAML==6.0.4 telnetlib3==2.0.8 pyelftools==0.30 construct==2.10.68
+          printf '%s\n' "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+      - name: Provision locked tool and X-COM inputs
+        run: |
+          bash scripts/provision_virtual_silicon_dx_tools.sh "$RUNNER_TEMP/xvdx-tools"
+          python3 scripts/provision_xcom_ci_prefix.py "$RUNNER_TEMP/xvdx-xcom"
+          cat "$RUNNER_TEMP/xvdx-tools/tool-paths" >> "$GITHUB_PATH"
+          cat "$RUNNER_TEMP/xvdx-tools/test-environment" >> "$GITHUB_ENV"
+          printf 'XVERSE_XCOM_TOOLCHAIN=%s\n' "$RUNNER_TEMP/xvdx-xcom/prefix" >> "$GITHUB_ENV"
+          printf 'XVERSE_XCOM_PACKAGE_MANIFEST=%s\n' "$RUNNER_TEMP/xvdx-xcom/packages/package-manifest.json" >> "$GITHUB_ENV"
+          printf '%s\n' 'XVERSE_XCOM_T025_TEST_TOOLCHAIN=/' >> "$GITHUB_ENV"
+      - name: Qualify the public fixture and rebuild HDK 1.1.0
+        run: |
+          bash scripts/prepare_virtual_silicon_dx_ci.sh "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE" "$RENODE_ROOT" "$RVI_ROOT" "$RUNNER_TEMP/xvdx-fixtures"
+          cat "$RUNNER_TEMP/xvdx-fixtures/test-environment" >> "$GITHUB_ENV"
+      - name: Build native exchange and verify the E-38 platform selection
+        run: |
+          evidence="$RUNNER_TEMP/xvdx-evidence"
+          mkdir "$evidence"
+          git rev-parse HEAD 'HEAD^{tree}' > "$evidence/candidate.txt"
+          { uname -srm; git --version; python3 --version; uv --version; cmake --version; ninja --version; c++ --version; } > "$evidence/tools.txt"
+          sha256sum uv.lock "$XVERSE_XCOM_PACKAGE_MANIFEST" "$RTL_BUNDLE/bundle-manifest.json" "$DX_HDK/hdk-manifest.json" > "$evidence/inputs.sha256"
+          export LD_LIBRARY_PATH="$XVERSE_XCOM_TOOLCHAIN/usr/lib/x86_64-linux-gnu"
+          cmake -S . -B "$RUNNER_TEMP/xvdx-native" -G Ninja -DBUILD_TESTING=ON 2>&1 | tee "$evidence/native-configure.log"
+          cmake --build "$RUNNER_TEMP/xvdx-native" --target xverse_maestro_public_native_exchange 2>&1 | tee "$evidence/native-build.log"
+          export XVERSE_MPX_NATIVE_EXCHANGE="$RUNNER_TEMP/xvdx-native/tests/maestro_public/native/xverse_maestro_public_native_exchange"
+          selection_file=specs/025-virtual-silicon-dx/evidence/dx-t011-e38-delivery/run/platform-selection.json
+          mapfile -t selection < <(python3 -I -c 'import json,sys; print("\n".join(arg for arg in json.load(open(sys.argv[1])) if arg.startswith(("tests/", "examples/"))))' "$selection_file")
+          test "${#selection[@]}" = 79
+          python3 -m pytest -p no:cacheprovider -rA -q --basetemp="$RUNNER_TEMP/xvdx-pytest" --junitxml="$evidence/platform-junit.xml" "${selection[@]}" examples/rtl-cosim/virtual-hdk/tests 2>&1 | tee "$evidence/platform-tests.log"
+          python3 -I - "$evidence/platform-junit.xml" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse(sys.argv[1]).iter('testcase'))
+          if len(cases) != 207 or any(child.tag in {'failure', 'error', 'skipped'} for case in cases for child in case):
+              raise SystemExit(f'Expected 207 passing E-38 platform cases, saw {len(cases)} cases')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: virtual-silicon-dx-platform-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/xvdx-evidence/
+            ${{ runner.temp }}/xvdx-fixtures/*.log
+            ${{ runner.temp }}/xvdx-fixtures/*.trust-candidate.json
+            ${{ runner.temp }}/xvdx-fixtures/*/*manifest.json
+            ${{ runner.temp }}/xvdx-tools/verilator-build.log
+          if-no-files-found: warn

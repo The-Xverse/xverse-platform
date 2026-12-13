@@ -56,9 +56,14 @@ python3 -I "$platform/examples/rtl-cosim/virtual-hdk/m55-apb3/build_hdk.py" \
     --bundle "$bundle" --formal-trust "$bundle.trust-candidate.json" --renode-root "$renode" \
     --hdk-version 1.1.0 --output "$hdk" | tee "$output/hdk-rebuild.log"
 
-# The 024 trace cases use the VCD build in the same source checkout. The
-# formal and HDK tests use the trace-off bundle packaged above.
+# Trace tests use the VCD build and trace-qualified bundle. The formal
+# and HDK tests use the trace-off bundle packaged above.
 python3 -I "$reference" qualify "${base_args[@]}" --trace-mode vcd | tee "$output/reference-vcd-qualification.log"
+mapfile -t vcd_receipts < <(find "$build/evidence" -name verification-receipt.json -type f ! -path "$receipt")
+test "${#vcd_receipts[@]}" -eq 1
+vcd_bundle="$output/rtl-reference-vcd"
+python3 -I "$reference" package "${base_args[@]}" --verification-receipt "${vcd_receipts[0]}" --output "$vcd_bundle" |
+    tee "$output/reference-vcd-package.log"
 
 runtime=$(mktemp -d /tmp/xvdx.XXXXXXXX)
 
@@ -73,6 +78,8 @@ RTL_BUNDLE=$bundle
 RTL_BUNDLE_M2=$bundle
 RTL_TRUST_CANDIDATE=$bundle.trust-candidate.json
 RTL_QUALIFICATION_DIR=$(dirname -- "$receipt")
+STUDIO_RTL_TRACE_BUNDLE=$vcd_bundle
+STUDIO_RTL_TRACE_TRUST=$vcd_bundle.trust-candidate.json
 DX_HDK=$hdk
 DX_HDK_TRUST=$hdk.trust-candidate.json
 DX_BWRAP=$bwrap
