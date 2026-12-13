@@ -40,7 +40,7 @@ jobs:
       - name: Install Linux verification prerequisites
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends autoconf bison bubblewrap flex libabsl20210324 libclang-cpp14 libncursesw5 libprotobuf23 ninja-build
+          sudo apt-get install -y --no-install-recommends autoconf bison bubblewrap flex libabsl20210324 libclang-cpp14 libfl-dev libncursesw5 libprotobuf23 ninja-build
           python3 -m pip install uv==0.12.17
           uv sync --frozen --python 3.13.13
           uv pip install --python .venv/bin/python pytest==9.0.2 robotframework==6.1 robotframework-retryfailed==0.2.0 psutil==5.9.4 PyYAML==6.0.4 telnetlib3==2.0.8 pyelftools==0.30 construct==2.10.68
