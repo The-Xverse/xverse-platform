@@ -21,8 +21,9 @@
  *    use one handle per direction as the contract states. Full freshness length is 64 bits;
  *    initial_freshness = UINT64_MAX is rejected. The receive direction uses the codec defaults:
  *    no extra verification attempt and 16 resynchronization windows (codec/secoc.hpp, RF-001),
- *    so up to 16 * 256 consecutive lost PDUs are recovered; larger gaps and one-sided restarts
- *    keep failing with XCV_SECOC_MAC_FAILED.
+ *    so the receiver accepts exactly the values in (L, L + 4352], L its last accepted value: up
+ *    to 4351 consecutive lost PDUs are recovered, larger gaps keep failing with
+ *    XCV_SECOC_MAC_FAILED (RC-03). For restarts see the v0.2 addition below (RC-02).
  *  - xcv_secoc_p1_protect returns XCV_OK or XCV_E_INPUT (invalid input, too small capacity, or
  *    exhausted freshness counter).
  *  - xcv_secoc_p1_verify returns XCV_SECOC_* for a valid call (XCV_SECOC_INPUT for a PDU shorter
@@ -52,9 +53,10 @@
  *    unchanged) for a NULL or wrong-kind handle or a NULL pointer.
  *  - Restart (the normative text is contracts/capi.md): a receiver created with initial_freshness
  *    equal to its last accepted value behaves as if it had not restarted; the downtime gap has the
- *    reach of a loss. A lower value re-opens every freshness value in (lower, last accepted] within
- *    the resynchronization reach, accepted or not (replay); a higher value rejects valid PDUs until
- *    the sender passes it. UINT64_MAX cannot be passed back (create rejects it).
+ *    reach of a loss. A lower value re-opens every freshness value in (lower, last accepted],
+ *    accepted before or not: captured PDUs spaced at most 4352 apart walk the receiver through the
+ *    whole range wherever the sender is (replay, RC-01). A higher value rejects valid PDUs until the
+ *    sender passes it. UINT64_MAX cannot be passed back (create rejects it).
  *  - Transmit side: a failed xcv_secoc_p1_protect consumes no freshness value, so the last value
  *    used is initial_freshness + the number of XCV_OK protects.
  */
