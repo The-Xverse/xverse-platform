@@ -2,8 +2,8 @@
 # Build test-owned RTL and HDK fixtures using the admitted Linux toolchain.
 set -euo pipefail
 
-if [[ $# != 5 ]]; then
-    printf 'Usage: %s REFERENCE_CHECKOUT PLATFORM_CHECKOUT RENODE_ROOT RVI_CHECKOUT OUTPUT\n' "$0" >&2
+if [[ $# != 5 && ( $# != 6 || ${6:-} != --studio-fixtures ) ]]; then
+    printf 'Usage: %s REFERENCE_CHECKOUT PLATFORM_CHECKOUT RENODE_ROOT RVI_CHECKOUT OUTPUT [--studio-fixtures]\n' "$0" >&2
     exit 64
 fi
 
@@ -65,6 +65,40 @@ vcd_bundle="$output/rtl-reference-vcd"
 python3 -I "$reference" package "${base_args[@]}" --verification-receipt "${vcd_receipts[0]}" --output "$vcd_bundle" |
     tee "$output/reference-vcd-package.log"
 
+if [[ ${6:-} == --studio-fixtures ]]; then
+    # The Studio rerun tests enroll these exact paths and exercise a real M0-to-M2 change.
+    studio_bundles="$build/bundles"
+    mkdir -m 0700 -- "$studio_bundles"
+    cp -a -- "$bundle" "$studio_bundles/m2r1-none"
+    cp -a -- "$bundle.trust-candidate.json" "$studio_bundles/m2r1-none.trust-candidate.json"
+    cp -a -- "$vcd_bundle" "$studio_bundles/m2r1-vcd"
+    cp -a -- "$vcd_bundle.trust-candidate.json" "$studio_bundles/m2r1-vcd.trust-candidate.json"
+
+    # This second-parent projection has the accepted historical M0 fixture bytes
+    # with a public ancestry anchor. It is isolated from the current fixture tree.
+    m0_revision=78faada87a4df251097c844b19cac122a3cc83bb
+    m0_checkout="$output/m0-source"
+    git -C "$platform" merge-base --is-ancestor "$m0_revision" HEAD
+    git -C "$platform" worktree add --detach --no-checkout "$m0_checkout" "$m0_revision"
+    git -C "$m0_checkout" sparse-checkout set examples/rtl-cosim/m55-apb3
+    git -C "$m0_checkout" checkout --detach "$m0_revision"
+    git -C "$m0_checkout" rev-parse HEAD 'HEAD^{tree}' > "$output/m0-source-revision.log"
+
+    m0_reference="$m0_checkout/examples/rtl-cosim/m55-apb3/run.py"
+    m0_build="$m0_checkout/build/rtl-verification"
+    m0_args=(--renode-root "$renode" --rvi-root "$rvi" --build-dir "$m0_build")
+    python3 -I "$m0_reference" qualify "${m0_args[@]}" --trace-mode none | tee "$output/m0-qualification.log"
+    mapfile -t m0_receipts < <(find "$m0_build/evidence" -name verification-receipt.json -type f)
+    test "${#m0_receipts[@]}" -eq 1
+    m0_bundle="$studio_bundles/m0-final"
+    python3 -I "$m0_reference" package "${m0_args[@]}" --verification-receipt "${m0_receipts[0]}" --output "$m0_bundle" |
+        tee "$output/m0-package.log"
+
+    mkdir -m 0700 -- "$output/m0-evidence"
+    cp -- "${m0_receipts[0]}" "$m0_bundle"/{bundle-manifest,build-receipt,reference-provenance}.json "$output/m0-evidence/"
+    cp -- "$m0_bundle.trust-candidate.json" "$output/m0-final.trust-candidate.json"
+fi
+
 runtime=$(mktemp -d /tmp/xvdx.XXXXXXXX)
 
 # Every value contains plain ASCII path characters and can be sourced or
@@ -80,6 +114,8 @@ RTL_TRUST_CANDIDATE=$bundle.trust-candidate.json
 RTL_QUALIFICATION_DIR=$(dirname -- "$receipt")
 STUDIO_RTL_TRACE_BUNDLE=$vcd_bundle
 STUDIO_RTL_TRACE_TRUST=$vcd_bundle.trust-candidate.json
+STUDIO_RTL_NONE_BUNDLE=$bundle
+STUDIO_RTL_NONE_TRUST=$bundle.trust-candidate.json
 DX_HDK=$hdk
 DX_HDK_TRUST=$hdk.trust-candidate.json
 DX_BWRAP=$bwrap
