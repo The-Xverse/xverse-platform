@@ -93,3 +93,20 @@ Outside the diff and not findings: `traceability.json` `state` and `spec.md` `St
 | RE-N5 | NIT | amendment record, round 4 row | "every changed claim confirmed by probe" is not stated in this file. |
 | RE-N6 | NIT | amendment record, consumer check | "resuming from the exact stored value": the log shows "resumes above N"; the final stored value before each kill is not logged. |
 | RE-N7 | NIT | `traceability.json` | The A-01 row does not list `r3-4903329da/` or `acceptance-manifest-a01.sha256`. |
+
+## Round 6: review of `0723ffc54`
+
+- **Date:** 2026-12-13. This was a separate read-only review by a Claude subagent.
+- **Verdicts:** RE-01, RE-N1..N4, RE-N6 and RE-N7 are repaired; RE-N5 is partly repaired.
+- **Checks:**
+  - The diff touches only `specs/`.
+  - `traceability.json` is valid, and all 14 A-01 paths are in HEAD.
+  - The A-01 manifest verifies 11/11, and the accepted manifest fails on exactly those 11 files.
+  - The record's statements match the evidence and the commit order of the findings.
+- **No new MINOR-or-higher finding.**
+
+Open NITs. They are left unrepaired, and no source change depends on them:
+- RF-N1: the round 4 row's "checked against `secoc.cpp`" is not stated in this file (the rest of RE-N5).
+- RF-N2: the round 5 row's repair description leaves out the `capi.md` and manifest changes.
+- RF-N3: "The last commit changes no source or test file" now covers two specs-only commits, `a4a528824` and `0723ffc54`. The statement holds for both.
+- RF-N4: `capi.md:47` is wrapped longer than its neighbours.

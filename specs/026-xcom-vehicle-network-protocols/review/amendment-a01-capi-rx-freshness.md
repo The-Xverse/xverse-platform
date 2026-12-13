@@ -82,6 +82,7 @@ Each round's findings are in `review/findings-a01.md`. Rounds 1, 2, 3 and 5 were
 | 3 | `48e63d056` | RA-01 remainder and RB-01..RB-03 repaired, RB-04 in the contract only. New: RC-01 MINOR (replay wording tied to the sender's position), RC-02..RC-04 NIT | `4903329da` |
 | 4 | `4903329da` | RC-01..RC-04 repaired; the changed claims were checked against `secoc.cpp` and by probe. New: RD-01 MINOR (a referenced evidence log was not committed), RD-N1..N3 NIT | last commit: evidence committed, RD-N1/N2 wording fixed, RD-N3 left as is |
 | 5 | `a4a528824` | RD-01, RD-N1, RD-N2 repaired; manifest and record numbers confirmed against the evidence. New: RE-01 MINOR (round 4 findings not committed before repair), RE-N1..N7 NIT | record-text and traceability repair (no source change) |
+| 6 | `0723ffc54` | RE-01 and RE-N1..N7 repaired (RE-N5 partly). No new MINOR or higher. Four wording NITs (RF-N1..N4) | left open |
 
 **Accepted manifest.** `review/acceptance-manifest.sha256` remains the hash record of the state the author accepted at `a91ebdabd`. A-01 deliberately changes files that it covers. `review/acceptance-manifest-a01.sha256` records the files changed by A-01, at the final candidate. For those files it supersedes the accepted manifest only once the author accepts A-01; until then the accepted manifest stays authoritative. Against the accepted manifest, exactly these 11 files differ (`sha256sum -c` reports 11 mismatches); all are in the A-01 manifest, and no other accepted file changed.
 
