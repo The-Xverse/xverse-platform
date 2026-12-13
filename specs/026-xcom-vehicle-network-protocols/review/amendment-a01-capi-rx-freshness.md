@@ -1,7 +1,8 @@
 # Amendment A-01 — C ABI v0.2: last accepted SecOC freshness value
 
 - **Date:** 2026-12-13
-- **Status:** CANDIDATE, pending the author's acceptance. Nothing here is an acceptance.
+- **Status:** ACCEPTED. On 2026-12-13 the author accepted candidate `b2d8ca498` (draft PR
+  The-Xverse/xverse-platform#7) with "I accept the next steps". This commit only records that acceptance.
 - **Authorization:** on 2026-12-13 the author asked for an X-COM C ABI getter for the accepted SecOC
   freshness value ("go with x-com c abi getter").
 - **Candidate:** branch `feat/xcom-secoc-accepted-freshness`, base `origin/main` `e20015f11`. Capability 026 was merged into main as `a91ebdabd`.
@@ -93,6 +94,8 @@ Each round's findings are in `review/findings-a01.md`. Rounds 1, 2, 3 and 5 were
 
 The twin uses the getter when its library is v0.2 and falls back to probing on v0.1; its tests pass on both. The twin was then put back on its v0.1 library. The library changes after `00c191e8d` are comments only, so the built library behaves the same.
 
-## Open
+## After acceptance
 
-- The author's acceptance, then the merge into `main` and verification of the assembled platform.
+- Merge into `main`, then verification of the assembled platform (recorded in the merge's PR).
+- `review/acceptance-manifest-a01.sha256` now supersedes `review/acceptance-manifest.sha256` for its 11 files. It is regenerated here because this commit changes `spec.md`, `tasks.md` and `traceability.json`.
+- Wording NITs RF-N1..N4 remain open.
