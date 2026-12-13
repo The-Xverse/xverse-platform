@@ -83,7 +83,7 @@ Rejected by design (limitation): executable code in RAM — R10 refuses any `PF_
 
 | Case | Input | Expected |
 | --- | --- | --- |
-| E-01 | Reference `firmware.elf` (sha256 `0945be9e…43ef`) | 201; `elf.entry == 93`, one load `{paddr:0,vaddr:0,filesz:632,memsz:632,flags:"RX"}`, `initialSp == 0x20010000`, `resetVector == 0x5d`, `floatAbi == "soft"` |
+| E-01 | Qualified reference `firmware.elf`. Historical SHA-256 `0945be9e…43ef`. Apply the [public E-38 firmware verification](../egm/amendments/public-e38-reference-firmware.md) to source-built public fixtures. | 201; `elf.entry == 93`, one load `{paddr:0,vaddr:0,filesz:632,memsz:632,flags:"RX"}`, `initialSp == 0x20010000`, `resetVector == 0x5d`, `floatAbi == "soft"` |
 | E-02 | Same bytes again, new Idempotency-Key | 200, identical record, store unchanged |
 | E-03 | Sample variant 1 and variant 2 builds | Two 201s, different `firmwareSha256` |
 | E-04 | Byte 4 set to 2 (ELF64) | 422 `R1` |
