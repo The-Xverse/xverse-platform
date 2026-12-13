@@ -44,3 +44,18 @@
 | RB-02 | NIT | `xcv_capi.h:55` | "Persisting a newer value is not possible through this ABI" is false: a caller can pass any value. Passing a value that is too high rejects valid PDUs until the sender passes it. The contract has no such sentence, so the header diverges from it. |
 | RB-03 | NIT | `capi.md:46`, `xcv_capi.h:56` | "PDUs sent while it was down still need resynchronization" is loose. A short gap is recovered by normal reconstruction; the accurate statement is that the downtime gap has the same reach limit as a loss. |
 | RB-04 | NIT (predates the repair) | `capi.md:42` | "One-sided restarts keep failing with XCV_SECOC_MAC_FAILED" contradicts the replay text: a receiver restarted on its own from an old value recovers through resynchronization when the sender is within reach, and then accepts replays. |
+
+## Second re-review of `48e63d056` (findings before repair)
+
+- **Date:** 2026-12-13. This was a separate read-only re-review by a Claude subagent, using ctypes probes against a Debug build.
+- **Verdicts:** the RA-01 remainder and RB-01..RB-03 are repaired. RB-04 is repaired in `capi.md` only (see RC-02).
+- **Confirmed by probe:** the transmit count (`initial + 1`, no advance on a failed protect), `UINT64_MAX` rejected by create, and a restart from the equal value being stateless.
+
+| ID | Severity | Where | Finding |
+| --- | --- | --- | --- |
+| RC-01 | MINOR | `capi.md:43-46`, `49-51`; `xcv_capi.h:55-56` | Replay acceptance after a restart from a lower value does not depend on the sender's position. The reach is measured from the receiver's moving last accepted value, so captured PDUs spaced at most 4352 apart walk it through the whole (lower, last accepted] range. Only the sender's own live PDUs keep failing, and only while they are beyond the reach. Probe: receiver at 0, sender at 5000. Live FV 5000 was rejected; replays of FV 10, 4000 and 5000 were accepted; then live FV 5001 was accepted. |
+| RC-02 | NIT | `xcv_capi.h:23-25` | The header still says "one-sided restarts keep failing" (the RB-04 contradiction). |
+| RC-03 | NIT (wording predates A-01) | `capi.md:40-42`, `xcv_capi.h:24` | The text says up to 16 * 256 lost PDUs are recovered. The accepted range is exactly (L, L + 4352], so up to 4351 consecutive lost PDUs are recovered; `secoc.hpp:25-27` already says so. |
+| RC-04 | NIT | `traceability.json` | The A-01 row is the only one with a `note` key and a directory as evidence. |
+
+Outside the diff and not findings: `traceability.json` `state` and `spec.md` `Status` are stale after the T052 acceptance.
