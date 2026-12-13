@@ -27,19 +27,6 @@ set(USER_RENODE_DIR "${RENODE_ROOT}" CACHE PATH "IntegrationLibrary search root"
 # configure. Discover afresh so a changed RENODE_ROOT cannot reuse stale sources.
 unset(COSIM_DIR CACHE)
 unset(COSIM_DIR)
-# Fixed trace capability recipe (feature 024, RV-T005). "none" is the original
-# trace-off model; "vcd" verilates the same owned reference top with Verilator's
-# VCD tracing so renode_adapter.cpp can offer the opt-in bounded trace. No other
-# value, signal selection or user hierarchy is accepted.
-set(XVERSE_TRACE_MODE "none" CACHE STRING "Fixed native trace capability recipe: none or vcd")
-set_property(CACHE XVERSE_TRACE_MODE PROPERTY STRINGS none vcd)
-if(XVERSE_TRACE_MODE STREQUAL "vcd")
-    set(VERI_LIB_ARGS --trace)
-elseif(XVERSE_TRACE_MODE STREQUAL "none")
-    set(VERI_LIB_ARGS "")
-else()
-    message(FATAL_ERROR "XVERSE_TRACE_MODE must be none or vcd; got '${XVERSE_TRACE_MODE}'")
-endif()
 set(VTOP "${CMAKE_CURRENT_SOURCE_DIR}/rtl/top.sv")
 set(TOP_MODULE top)
 set(CSOURCES "${CMAKE_CURRENT_SOURCE_DIR}/sim/renode_adapter.cpp")

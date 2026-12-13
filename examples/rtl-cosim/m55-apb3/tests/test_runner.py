@@ -8,7 +8,6 @@ import signal
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
 
 spec = importlib.util.spec_from_file_location("reference_runner", Path(__file__).parents[1] / "run.py")
@@ -150,20 +149,10 @@ finally:
             self.assertTrue(result["commands"][0]["cancelled"])
             pid = int(descendant_file.read_text())
             state_file = Path(f"/proc/{pid}/stat")
-            # An orphan may remain briefly as a zombie until its reaper collects it.
+            # An orphan may remain briefly as a zombie until the host init reaps it.
             if state_file.exists():
                 state = state_file.read_text().split(") ", 1)[1].split()[0]
                 self.assertIn(state, {"Z", "X"})
-            # If this test process is a child subreaper, the killed orphan was
-            # re-parented here: reap it so no zombie child outlives the test.
-            deadline = time.monotonic() + 5
-            while time.monotonic() < deadline:
-                try:
-                    if os.waitpid(pid, os.WNOHANG)[0] == pid:
-                        break
-                except ChildProcessError:
-                    break  # not our child: init or another reaper collects it
-                time.sleep(0.01)
         finally:
             if leader_file.exists():
                 try:

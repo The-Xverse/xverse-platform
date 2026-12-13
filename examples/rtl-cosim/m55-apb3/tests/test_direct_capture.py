@@ -7,10 +7,6 @@ constant, a Robot result or a Python model for a native observation. The
 malformed/stale/oversize cases are explicit software-boundary tests of the
 shared capture validator and never stand in for native success evidence.
 
-A vcd-capable build runs every native case with XVERSE_TRACE_MODE=vcd (its
-receipt traceCapability); the HAL oracle is unchanged and each normal case
-also re-checks the bounded trace outputs after release.
-
 Under ``run.py qualify`` the qualifier passes --qualification-context; the two
 normal cases then use its qualificationId and fresh nonces and retain their
 original ready/capture bytes and stop facts in its evidence directory. Run
@@ -29,7 +25,6 @@ import sys
 import tempfile
 import threading
 import time
-from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -106,22 +101,6 @@ def synthetic_identity(case_id, nonce=None, qualification_id="20261127T000000Z-0
     return runner.derive_identities(inputs, qualification_id, case_id, nonce or "1" * 32)
 
 
-def assert_normal_reference_trace(test, trace):
-    """A normal reference run's published trace (amendment A-004): exactly
-    partial/cycle-cap at cycle 110000, because the run observes more rising
-    edges than the cap; the harness re-checked identity, size, signals and
-    samples."""
-    test.assertEqual((trace["status"], trace["reason"]), ("partial", "cycle-cap"), trace)
-    test.assertEqual(trace["filesPresent"], ["trace-status.json", "trace.vcd"])
-    test.assertEqual(trace["vcd"]["leaves"], sorted(runner.TRACE_SIGNALS))
-    test.assertEqual(trace["vcd"]["unexpected"], [])
-    native = trace["native"]
-    test.assertEqual(native["lastCycle"], str(runner.TRACE_MAX_CYCLES))
-    test.assertGreater(int(native["lastObservedCycle"]), runner.TRACE_MAX_CYCLES)
-    test.assertEqual(trace["vcd"]["lastTimestamp"], 2 * runner.TRACE_MAX_CYCLES * runner.TRACE_HALF_PERIOD_NS)
-    test.assertLessEqual(native["sizeBytes"], runner.TRACE_MAX_BYTES)
-
-
 class _NativeCases:
     """Shared native launch helpers (not itself a TestCase)."""
 
@@ -133,11 +112,10 @@ class _NativeCases:
 
     def run_case(self, context, case_id, nonce, work_name, **options):
         identity = runner.derive_identities(context.inputs, context.qualification_id, case_id, nonce)
-        options.setdefault("trace_mode", context.inputs["traceCapability"])
-        options.setdefault("templates", context.templates)
         result = runner.run_direct_case(renode_root=context.renode_root, build_dir=context.build_dir,
                                         case_id=case_id, identity=identity,
-                                        work_dir=context.output_dir / work_name, **options)
+                                        work_dir=context.output_dir / work_name, templates=context.templates,
+                                        **options)
         return identity, result
 
     def assert_no_descendants_or_listeners(self, result, minimum_samples=3):
@@ -183,28 +161,13 @@ class DirectCaptureTests(_NativeCases, unittest.TestCase):
         # Closed child environment (amendment A-001): the launched environ
         # matched the exact table and the private <child-env> is gone.
         record = result.summary()["childEnvironment"]
-        mode = context.inputs["traceCapability"]
         self.assertEqual(record["witness"], "matched")
-        self.assertEqual(record["mode"], mode)
-        self.assertEqual(record["names"], runner.CHILD_ENVIRONMENT_NAMES[mode])
-        self.assertEqual(record["names"][:4], ["DOTNET_EnableDiagnostics", "HOME", "TMPDIR", "XVERSE_TRACE_MODE"])
+        self.assertEqual(record["names"], ["DOTNET_EnableDiagnostics", "HOME", "TMPDIR", "XVERSE_TRACE_MODE"])
         self.assertFalse(os.path.lexists(context.build_dir.resolve() / "child-env" / identity["runId"]))
         self.assertFalse((work / "capture.json.tmp").exists() or (work / "ready.json.tmp").exists())
-        self.assert_trace_outputs(result, mode)
         if context.qualifying:
             runner.write_new_file(work / "stop-facts.json", runner.canonical(facts))
         return result
-
-    def assert_trace_outputs(self, result, mode):
-        trace = result.trace
-        # Renode runs with its own runtime root as process cwd; no trace file
-        # may ever land there (it would also change the runtime closure).
-        context = self.native()
-        self.assertEqual([name for name in runner.TRACE_FILES if os.path.lexists(context.renode_root / name)], [])
-        if mode == "none":
-            self.assertEqual((trace["status"], trace["filesPresent"]), ("disabled", []))
-            return
-        assert_normal_reference_trace(self, trace)
 
     def test_positive_two_phase_and_stop(self):
         result = self.assert_normal_case("poll-and-irq")
@@ -548,7 +511,6 @@ class DirectRecipeRegressionTests(_NativeCases, unittest.TestCase):
 
         _identity, result = self.run_case(context, "poll-and-irq", nonce, name, environment_override=override)
         self.assert_refused_before_launch(context, identity, result, "RTL_INSTALLATION_CHANGED")
-        self.assertIn("differs from the A-001 table", result.refusal_detail)
         self.assertFalse((context.output_dir / name / "harness-observations.json").exists())
 
     def test_child_environment_refuses_extra_entry(self):
@@ -561,8 +523,7 @@ class DirectRecipeRegressionTests(_NativeCases, unittest.TestCase):
         self.refuse_with("env-wrong-value", lambda environment: environment.update(DOTNET_EnableDiagnostics="1"))
 
     def test_child_environment_refuses_wrong_mode(self):
-        other = "none" if self.native().inputs["traceCapability"] == "vcd" else "vcd"
-        self.refuse_with("env-wrong-mode", lambda environment: environment.update(XVERSE_TRACE_MODE=other))
+        self.refuse_with("env-wrong-mode", lambda environment: environment.update(XVERSE_TRACE_MODE="vcd"))
 
     def test_child_environment_refuses_wrong_home(self):
         other = Path(tempfile.mkdtemp(prefix="other-home-"))
@@ -581,12 +542,9 @@ class DirectRecipeRegressionTests(_NativeCases, unittest.TestCase):
         try:
             _identity, result = self.run_case(context, "poll-and-irq", nonce, "env-preexisting")
             self.assertEqual(result.failure, "RTL_ARTIFACT_UNAVAILABLE", result.summary())
-            # The exclusive-create rule refused, not another directory rule.
-            self.assertIn("FileExistsError", result.refusal_detail)
             self.assertEqual(result.child_environment["witness"], "unread")
             self.assertEqual(runner.own_children(), [])
             self.assertEqual(result.inspections, [])
-            self.assertFalse((context.output_dir / "env-preexisting" / "harness-observations.json").exists())
             self.assertTrue(child_env.is_dir())  # never removed: this call did not create it
         finally:
             child_env.rmdir()
@@ -613,8 +571,6 @@ class DirectRecipeRegressionTests(_NativeCases, unittest.TestCase):
         identity, result = self.run_case(context, "poll-and-irq", context.fresh_nonce(), "env-witness-unreadable",
                                          environ_reader=unreadable)
         self.assert_witness_failure(context, identity, result, "RTL_INSPECTION_UNAVAILABLE", "unread")
-        # A fixed pid- and path-free message (A1I-04).
-        self.assertEqual(result.inspection_errors, ["child environment unreadable: EACCES"])
 
     def test_child_environment_shared_tmp_escape_detected(self):
         context = self.native()
@@ -637,127 +593,6 @@ class DirectRecipeRegressionTests(_NativeCases, unittest.TestCase):
         finally:
             for path in created:
                 path.rmdir()
-
-    # -- A-001 implementation review repairs (A1I-02, 03, 05, 06, 07, 10) ------
-
-    def test_child_environment_post_create_failure_removes_directory(self):
-        # A1I-02: a check that fails after this call's own mkdir still removes
-        # the directory it created, so a later run is not refused by it.
-        context = self.native()
-        nonce = context.fresh_nonce()
-        identity = runner.derive_identities(context.inputs, context.qualification_id, "poll-and-irq", nonce)
-        parent, child_env = self.child_env_paths(context, identity)
-        original = runner._secure_private_directory
-
-        def failing(path):
-            if path == child_env:
-                raise runner.RunFailure("RTL_ARTIFACT_UNAVAILABLE: injected post-create check failure")
-            return original(path)
-
-        with mock.patch.object(runner, "_secure_private_directory", failing):
-            _identity, result = self.run_case(context, "poll-and-irq", nonce, "env-post-create")
-        self.assertEqual(result.failure, "RTL_ARTIFACT_UNAVAILABLE", result.summary())
-        self.assertIn("injected post-create check failure", result.refusal_detail)
-        self.assertEqual(result.inspections, [])
-        self.assertFalse(os.path.lexists(child_env))
-        self.assertTrue(parent.is_dir())
-
-    def test_exec_environment_wait_honours_owner_intent(self):
-        # A1I-03: the bounded environ-publication wait ends at a selected owner
-        # intent. A kernel thread (pid 2) never publishes an environment area,
-        # so without the intent the wait would run to its bound.
-        class Alive:
-            def poll(self):
-                return None
-
-        fields = Path("/proc/2/stat").read_text().rsplit(")", 1)[1].split()
-        self.assertEqual((int(fields[47]), int(fields[48])), (0, 0))
-        started = time.monotonic()
-        runner.wait_for_exec_environment(2, Alive(), timeout_seconds=0.3)
-        self.assertGreaterEqual(time.monotonic() - started, 0.3)
-        owner = runner.DirectOwner()
-        owner.select("user-stop")
-        started = time.monotonic()
-        runner.wait_for_exec_environment(2, Alive(), timeout_seconds=5.0, owner=owner)
-        self.assertLess(time.monotonic() - started, 0.1)
-
-    def test_shared_tmp_escape_ctime_comparison(self):
-        # A1I-10 and A1I-05: equal or newer change time is this child's write;
-        # an older entry (a reused pid of a stale standalone directory) is not;
-        # an unreadable entry is unobservable (None), never assumed absent.
-        launch = 1_000_000_000_000
-
-        def stat_with(ctime):
-            return lambda path: SimpleNamespace(st_ctime_ns=ctime)
-
-        def raising(error):
-            def lstat(path):
-                raise error
-            return lstat
-
-        self.assertIs(runner.shared_tmp_escape(4242, launch, stat_with(launch)), True)
-        self.assertIs(runner.shared_tmp_escape(4242, launch, stat_with(launch + 1)), True)
-        self.assertIs(runner.shared_tmp_escape(4242, launch, stat_with(launch - 1)), False)
-        self.assertIs(runner.shared_tmp_escape(4242, launch, raising(FileNotFoundError(2, "absent"))), False)
-        self.assertIsNone(runner.shared_tmp_escape(4242, launch, raising(PermissionError(13, "denied"))))
-
-    def test_child_environment_escape_check_unavailable(self):
-        # A1I-05 end to end: an unobservable escape check records
-        # RTL_INSPECTION_UNAVAILABLE and sharedTmpEscape null, and still
-        # removes <child-env> and writes the observations.
-        context = self.native()
-        with mock.patch.object(runner, "shared_tmp_escape", lambda pid, launch: None):
-            identity, result = self.run_case(context, "poll-and-irq", context.fresh_nonce(), "env-escape-unavailable")
-        self.assertEqual(result.failure, "RTL_INSPECTION_UNAVAILABLE", result.summary())
-        self.assertIsNone(result.child_environment["sharedTmpEscape"])
-        self.assertIn("shared temporary escape check unavailable", result.inspection_errors)
-        self.assertEqual(result.cleanup, "released")
-        self.assertFalse(os.path.lexists(self.child_env_paths(context, identity)[1]))
-        self.assertTrue((context.output_dir / "env-escape-unavailable" / "harness-observations.json").is_file())
-
-    def test_child_tmp_walk_limits(self):
-        # A1I-06: at most the entry/byte limits are visited; one more entry or
-        # byte sets tmpTruncated, and the listing is consumed lazily.
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            for index in range(runner.TMP_WALK_ENTRY_LIMIT):
-                (root / f"f{index:02d}").write_bytes(b"x")
-            record = runner.observe_child_tmp(root)
-            self.assertFalse(record["tmpTruncated"])
-            self.assertEqual(len(record["tmpFiles"]), runner.TMP_WALK_ENTRY_LIMIT)
-            self.assertIs(record["extractedLibraryMatchesMeasured"], False)
-            (root / "extra").write_bytes(b"x")
-            record = runner.observe_child_tmp(root)
-            self.assertTrue(record["tmpTruncated"])
-            self.assertIsNone(record["extractedLibraryMatchesMeasured"])
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            (root / "a").write_bytes(b"a" * 60)
-            (root / "b").write_bytes(b"b" * 40)
-            with mock.patch.object(runner, "TMP_WALK_BYTE_LIMIT", 100):
-                self.assertFalse(runner.observe_child_tmp(root)["tmpTruncated"])
-                (root / "c").write_bytes(b"c")
-                self.assertTrue(runner.observe_child_tmp(root)["tmpTruncated"])
-
-    def test_child_environment_validator_order(self):
-        # A1I-07: the builder never returns non-string vcd values; the
-        # validator compares the exact table before any directory rule, so a
-        # relative <child-env> with an equal table is a directory refusal and
-        # with a different table is a tuple mismatch.
-        nonce = "a" * 32
-        for run_id, value in ((None, nonce), ("nq-run-x", None), ("bad id", nonce)):
-            with self.subTest(run_id=run_id), self.assertRaisesRegex(runner.RunFailure, "^RTL_INSTALLATION_CHANGED:"):
-                runner.closed_child_environment(Path("/abs/child-env"), "vcd", run_id, value)
-        relative = Path("relative/child-env")
-        table = runner._child_environment_table(relative, "vcd", "nq-run-x", nonce)
-        self.assertEqual(sorted(table), runner.CHILD_ENVIRONMENT_NAMES["vcd"])
-        with self.assertRaisesRegex(runner.RunFailure, "^RTL_ARTIFACT_UNAVAILABLE:.*absolute"):
-            runner.verify_closed_child_environment(dict(table), relative, "vcd", "nq-run-x", nonce)
-        with self.assertRaisesRegex(runner.RunFailure, "^RTL_INSTALLATION_CHANGED:"):
-            runner.verify_closed_child_environment({**table, "XVERSE_TRACE_MODE": "none"}, relative, "vcd",
-                                                   "nq-run-x", nonce)
-        with self.assertRaisesRegex(runner.RunFailure, "^RTL_INSTALLATION_CHANGED:"):
-            runner.verify_closed_child_environment(dict(table), relative, "vcd", None, nonce)
 
     def test_final_marker_freshness(self):
         context = self.native()

@@ -6,10 +6,6 @@
 # It opens no socket and starts no process. Protocol:
 #   1. publish ready.json (before the first RunFor);
 #   2. RunFor 0.1 s, read seven unsigned 32-bit words, RunFor 0.01 s, read again;
-#      only when the closed child environment selects XVERSE_TRACE_MODE=vcd,
-#      close the optional bounded VCD trace through the fixed reference-wrapper
-#      sideband (aligned 32-bit write of 0x58565443 at 0x400000fc), which is
-#      not a DUT register and is never written in trace mode none;
 #   3. publish capture.json atomically;
 #   4. wait in 10 ms steps for the owner's exact stop.json, then quit.
 # A 30 s watchdog measured from script entry is checked around each RunFor and
@@ -34,9 +30,6 @@ _INSTALLATION_DIGEST = "%%INSTALLATION_DIGEST%%"
 _FIRMWARE_DIGEST = "%%FIRMWARE_DIGEST%%"
 _MODEL_DIGEST = "%%MODEL_DIGEST%%"
 _CONTRACT_REF = "urn:xverse:verification:m55-apb3-reference:v1"
-_TRACE_MODE = System.Environment.GetEnvironmentVariable("XVERSE_TRACE_MODE")
-_TRACE_CLOSE_ADDRESS = 0x400000FC
-_TRACE_CLOSE_VALUE = 0x58565443
 
 # Address table of the reference contract, in capture field order.
 _READS = (
@@ -128,8 +121,6 @@ def _main():
     first = _snapshot("after-run", 100000000)
     _run_for("0.01")
     second = _snapshot("after-settle", 110000000)
-    if _TRACE_MODE == "vcd":
-        monitor.Machine.SystemBus.WriteDoubleWord(_TRACE_CLOSE_ADDRESS, _TRACE_CLOSE_VALUE)
     _publish("capture.json", _object(_identity_members() + [
         ("caseId", _string("caseId", _CASE_ID)),
         ("contractRef", _string("contractRef", _CONTRACT_REF)),

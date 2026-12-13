@@ -96,7 +96,7 @@ class SyntheticWorld:
         inputs = inputs or self.inputs
         nonces = nonces or NONCES
         commands = []
-        for command_id in COMMAND_IDS + (["trace"] if inputs["traceCapability"] == "vcd" else []):
+        for command_id in COMMAND_IDS:
             logs = {}
             for stream in ("stdout", "stderr"):
                 data = f"SYNTHETIC {command_id} {stream}\n".encode()
@@ -122,7 +122,7 @@ class SyntheticWorld:
                             "expectedCount": len(runner.REQUIRED_CASE_IDS[check]),
                             "passedCount": len(runner.REQUIRED_CASE_IDS[check]), "failedCount": 0,
                             "skippedCount": 0, "status": "pass", "commandIds": runner.CHECK_COMMANDS[check]}
-                           for check in runner.check_order(inputs["traceCapability"])],
+                           for check in runner.CHECK_ORDER_NONE],
                 "commands": commands, "directCases": cases}
 
     @staticmethod
@@ -193,26 +193,6 @@ class PackageValidatorTests(unittest.TestCase):
             current[key] = ("c" * 40) if key.endswith("Revision") else runner.bytes_digest(b"changed " + key.encode())
             with self.subTest(key), self.assertRaisesRegex(runner.RunFailure, f"Receipt input {key} differs"):
                 self.world.validate(inputs=current)
-        # Trace capability is measured from the current model bytes: a receipt
-        # for the other capability (trace upgrade or downgrade) is stale.
-        with self.subTest("trace-upgrade"), self.assertRaisesRegex(runner.RunFailure,
-                                                                   "Receipt input traceCapability differs"):
-            self.world.validate(inputs={**self.world.inputs, "traceCapability": "vcd"})
-        vcd_inputs = {**self.world.inputs, "traceCapability": "vcd"}
-        self.world.write(self.world.make_receipt(inputs=vcd_inputs))
-        with self.subTest("trace-downgrade"), self.assertRaisesRegex(runner.RunFailure,
-                                                                     "Receipt input traceCapability differs"):
-            self.world.validate()
-        self.world.write(self.world.receipt)
-        self.world.validate()
-        for name, model in {"none": b"\x7fELF..xverse-trace-capability:none\0..",
-                            "vcd": b"\x7fELF..xverse-trace-capability:vcd\0.."}.items():
-            self.assertEqual(runner.model_trace_capability(model), name)
-        for name, model in {"missing": b"\x7fELF SYNTHETIC model",
-                            "unknown": b"xverse-trace-capability:fst\0",
-                            "duplicate": b"xverse-trace-capability:none\0xverse-trace-capability:vcd\0"}.items():
-            with self.subTest(marker=name), self.assertRaisesRegex(runner.RunFailure, "trace capability marker"):
-                runner.model_trace_capability(model)
         # A changed outer source/template/artifact fact also breaks the
         # mandatory outer cross-checks even when the embedded receipt is intact.
         receipt = runner.build_outer_receipt(self.world.measurement, self.world.receipt)
@@ -406,30 +386,6 @@ class PackageValidatorTests(unittest.TestCase):
                 self.mutate(change)
                 with self.assertRaises(runner.RunFailure):
                     self.world.validate()
-        # A vcd receipt needs exactly the seven groups ending with the trace
-        # roster; the same mutations apply, plus a missing or altered trace group.
-        vcd_inputs = {**self.world.inputs, "traceCapability": "vcd"}
-        vcd = self.world.make_receipt(inputs=vcd_inputs)
-        self.assertEqual([check["checkId"] for check in vcd["checks"]], list(runner.CHECK_ORDER_VCD))
-        self.world.write(vcd)
-        self.world.validate(inputs=vcd_inputs)
-        outer = runner.build_outer_receipt(self.world.measurement, vcd)
-        self.assertTrue(any(item.startswith("Trace capability is vcd") for item in outer["limitations"]))
-        self.assertFalse(any(item.startswith("Trace capability is none") for item in outer["limitations"]))
-        for name, change in {
-            "vcd-without-trace": lambda r: r["checks"].pop(),
-            "vcd-short-trace-roster": lambda r: r["checks"][6].update(caseIds=r["checks"][6]["caseIds"][:7],
-                                                                      expectedCount=7, passedCount=7),
-            "vcd-skipped-trace": lambda r: r["checks"][6].update(skippedCount=1, passedCount=7),
-            "vcd-unknown-capability": lambda r: r["inputs"].update(traceCapability="fst"),
-        }.items():
-            with self.subTest(name):
-                changed = json.loads(runner.canonical(vcd))
-                change(changed)
-                self.world.write(changed)
-                with self.assertRaises(runner.RunFailure):
-                    self.world.validate(inputs=vcd_inputs)
-        self.world.write(self.world.receipt)
         # The rtl group admits exactly one passing CTest test, rtl_contract,
         # whose fixed source executes the six roster scenarios in order.
         source = (runner.FIXTURE / "sim" / "rtl_test.cpp").read_bytes()

@@ -17,7 +17,6 @@ from __future__ import annotations
 import argparse
 import base64
 import ctypes
-import errno
 import hashlib
 import json
 import os
@@ -348,18 +347,10 @@ REQUIRED_CASE_IDS = {
               "test_trace_disabled_equivalence", "test_malformed_close_command"],
 }
 CHECK_ORDER_NONE = ("build", "rtl", "runner", "robot", "direct-capture", "package-validator")
-CHECK_ORDER_VCD = CHECK_ORDER_NONE + ("trace",)
 CHECK_COMMANDS = {
     "build": ["configure", "compile"], "rtl": ["rtl"], "runner": ["runner"], "robot": ["robot"],
-    "direct-capture": ["direct-capture"], "package-validator": ["package-validator"], "trace": ["trace"],
+    "direct-capture": ["direct-capture"], "package-validator": ["package-validator"],
 }
-TRACE_CAPABILITIES = ("none", "vcd")
-
-
-def check_order(trace_capability: str) -> tuple[str, ...]:
-    """The exact ordered check groups for a build's trace capability."""
-    need(trace_capability in TRACE_CAPABILITIES, f"Unsupported traceCapability {trace_capability!r}")
-    return CHECK_ORDER_VCD if trace_capability == "vcd" else CHECK_ORDER_NONE
 RECIPE = {
     "schemaVersion": "xverse.native-qualification-recipe/1.0",
     "contractRef": CONTRACT_REF,
@@ -446,26 +437,7 @@ DIRECT_REGRESSION_CASES = ["test_stop_before_ready", "test_stop_during_run_for",
                            "test_child_environment_refuses_wrong_home",
                            "test_child_environment_refuses_preexisting_child_env",
                            "test_child_environment_witness_mismatch", "test_child_environment_witness_unreadable",
-                           "test_child_environment_shared_tmp_escape_detected",
-                           "test_child_environment_post_create_failure_removes_directory",
-                           "test_exec_environment_wait_honours_owner_intent", "test_shared_tmp_escape_ctime_comparison",
-                           "test_child_environment_escape_check_unavailable", "test_child_tmp_walk_limits",
-                           "test_child_environment_validator_order"]
-# M2 bounded VCD trace (runtime-and-evidence.md "M2 native trace configuration
-# and closure"); the adapter enforces these natively, the harness re-checks them.
-TRACE_MAX_BYTES = 8388608
-TRACE_MAX_CYCLES = 110000
-TRACE_HALF_PERIOD_NS = 500
-TRACE_STATUS_LIMIT = 4096
-TRACE_SIGNALS = ("clk", "rst", "paddr", "psel", "penable", "pwrite", "pwdata", "prdata", "pready", "pslverr",
-                 "irq", "operand_a", "operand_b", "operation_result", "result", "remaining", "done", "pending",
-                 "irq_enable", "busy")
-TRACE_SCOPES = ("TOP", "TOP.top")  # generated scope prefixes normalized for identity checking
-TRACE_FILES = ("trace-status.json", "trace-status.json.tmp", "trace.vcd", "trace.vcd.tmp")
-TRACE_STATUS_KEYS = ("schemaVersion", "runId", "captureNonce", "signalSet", "status", "reason", "sizeBytes",
-                     "lastCycle", "lastObservedCycle", "clockDomain", "origin", "includesReset", "tickMeaning",
-                     "vcdTimescale")
-TRACE_CAPABILITY_MARKER = b"xverse-trace-capability:"
+                           "test_child_environment_shared_tmp_escape_detected"]
 PORTABLE_TOKEN = re.compile(r"[A-Za-z0-9_./-]+")
 DIGEST = re.compile(r"sha256:(?!0{64}$)[0-9a-f]{64}")
 NONCE = re.compile(r"[0-9a-f]{32}")
@@ -1040,14 +1012,11 @@ class Measurement:
         original = read_beneath(renode_root, COMPAT_PATCH_CONSTANTS["sourcePath"], 1024 * 1024)
         self.compatibility_expected = compatibility_bytes(original)
         self.artifacts = {}
-        self.trace_capability = None
         if artifacts:
             for key, (relative, limit) in ARTIFACTS.items():
                 data = read_beneath(build_dir, relative, limit)
                 need(len(data) >= 1, f"Build artifact {relative} is empty")
                 self.artifacts[key] = {"path": relative, "sizeBytes": len(data), "sha256": bytes_digest(data)}
-                if key == "model":
-                    self.trace_capability = model_trace_capability(data)
             need(bytes_digest(self.compatibility_expected) == self.artifacts["compatibilitySource"]["sha256"]
                  and len(self.compatibility_expected) == self.artifacts["compatibilitySource"]["sizeBytes"],
                  "Generated compatibility source differs from the exact recorded transformation")
@@ -1067,16 +1036,8 @@ class Measurement:
             "modelDigest": self.artifacts["model"]["sha256"],
             "rtlTestDigest": self.artifacts["rtlTest"]["sha256"],
             "templateDigest": object_digest(self.templates),
-            "traceCapability": self.trace_capability,
+            "traceCapability": "none",
         }
-
-
-def model_trace_capability(data: bytes) -> str:
-    """The trace capability compiled into the actual model bytes (renode_adapter.cpp marker)."""
-    found = re.findall(re.escape(TRACE_CAPABILITY_MARKER) + rb"(none|vcd)\0", data)
-    need(len(found) == 1 and data.count(TRACE_CAPABILITY_MARKER) == 1,
-         "The native model does not carry exactly one trace capability marker")
-    return found[0].decode("ascii")
 
 
 # -- native qualification identities and markers ------------------------------
@@ -1280,22 +1241,10 @@ def own_children() -> list[int]:
     return sorted(result)
 
 
-def become_subreaper() -> bool:
-    """Re-parent any orphaned descendant of the direct child to this harness.
-
-    Returns the previous child-subreaper state so the caller can restore it.
-    """
+def become_subreaper() -> None:
+    """Re-parent any orphaned descendant of the direct child to this harness."""
     libc = ctypes.CDLL(None, use_errno=True)
-    previous = ctypes.c_int(0)
-    need(libc.prctl(37, ctypes.byref(previous), 0, 0, 0) == 0, "PR_GET_CHILD_SUBREAPER failed")
     need(libc.prctl(36, 1, 0, 0, 0) == 0, "PR_SET_CHILD_SUBREAPER failed")  # PR_SET_CHILD_SUBREAPER
-    return previous.value != 0
-
-
-def restore_subreaper(previous: bool) -> None:
-    """Restore the child-subreaper state saved by become_subreaper()."""
-    if not previous:
-        ctypes.CDLL(None, use_errno=True).prctl(36, 0, 0, 0, 0)
 
 
 class DirectOwner:
@@ -1343,8 +1292,6 @@ class DirectCaseResult:
         self.generated_script_digest: str | None = None
         self.refused_intents: list[str] = []
         self.child_environment: dict | None = None
-        self.trace: dict | None = None
-        self.ready_to_capture_ns: int | None = None  # marker mtime interval (RunFor wall throughput)
         self.refusal_detail: str | None = None  # pre-launch refusal cause (not retained)
 
     def fail(self, code: str) -> None:
@@ -1367,8 +1314,7 @@ class DirectCaseResult:
                 "launchToExitNs": None if self.launch_to_exit_ns is None else str(self.launch_to_exit_ns),
                 "stop": self.stop, "generatedScriptDigest": self.generated_script_digest,
                 "command": ["${RENODE_ROOT}/renode", *DIRECT_OPTIONS, "run.resc"],
-                "childEnvironment": self.child_environment, "trace": self.trace,
-                "readyToCaptureNs": None if self.ready_to_capture_ns is None else str(self.ready_to_capture_ns)}
+                "childEnvironment": self.child_environment}
 
 
 def copy_verified(source_root: Path, relative: str, destination: Path, expected: str, limit: int) -> None:
@@ -1379,8 +1325,11 @@ def copy_verified(source_root: Path, relative: str, destination: Path, expected:
 
 # -- closed child environment (runtime-and-evidence.md, amendment A-001) ---------
 
-def _child_environment_table(child_env: Path, trace_mode: str, run_id: object, nonce: object) -> dict:
-    """The A-001 table for these arguments, without any check (shared by builder and validator)."""
+def closed_child_environment(child_env: Path, trace_mode: str, run_id: str | None,
+                             nonce: str | None) -> dict[str, str]:
+    """The complete replacement environment of the direct apphost child, in name order."""
+    need(trace_mode in CHILD_ENVIRONMENT_NAMES, f"RTL_INSTALLATION_CHANGED: unsupported trace mode {trace_mode!r}")
+    need(child_env.is_absolute(), "RTL_ARTIFACT_UNAVAILABLE: child environment directory must be absolute")
     environment = {"DOTNET_EnableDiagnostics": CHILD_ENVIRONMENT_CONSTANTS["DOTNET_EnableDiagnostics"],
                    "HOME": str(child_env / "home"), "TMPDIR": str(child_env / "tmp"),
                    "XVERSE_TRACE_MODE": trace_mode}
@@ -1388,21 +1337,6 @@ def _child_environment_table(child_env: Path, trace_mode: str, run_id: object, n
         environment["XVERSE_TRACE_NONCE"] = nonce
         environment["XVERSE_TRACE_RUN_ID"] = run_id
     return {name: environment[name] for name in sorted(environment)}
-
-
-def _valid_trace_tokens(run_id: object, nonce: object) -> bool:
-    return (isinstance(run_id, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", run_id) is not None
-            and isinstance(nonce, str) and NONCE.fullmatch(nonce) is not None)
-
-
-def closed_child_environment(child_env: Path, trace_mode: str, run_id: str | None,
-                             nonce: str | None) -> dict[str, str]:
-    """The complete replacement environment of the direct apphost child, in name order."""
-    need(trace_mode in CHILD_ENVIRONMENT_NAMES, f"RTL_INSTALLATION_CHANGED: unsupported trace mode {trace_mode!r}")
-    if trace_mode == "vcd":
-        need(_valid_trace_tokens(run_id, nonce), "RTL_INSTALLATION_CHANGED: invalid trace run ID or nonce")
-    need(child_env.is_absolute(), "RTL_ARTIFACT_UNAVAILABLE: child environment directory must be absolute")
-    return _child_environment_table(child_env, trace_mode, run_id, nonce)
 
 
 def _private_directory_ok(path: Path, *, empty: bool) -> bool:
@@ -1417,37 +1351,23 @@ def _private_directory_ok(path: Path, *, empty: bool) -> bool:
 
 def verify_closed_child_environment(environment: dict[str, str], child_env: Path, trace_mode: str,
                                     run_id: str | None, nonce: str | None) -> None:
-    """Refuse anything but the exact table, then check the private directory rules.
-
-    Order (A-001): run ID/nonce grammar in vcd, then exact dict equality with
-    the table built from the validator's own arguments (no check of that
-    build can raise first), and only then the directory rules, including
-    that <child-env> is absolute.
-    """
-    need(trace_mode in CHILD_ENVIRONMENT_NAMES, f"RTL_INSTALLATION_CHANGED: unsupported trace mode {trace_mode!r}")
+    """Refuse anything but the exact table, then check the private directory rules."""
     if trace_mode == "vcd":
-        need(_valid_trace_tokens(run_id, nonce), "RTL_INSTALLATION_CHANGED: invalid trace run ID or nonce")
-    expected = _child_environment_table(child_env, trace_mode, run_id, nonce)
+        need(isinstance(run_id, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", run_id) is not None
+             and isinstance(nonce, str) and NONCE.fullmatch(nonce) is not None,
+             "RTL_INSTALLATION_CHANGED: invalid trace run ID or nonce")
+    expected = closed_child_environment(child_env, trace_mode, run_id, nonce)
     need(dict(environment) == expected, "RTL_INSTALLATION_CHANGED: child environment differs from the A-001 table")
-    need(child_env.is_absolute(), "RTL_ARTIFACT_UNAVAILABLE: child environment directory must be absolute")
     entries = sorted(os.listdir(child_env)) if _private_directory_ok(child_env, empty=False) else None
     need(entries == ["home", "tmp"] and _private_directory_ok(Path(environment["HOME"]), empty=True)
          and _private_directory_ok(Path(environment["TMPDIR"]), empty=True),
          "RTL_ARTIFACT_UNAVAILABLE: child environment directories violate the private directory rules")
 
 
-def _create_private_directory(path: Path) -> None:
+def _make_private_directory(path: Path) -> None:
     os.mkdir(path, 0o700)  # fails if the path exists
-
-
-def _secure_private_directory(path: Path) -> None:
     os.chmod(path, 0o700)
     need(_private_directory_ok(path, empty=True), f"RTL_ARTIFACT_UNAVAILABLE: {path.name} is not a private directory")
-
-
-def _make_private_directory(path: Path) -> None:
-    _create_private_directory(path)
-    _secure_private_directory(path)
 
 
 def ensure_child_env_parent(build_dir: Path) -> Path:
@@ -1461,15 +1381,7 @@ def ensure_child_env_parent(build_dir: Path) -> Path:
 
 
 def observe_child_tmp(tmp: Path) -> dict:
-    """Bounded, name-free record of the regular files left under the private TMPDIR.
-
-    At most TMP_WALK_ENTRY_LIMIT entries are visited and at most
-    TMP_WALK_BYTE_LIMIT file bytes hashed; meeting one more entry, or a file
-    that would exceed the byte limit, or any read error sets tmpTruncated.
-    Directory listings are consumed lazily, so no listing is read beyond the
-    entry limit plus one; the output is sorted afterwards, so no listing order
-    is needed.
-    """
+    """Bounded, name-free record of the regular files left under the private TMPDIR."""
     files: list[dict] = []
     other = 0
     visited = 0
@@ -1479,24 +1391,23 @@ def observe_child_tmp(tmp: Path) -> dict:
     try:
         while stack and not truncated:
             directory = stack.pop()
-            with os.scandir(directory) as entries:
-                for entry in entries:
-                    if visited >= TMP_WALK_ENTRY_LIMIT:
+            for entry in sorted(os.scandir(directory), key=lambda item: item.name):
+                if visited >= TMP_WALK_ENTRY_LIMIT:
+                    truncated = True
+                    break
+                visited += 1
+                info = entry.stat(follow_symlinks=False)
+                if stat.S_ISDIR(info.st_mode):
+                    stack.append(Path(entry.path))
+                elif stat.S_ISREG(info.st_mode):
+                    if total + info.st_size > TMP_WALK_BYTE_LIMIT:
                         truncated = True
                         break
-                    visited += 1
-                    info = entry.stat(follow_symlinks=False)
-                    if stat.S_ISDIR(info.st_mode):
-                        stack.append(Path(entry.path))
-                    elif stat.S_ISREG(info.st_mode):
-                        if total + info.st_size > TMP_WALK_BYTE_LIMIT:
-                            truncated = True
-                            break
-                        size, value = hash_regular(Path(entry.path), TMP_WALK_BYTE_LIMIT, info)
-                        total += size
-                        files.append({"sizeBytes": size, "sha256": value.split(":", 1)[1]})
-                    else:
-                        other += 1
+                    size, value = hash_regular(Path(entry.path), TMP_WALK_BYTE_LIMIT, info)
+                    total += size
+                    files.append({"sizeBytes": size, "sha256": value.split(":", 1)[1]})
+                else:
+                    other += 1
     except (OSError, RunFailure):
         truncated = True
     files.sort(key=lambda item: (item["sha256"], item["sizeBytes"]))
@@ -1511,8 +1422,7 @@ def child_environment_record(trace_mode: str, witness: str) -> dict:
             "extractedLibraryMatchesMeasured": None, "sharedTmpEscape": None}
 
 
-def wait_for_exec_environment(pid: int, process: subprocess.Popen, timeout_seconds: float = 1.0,
-                              owner: "DirectOwner | None" = None) -> None:
+def wait_for_exec_environment(pid: int, process: subprocess.Popen, timeout_seconds: float = 1.0) -> None:
     """Wait (bounded) until the kernel has published the new image's environment area.
 
     Popen returns when the close-on-exec error pipe closes, which happens inside
@@ -1520,13 +1430,9 @@ def wait_for_exec_environment(pid: int, process: subprocess.Popen, timeout_secon
     a read in that window returns zero bytes for a live child (measured: 341 of
     400 immediate reads for /bin/sleep). This wait precedes the single witness
     read; it never reads the environment itself and never decides the witness.
-    It also ends as soon as an owner terminal intent has been selected, so a
-    user stop in this window is not delayed by it.
     """
     deadline = time.monotonic() + timeout_seconds
     while time.monotonic() < deadline and process.poll() is None:
-        if owner is not None and owner.reason is not None:
-            return
         try:
             fields = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
             env_start, env_end = int(fields[47]), int(fields[48])
@@ -1535,28 +1441,6 @@ def wait_for_exec_environment(pid: int, process: subprocess.Popen, timeout_secon
         if env_start and env_end > env_start:
             return
         time.sleep(0.0005)
-
-
-def shared_tmp_escape(pid: int, launch_coarse_ns: int, lstat: Callable[[str], os.stat_result] = os.lstat
-                      ) -> bool | None:
-    """Did the child write /tmp/renode-<pid> after launch? None when that cannot be observed.
-
-    An entry whose change time is not earlier than the coarse-clock launch
-    sample is attributed to this child; an older entry (for example a stale
-    directory of the standalone Robot recipe with a reused pid) is not.
-    """
-    try:
-        return lstat(f"/tmp/renode-{pid}").st_ctime_ns >= launch_coarse_ns
-    except FileNotFoundError:
-        return False
-    except OSError:
-        return None
-
-
-def environ_error_message(error: OSError) -> str:
-    """Fixed, pid- and path-free inspection error for an unreadable child environment."""
-    name = errno.errorcode.get(error.errno, type(error).__name__) if error.errno is not None else type(error).__name__
-    return f"child environment unreadable: {name}"
 
 
 def read_proc_environ(pid: int) -> bytes:
@@ -1581,154 +1465,17 @@ def parse_environ(data: bytes) -> dict[str, str] | None:
     return result
 
 
-# -- M2 bounded VCD trace: harness re-check of native outputs ----------------
-
-_DECIMAL = re.compile(r"0|[1-9][0-9]{0,19}")
-
-
-def validate_trace_status(data: bytes, identity: dict) -> dict:
-    """Closed native trace-status.json, bound to this run's runId and captureNonce."""
-    value = closed(strict_loads(data, TRACE_STATUS_LIMIT, "trace-status.json"), TRACE_STATUS_KEYS,
-                   "trace-status.json")
-    need(value["schemaVersion"] == "xverse.hardware-trace/1.0" and value["signalSet"] == "reference-public-v1",
-         "trace status version or signal set differs")
-    need(value["runId"] == identity["runId"] and value["captureNonce"] == identity["captureNonce"],
-         "trace status identity differs from this run")
-    need(value["clockDomain"] == "rtl-reference-rising-edges" and value["origin"] == "before-first-reset-tick"
-         and value["includesReset"] is True and value["tickMeaning"] == "completed-rising-edge",
-         "trace status clock constants differ")
-    need(value["status"] in ("complete", "partial", "unavailable"), "trace status value unknown")
-    need(value["reason"] is None or value["reason"] in ("byte-cap", "cycle-cap", "io-error", "missing-signals",
-                                                        "close-incomplete"), "trace status reason unknown")
-    need(is_int(value["sizeBytes"], 0, TRACE_MAX_BYTES), "trace status sizeBytes out of bounds")
-    for key in ("lastCycle", "lastObservedCycle"):
-        need(value[key] is None or (isinstance(value[key], str) and _DECIMAL.fullmatch(value[key]) is not None),
-             f"trace status {key} is not a decimal string or null")
-    need(value["vcdTimescale"] in (None, "1ns"), "trace status timescale differs")
-    need((value["status"] == "complete") == (value["reason"] is None), "trace status reason/status disagree")
-    if value["status"] == "partial":
-        need(value["reason"] in ("byte-cap", "cycle-cap", "io-error"), "partial trace has an invalid reason")
-    if value["status"] != "unavailable":
-        need(value["lastCycle"] is not None and value["lastObservedCycle"] is not None
-             and int(value["lastCycle"]) <= int(value["lastObservedCycle"]), "trace status cycles inconsistent")
-    if value["status"] == "complete":
-        need(value["lastCycle"] == value["lastObservedCycle"], "a complete trace must cover every observed cycle")
-    return value
-
-
-def analyze_vcd(data: bytes) -> dict:
-    """Signals, timescale and sample timestamps of a native VCD, with no sample inferred."""
-    text = data.decode("ascii")
-    marker = "$enddefinitions $end\n"
-    if marker not in text:
-        return {"header": False, "leaves": [], "missing": list(TRACE_SIGNALS), "unexpected": [], "timescale": None,
-                "samples": 0, "lastTimestamp": None, "contiguous": True, "complete": data == b""}
-    head, body = text.split(marker, 1)
-    scopes: list[str] = []
-    leaves: set[str] = set()
-    unexpected: set[str] = set()
-    timescale = None
-    for line in head.splitlines():
-        fields = line.split()
-        if fields[:1] == ["$timescale"] and len(fields) == 3 and fields[2] == "$end":
-            timescale = fields[1]
-        elif fields[:2] == ["$scope", "module"] and len(fields) == 4:
-            scopes.append(fields[2])
-        elif fields[:2] == ["$upscope", "$end"]:
-            scopes.pop()
-        elif fields[:1] == ["$var"]:
-            name = fields[4] if len(fields) >= 6 else ""
-            scope = ".".join(scopes)
-            if scope in TRACE_SCOPES and name in TRACE_SIGNALS:
-                leaves.add(name)
-            else:
-                unexpected.add(f"{scope}.{name}")
-    stamps = [int(line[1:]) for line in body.splitlines() if line.startswith("#")]
-    contiguous = stamps == [index * TRACE_HALF_PERIOD_NS for index in range(len(stamps))]
-    return {"header": True, "leaves": sorted(leaves), "missing": [name for name in TRACE_SIGNALS if name not in leaves],
-            "unexpected": sorted(unexpected), "timescale": timescale, "samples": len(stamps),
-            "lastTimestamp": stamps[-1] if stamps else None, "contiguous": contiguous,
-            "complete": text.endswith("\n")}
-
-
-def observe_trace_outputs(work_dir: Path, identity: dict, trace_mode: str, *,
-                          max_cycles: int = TRACE_MAX_CYCLES) -> dict:
-    """Backend-style classification of a run's trace outputs after release.
-
-    Mode none must leave no trace file. In vcd only the final published
-    status and waveform are read; a missing status (for example a stop before
-    the sideband close) or any integrity failure is unavailable, and
-    unfinalized temporary bytes are never trusted.
-    """
-    present = [name for name in TRACE_FILES if os.path.lexists(work_dir / name)]
-    record = {"mode": trace_mode, "status": "disabled" if trace_mode == "none" else "unavailable", "reason": None,
-              "filesPresent": present, "statusFile": None, "native": None, "waveform": None, "vcd": None,
-              "detail": None}
-    if trace_mode == "none":
-        return record
-    if "trace-status.json" not in present:
-        record["reason"] = "missing-status"
-        return record
-    try:
-        status_bytes = read_beneath(work_dir, "trace-status.json", TRACE_STATUS_LIMIT)
-        record["statusFile"] = {"sizeBytes": len(status_bytes), "sha256": bytes_digest(status_bytes)}
-        native = validate_trace_status(status_bytes, identity)
-        record["native"] = native
-        data = b""
-        if "trace.vcd" in present:
-            data = read_beneath(work_dir, "trace.vcd", TRACE_MAX_BYTES)
-            record["waveform"] = {"sizeBytes": len(data), "sha256": bytes_digest(data)}
-        need(len(data) == native["sizeBytes"], "trace.vcd size differs from its status")
-        need("trace.vcd" in present or native["status"] == "unavailable", "published trace.vcd is missing")
-        analysis = analyze_vcd(data)
-        record["vcd"] = analysis
-        need(analysis["complete"], "trace.vcd ends inside a sample")
-        need(not analysis["unexpected"], f"unexpected trace signals {analysis['unexpected'][:4]}")
-        need((analysis["timescale"] if analysis["header"] else None) == native["vcdTimescale"],
-             "trace timescale differs from its status")
-        need(analysis["contiguous"], "trace samples are not one per 500 ns clock transition from 0")
-        if native["status"] != "unavailable":
-            need(analysis["header"] and not analysis["missing"] and analysis["samples"] >= 1,
-                 "an admissible trace lacks its header, a requested signal or a sample")
-            cycles = (analysis["lastTimestamp"] // TRACE_HALF_PERIOD_NS + 1) // 2
-            need(str(cycles) == native["lastCycle"], "trace lastCycle differs from its last sample")
-            need(native["reason"] != "cycle-cap" or cycles == max_cycles, "cycle-cap trace ends at another cycle")
-            need(analysis["lastTimestamp"] <= 2 * max_cycles * TRACE_HALF_PERIOD_NS, "trace exceeds the cycle cap")
-        else:
-            need(native["lastCycle"] is None and analysis["samples"] == 0, "unavailable trace carries samples")
-    except (RunFailure, UnicodeDecodeError, ValueError, IndexError) as error:
-        record.update(status="unavailable", reason="integrity-invalid", detail=str(error)[:256])
-        return record
-    record["status"] = native["status"]
-    record["reason"] = native["reason"]
-    return record
-
-
 # Failure code recorded for each non-completion terminal reason.
 INTENT_FAILURES = {"user-stop": "RTL_CANCELLED", "user-cancel": "RTL_CANCELLED",
                    "startup-timeout": "RTL_STARTUP_TIMEOUT", "wall-timeout": "RTL_WALL_TIMEOUT",
                    "result-invalid": "RTL_RESULT_INVALID", "ownership-unknown": "RTL_CLEANUP_UNKNOWN"}
 
 
-def run_direct_case(**options) -> "DirectCaseResult":
-    """Launch the fixed direct apphost once (see _run_direct_case).
-
-    The harness is child subreaper only for the duration of one case; the
-    previous state is restored afterwards, so orphans of unrelated later work
-    in the same process are not re-parented to it.
-    """
-    previous = become_subreaper()
-    try:
-        return _run_direct_case(**options)
-    finally:
-        restore_subreaper(previous)
-
-
-def _run_direct_case(*, renode_root: Path, build_dir: Path, case_id: str, identity: dict, work_dir: Path,
+def run_direct_case(*, renode_root: Path, build_dir: Path, case_id: str, identity: dict, work_dir: Path,
                     templates: dict[str, bytes], publish_stop: bool = True, after_capture=None,
                     owner: DirectOwner | None = None, preseed: dict[str, bytes] | None = None,
                     startup_seconds: float = STARTUP_SECONDS, wall_seconds: float = WALL_SECONDS,
-                    watchdog_wait_seconds: float = 45.0, trace_mode: str = "none",
+                    watchdog_wait_seconds: float = 45.0,
                     environment_override: Callable[[dict[str, str]], dict[str, str]] | None = None,
                     environ_reader: Callable[[int], bytes] | None = None) -> DirectCaseResult:
     """Launch the fixed direct apphost once and observe ready/capture/stop.
@@ -1740,12 +1487,11 @@ def _run_direct_case(*, renode_root: Path, build_dir: Path, case_id: str, identi
     exercises of stale markers, delayed readiness and timeouts.
     ``environment_override`` and ``environ_reader`` are test seams for the
     closed child environment refusal and witness exercises; qualify never
-    passes them. ``trace_mode`` selects the A-001 table and the optional
-    bounded VCD trace (vcd); the HAL capture path is identical in both modes.
+    passes them.
     """
-    need(trace_mode in TRACE_CAPABILITIES, f"Unsupported trace mode {trace_mode!r}")
     result = DirectCaseResult()
     owner = owner or DirectOwner()
+    become_subreaper()
     need(not own_children(), "The harness already has child processes; cannot attribute descendants")
     work_dir.mkdir()
     staging = work_dir / "staging"
@@ -1770,22 +1516,20 @@ def _run_direct_case(*, renode_root: Path, build_dir: Path, case_id: str, identi
         need(name in {"ready.json", "capture.json", "stop.json"}, f"Unsupported preseeded marker {name}")
         write_new_file(work_dir / name, data)
     argv = [str(renode_root / "renode"), *DIRECT_OPTIONS, str(work_dir / "run.resc")]
-    trace_run_id, trace_nonce = ((identity["runId"], identity["captureNonce"]) if trace_mode == "vcd"
-                                 else (None, None))
+    trace_mode = "none"
     result.child_environment = child_environment_record(trace_mode, "unread")
     child_env = build_dir.resolve() / "child-env" / identity["runId"]
     created_child_env = False
     try:
         ensure_child_env_parent(build_dir)
-        _create_private_directory(child_env)
-        created_child_env = True  # set before any later check can refuse
-        _secure_private_directory(child_env)
+        _make_private_directory(child_env)
+        created_child_env = True
         _make_private_directory(child_env / "home")
         _make_private_directory(child_env / "tmp")
-        environment = closed_child_environment(child_env, trace_mode, trace_run_id, trace_nonce)
+        environment = closed_child_environment(child_env, trace_mode, None, None)
         if environment_override is not None:
             environment = environment_override(dict(environment))
-        verify_closed_child_environment(environment, child_env, trace_mode, trace_run_id, trace_nonce)
+        verify_closed_child_environment(environment, child_env, trace_mode, None, None)
         log = (work_dir / "renode-output.log").open("wb")
         launch_wall_ns = time.time_ns()
         launch_coarse_ns = time.clock_gettime_ns(CLOCK_REALTIME_COARSE)
@@ -1879,19 +1623,16 @@ def _run_direct_case(*, renode_root: Path, build_dir: Path, case_id: str, identi
             time.sleep(POLL_SECONDS)
 
     try:
-        # The startup budget runs from the successful Popen, so the bounded
-        # witness wait below is inside it (A1I-03).
-        launch = started / 1e9
         # Witness: one read of the launched environment, then a liveness poll.
         read_error = None
-        wait_for_exec_environment(process.pid, process, owner=owner)
+        wait_for_exec_environment(process.pid, process)
         try:
             observed = (environ_reader or read_proc_environ)(process.pid)
         except OSError as error:
             observed, read_error = None, error
         if process.poll() is None and (read_error is not None or observed):
             if read_error is not None:
-                result.inspection_errors.append(environ_error_message(read_error))
+                result.inspection_errors.append(f"Cannot read the child environment: {read_error}")
                 result.fail("RTL_INSPECTION_UNAVAILABLE")
                 return terminate_for("result-invalid")
             if parse_environ(observed) == environment:
@@ -1900,6 +1641,7 @@ def _run_direct_case(*, renode_root: Path, build_dir: Path, case_id: str, identi
                 result.child_environment["witness"] = "mismatched"
                 result.fail("RTL_INSTALLATION_CHANGED")
                 return terminate_for("result-invalid")
+        launch = time.monotonic()
         state = wait_for("ready.json", launch + startup_seconds)
         if state == "intent":
             return terminate_for(owner.reason)
@@ -1935,7 +1677,6 @@ def _run_direct_case(*, renode_root: Path, build_dir: Path, case_id: str, identi
         # Both markers may already exist at first look; ordering and
         # freshness come from their original timestamps.
         result.ready_before_capture = ready_time < capture_time
-        result.ready_to_capture_ns = capture_time - ready_time
         result.markers_fresh = ready_time >= launch_wall_ns and capture_time >= launch_wall_ns
         if not result.ready_before_capture or not result.markers_fresh:
             result.fail("RTL_READY_INVALID")
@@ -2011,21 +1752,18 @@ def _run_direct_case(*, renode_root: Path, build_dir: Path, case_id: str, identi
         # Closed child environment: TMPDIR record, shared-/tmp escape check,
         # then removal of <child-env> (never following symlinks).
         result.child_environment.update(observe_child_tmp(child_env / "tmp"))
-        escaped = shared_tmp_escape(process.pid, launch_coarse_ns)
+        escape = Path(f"/tmp/renode-{process.pid}")
+        try:
+            escaped = os.lstat(escape).st_ctime_ns >= launch_coarse_ns
+        except FileNotFoundError:
+            escaped = False
         result.child_environment["sharedTmpEscape"] = escaped
-        if escaped is None:
-            # Unobservable after reaping (A1I-05): recorded, never assumed absent.
-            result.inspection_errors.append("shared temporary escape check unavailable")
-            result.fail("RTL_INSPECTION_UNAVAILABLE")
-        elif escaped:
+        if escaped:
             result.fail("RTL_INSTALLATION_CHANGED")
         try:
             shutil.rmtree(child_env)
         except OSError:
             result.fail("RTL_CLEANUP_FAILED")
-        # Optional trace outputs are classified only after the child is
-        # released; they never change the HAL capture or its failure code.
-        result.trace = observe_trace_outputs(work_dir, identity, trace_mode)
         (work_dir / "harness-observations.json").write_bytes(canonical(result.summary()) + b"\n")
 
 
@@ -2238,7 +1976,7 @@ def validate_receipt_structure(value: object) -> dict:
     need(inputs["helperRevision"] == HELPER_REVISION, "Receipt helper revision differs")
     need(all(is_digest(inputs[key]) for key in INPUT_KEYS if key.endswith("Digest") and key != "dirtyDiffDigest"),
          "Receipt input digest malformed")
-    order = check_order(inputs["traceCapability"])
+    need(inputs["traceCapability"] == "none", "This M0 package accepts only traceCapability none")
     commands = receipt["commands"]
     need(isinstance(commands, list) and 1 <= len(commands) <= 32, "Receipt commands out of bounds")
     command_ids = []
@@ -2261,7 +1999,7 @@ def validate_receipt_structure(value: object) -> dict:
     need(len(command_ids) == len(set(command_ids)), "Duplicate command ids")
     checks = receipt["checks"]
     need(isinstance(checks, list) and [check.get("checkId") if isinstance(check, dict) else None
-                                       for check in checks] == list(order),
+                                       for check in checks] == list(CHECK_ORDER_NONE),
          "Checks are missing, duplicated, reordered or include an unsupported group")
     for check in checks:
         closed(check, ("checkId", "caseIds", "expectedCount", "passedCount", "failedCount", "skippedCount",
@@ -2355,36 +2093,13 @@ def validate_receipt_bytes(build_root: Path, qualification_id: str, data: bytes,
 
 # -- outer build receipt, bundle and trust candidate --------------------------
 
-# Limitation texts that differ for the trace-capable (vcd) recipe.
-VCD_LIMITATIONS = {
-    BUILD_LIMITATIONS[2]: "The direct Renode child ran with the closed child environment of runtime-and-evidence.md "
-                          "amendment A-001 in trace mode vcd (DOTNET_EnableDiagnostics=0, private HOME and TMPDIR, "
-                          "XVERSE_TRACE_MODE, XVERSE_TRACE_NONCE, XVERSE_TRACE_RUN_ID); no host environment was "
-                          "inherited.",
-    BUILD_LIMITATIONS[4]: "Trace capability is vcd: the opt-in bounded VCD trace (signal set reference-public-v1, "
-                          "8 MiB, 110000 rising edges, local 500 ns half-cycle timestamps with no mapping to Renode or "
-                          "CPU time) was qualified natively; Studio trace display and download are not claimed. A "
-                          "normal reference run observes about 110060 rising edges, so its trace stops at the cycle "
-                          "cap during the second RunFor and is reported partial with reason cycle-cap (amendment "
-                          "A-004); the second snapshot's IP reads lie beyond the cap and the HAL capture is "
-                          "unaffected.",
-    "Robot XML was validated locally by qualify; this format carries no independent Robot XML digest.":
-        "Robot XML was validated locally by qualify; this format carries no independent Robot XML digest. The "
-        "trace-capable model also exports the test-only xverse_trace_probe entry (amendment A-004), which refuses "
-        "unless XVERSE_TRACE_PROBE=1, a name the closed child environment never contains; the trace group's "
-        "byte-cap and write-failure cases are proven through it with test caps.",
-}
-
-
-def measured_limitations(tools: list[dict], trace_capability: str = "none") -> list[str]:
+def measured_limitations(tools: list[dict]) -> list[str]:
     """Recipe limitations plus host-compiler facts taken from the measured tools."""
     versions = {item["name"]: item["version"] for item in tools}
     compiler = (f"Host C/C++ compilers are the measured executables recorded in tools (gcc: {versions['gcc'][:200]}; "
                 f"g++: {versions['g++'][:200]}). The earlier standalone reference proof used host GCC/G++ 14.2.0; no "
                 "compatibility claim beyond this measured build is made.")
-    recipe = BUILD_LIMITATIONS if trace_capability == "none" else [VCD_LIMITATIONS.get(item, item)
-                                                                    for item in BUILD_LIMITATIONS]
-    return recipe[:2] + [compiler] + recipe[2:]
+    return BUILD_LIMITATIONS[:2] + [compiler] + BUILD_LIMITATIONS[2:]
 
 
 def build_outer_receipt(measurement: Measurement, verification: dict) -> dict:
@@ -2403,7 +2118,7 @@ def build_outer_receipt(measurement: Measurement, verification: dict) -> dict:
         "templates": measurement.templates,
         "commands": verification["commands"],
         "verification": verification,
-        "limitations": measured_limitations(measurement.tools, verification["inputs"]["traceCapability"]),
+        "limitations": measured_limitations(measurement.tools),
     }
     check_outer_receipt(receipt)
     return receipt
@@ -2537,8 +2252,7 @@ def trust_candidate(measurement: Measurement, verification: dict, build_receipt_
             "referenceProvenanceDigest": bytes_digest(measurement.provenance_bytes),
             "firmwareDigest": measurement.artifacts["firmware"]["sha256"],
             "modelDigest": measurement.artifacts["model"]["sha256"],
-            "rtlSourceDigest": measurement.rtl_source_digest,
-            "traceCapability": verification["inputs"]["traceCapability"],
+            "rtlSourceDigest": measurement.rtl_source_digest, "traceCapability": "none",
             "verificationReceiptDigest": object_digest(verification),
             "approvedToolIdentityDigest": object_digest(measurement.tools),
         }],
@@ -2577,12 +2291,9 @@ def host_check() -> None:
 
 
 def qualify(args: argparse.Namespace, evidence: Path, report: dict) -> None:
-    """Fixed native qualification (verification-receipt.md section 2).
-
-    --trace-mode none selects the trace-disabled recipe (M0); vcd selects the
-    trace-capable recipe (M2, RV-T005) and adds the trace check group.
-    """
-    need(args.trace_mode in TRACE_CAPABILITIES, "--trace-mode must be none or vcd")
+    """Fixed M0 native qualification (verification-receipt.md section 2)."""
+    need(args.trace_mode == "none", "--trace-mode vcd needs the reviewed M2 trace recipe (RV-T005); "
+         "this M0 qualifier supports only none")
     host_check()
     qualification_id = evidence.name
     started = utc_timestamp()
@@ -2605,16 +2316,13 @@ def qualify(args: argparse.Namespace, evidence: Path, report: dict) -> None:
         "-DCMAKE_BUILD_TYPE=Release", f"-DRENODE_ROOT={args.renode_root}", f"-DRVI_ROOT={args.rvi_root}",
         f"-DCMAKE_C_COMPILER={invoke['gcc']}", f"-DCMAKE_CXX_COMPILER={invoke['g++']}",
         f"-DCMAKE_MAKE_PROGRAM={invoke['make']}", f"-DGIT_EXECUTABLE={invoke['git']}",
-        f"-DARM_GCC={invoke['arm-none-eabi-gcc']}", f"-DVERILATOR_BIN={invoke['verilator']}",
-        f"-DXVERSE_TRACE_MODE={args.trace_mode}"], REPO, "repo-root")
+        f"-DARM_GCC={invoke['arm-none-eabi-gcc']}", f"-DVERILATOR_BIN={invoke['verilator']}"], REPO, "repo-root")
     commands.run("compile", [invoke["cmake"], "--build", str(args.build_dir), "--clean-first", "--parallel", "2"],
                  REPO, "repo-root")
     measured = Measurement(repo=REPO, build_dir=args.build_dir, renode_root=args.renode_root,
                            rvi_root=args.rvi_root, tools=tools)
     need(measured.source_files == before.source_files and measured.closure == before.closure
          and measured.tools == before.tools, "Inputs changed during the build")
-    need(measured.trace_capability == args.trace_mode,
-         f"The built model's trace capability is {measured.trace_capability}, not the selected {args.trace_mode}")
     inputs = measured.inputs
     report["inputs"] = inputs
     (evidence / "rtl").mkdir()
@@ -2672,11 +2380,6 @@ def qualify(args: argparse.Namespace, evidence: Path, report: dict) -> None:
     commands.run("package-validator", [sys.executable, str(tests / "test_package.py"), "--result-json",
                                        str(results / "package-validator.json")], REPO, "repo-root")
     check_unittest_result(results / "package-validator.json", REQUIRED_CASE_IDS["package-validator"])
-    if args.trace_mode == "vcd":
-        commands.run("trace", [sys.executable, str(tests / "test_trace_bounds.py"), "--result-json",
-                               str(results / "trace.json"), "--qualification-context",
-                               str(direct / "context.json")], REPO, "repo-root")
-        check_unittest_result(results / "trace.json", REQUIRED_CASE_IDS["trace"])
     # Additional native recipe exercises (runtime-and-evidence.md, M0 recipe
     # verification). The receipt roster is closed, so these run as a separate
     # retained supplementary command that the receipt does not reference.
@@ -2699,8 +2402,7 @@ def qualify(args: argparse.Namespace, evidence: Path, report: dict) -> None:
         "checks": [{"checkId": check_id, "caseIds": REQUIRED_CASE_IDS[check_id],
                     "expectedCount": len(REQUIRED_CASE_IDS[check_id]),
                     "passedCount": len(REQUIRED_CASE_IDS[check_id]), "failedCount": 0, "skippedCount": 0,
-                    "status": "pass", "commandIds": CHECK_COMMANDS[check_id]}
-                   for check_id in check_order(inputs["traceCapability"])],
+                    "status": "pass", "commandIds": CHECK_COMMANDS[check_id]} for check_id in CHECK_ORDER_NONE],
         "commands": commands.records,
         "directCases": direct_cases,
     }
@@ -2786,7 +2488,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--build-dir", type=Path, default=REPO / "build" / "m55-apb3")
     parser.add_argument("--timeout-seconds", type=int, default=120)
     parser.add_argument("--trace-mode", choices=("none", "vcd"), default=None,
-                        help="qualify only: fixed trace capability recipe (none: M0 trace-off; vcd: M2 bounded VCD)")
+                        help="qualify only: fixed trace capability recipe (M0 supports none)")
     parser.add_argument("--verification-receipt", type=Path,
                         help="package only: build-root evidence/<qualificationId>/verification-receipt.json")
     parser.add_argument("--output", type=Path, help="package only: new bundle directory (never overwritten)")
