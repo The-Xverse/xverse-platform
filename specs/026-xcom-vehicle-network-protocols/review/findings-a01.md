@@ -59,3 +59,16 @@
 | RC-04 | NIT | `traceability.json` | The A-01 row is the only one with a `note` key and a directory as evidence. |
 
 Outside the diff and not findings: `traceability.json` `state` and `spec.md` `Status` are stale after the T052 acceptance.
+
+## Third re-review of `4903329da` (findings before repair)
+
+- **Date:** 2026-12-13. This was a separate read-only re-review by a Claude subagent, with ctypes probes.
+- **Verdicts:** RC-01 to RC-04 are repaired.
+- **Probe results:** the accepted values are exactly (L, L + 4352] at L = 0, 501, 1000, 0x12345FF and 2^63. FV `UINT64_MAX` can be protected and accepted, `create(UINT64_MAX)` returns NULL, and a higher restart value rejects valid PDUs until the sender passes it.
+
+| ID | Severity | Where | Finding |
+| --- | --- | --- | --- |
+| RD-01 | MINOR | `traceability.json:231` | The A-01 row lists `evidence/a01/r1-d080ebcba/04-export-check-controls.log`, which is not committed. The `r1`, `r2` and `r3` evidence directories are untracked, so a clean checkout has a broken evidence link. |
+| RD-N1 | NIT | `capi.md:46-47` | "accepts again every value above it" overstates: each value can be accepted, but accepting one closes the lower ones. |
+| RD-N2 | NIT | `capi.md:44` | stray line break |
+| RD-N3 | NIT (outside the diff) | `secoc.hpp:37-41`, `stack/protected_pdu.hpp:62`, `spec.md:94` | Older wording describes only the one-sided-restart limitation; it does not contradict the new text. Left unchanged. |

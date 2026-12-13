@@ -39,14 +39,14 @@ void  xcv_e2e_p05_destroy(void* h);
    receive side owns the last accepted freshness value. The receive side uses the codec
    defaults: no extra verification attempt and 16 resynchronization windows (RF-001). With L its
    last accepted value, the receiver accepts an authentic PDU exactly when the PDU's freshness
-   value lies in (L, L + 4352] (the primary candidate covers the next 256 values, each of the
-   16 windows 256 more), so
-   up to 4351 consecutive lost PDUs are recovered and larger gaps keep failing with
-   XCV_SECOC_MAC_FAILED (no freshness synchronization; RC-03). The reach moves with L. A receiver
-   restarted alone from a lower initial_freshness (for example 0) therefore accepts again every
-   value above it, replays of PDUs it had accepted included, wherever the sender is: captured
-   PDUs spaced at most 4352 apart walk it up to the sender. Only the sender's own live PDUs keep
-   failing, while they are more than 4352 above L (A-01, RB-04, RC-01).
+   value lies in (L, L + 4352] (the primary candidate covers the next 256 values, each of the 16
+   windows 256 more), so up to 4351 consecutive lost PDUs are recovered and larger gaps keep
+   failing with XCV_SECOC_MAC_FAILED (no freshness synchronization; RC-03). The reach moves with
+   L. A receiver restarted alone from a lower initial_freshness (for example 0) therefore can
+   accept again any value above it, replays of PDUs it had accepted included, wherever the
+   sender is (each acceptance closes the values below it): captured PDUs spaced at most 4352
+   apart walk it up to the sender. Only the sender's own live PDUs keep failing, while they are
+   more than 4352 above L (A-01, RB-04, RC-01, RD-N1).
    Restart (v0.2): the receive state is the last accepted value, read with
    xcv_secoc_p1_rx_freshness. A receiver created with initial_freshness equal to that value
    behaves as if it had not restarted; the PDUs sent while it was down are a gap with the same
