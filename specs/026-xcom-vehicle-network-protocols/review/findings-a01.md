@@ -60,7 +60,7 @@
 
 Outside the diff and not findings: `traceability.json` `state` and `spec.md` `Status` are stale after the T052 acceptance.
 
-## Third re-review of `4903329da` (findings before repair)
+## Third re-review of `4903329da` (findings recorded together with their repair in `a4a528824`; see RE-01)
 
 - **Date:** 2026-12-13. This was a separate read-only re-review by a Claude subagent, with ctypes probes.
 - **Verdicts:** RC-01 to RC-04 are repaired.

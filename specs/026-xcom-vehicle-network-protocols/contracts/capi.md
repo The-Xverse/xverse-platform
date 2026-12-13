@@ -44,7 +44,7 @@ void  xcv_e2e_p05_destroy(void* h);
    failing with XCV_SECOC_MAC_FAILED (no freshness synchronization; RC-03). The reach moves with
    L. A receiver restarted alone from a lower initial_freshness (for example 0) therefore can
    accept again any value above it, replays of PDUs it had accepted included, wherever the
-   sender is (each acceptance closes the values below it): captured PDUs spaced at most 4352
+   sender is (each acceptance closes that value and the values below it; RE-N1): captured PDUs spaced at most 4352
    apart walk it up to the sender. Only the sender's own live PDUs keep failing, while they are
    more than 4352 above L (A-01, RB-04, RC-01, RD-N1).
    Restart (v0.2): the receive state is the last accepted value, read with
