@@ -72,3 +72,24 @@ Outside the diff and not findings: `traceability.json` `state` and `spec.md` `St
 | RD-N1 | NIT | `capi.md:46-47` | "accepts again every value above it" overstates: each value can be accepted, but accepting one closes the lower ones. |
 | RD-N2 | NIT | `capi.md:44` | stray line break |
 | RD-N3 | NIT (outside the diff) | `secoc.hpp:37-41`, `stack/protected_pdu.hpp:62`, `spec.md:94` | Older wording describes only the one-sided-restart limitation; it does not contradict the new text. Left unchanged. |
+
+## Round 5: review of `a4a528824` (findings before repair)
+
+- **Date:** 2026-12-13. This was a separate read-only review by a Claude subagent.
+- **Verdicts:** RD-01, RD-N1 and RD-N2 are repaired.
+- **Checks:**
+  - `a4a528824` changes only files under `specs/`.
+  - All 11 A-01 traceability paths are in HEAD.
+  - `acceptance-manifest-a01.sha256` verifies 11/11, and the accepted manifest fails on exactly those 11 files.
+  - Every commit id, test count, symbol count and live-run number in the record matches the committed or live evidence.
+
+| ID | Severity | Where | Finding |
+| --- | --- | --- | --- |
+| RE-01 | MINOR | `amendment-a01-capi-rx-freshness.md:76`, `findings-a01.md:62` | The record says every round's findings were committed before repair. Round 4's findings (RD-*) were added in `a4a528824`, the commit that repairs them. |
+| RE-N1 | NIT | `capi.md:48` | "closes the values below it": the accepted value itself is closed too. |
+| RE-N2 | NIT | amendment record, `r3` sentence | "accepts exactly (L, L + 4352]" overstates the committed probe, which samples d = 1, 256, 257, 4352 and 4353. |
+| RE-N3 | NIT | amendment record | "16/16 passed" counts the skipped `posix_socketcan_test`. |
+| RE-N4 | NIT | amendment record, C test list | The C test does not check "without resynchronizing". It checks that the replay is rejected and that the next PDU gives fv 701 (RA-07). |
+| RE-N5 | NIT | amendment record, round 4 row | "every changed claim confirmed by probe" is not stated in this file. |
+| RE-N6 | NIT | amendment record, consumer check | "resuming from the exact stored value": the log shows "resumes above N"; the final stored value before each kill is not logged. |
+| RE-N7 | NIT | `traceability.json` | The A-01 row does not list `r3-4903329da/` or `acceptance-manifest-a01.sha256`. |
