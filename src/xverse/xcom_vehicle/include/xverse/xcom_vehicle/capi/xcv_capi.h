@@ -27,12 +27,6 @@
  *    exhausted freshness counter).
  *  - xcv_secoc_p1_verify returns XCV_SECOC_* for a valid call (XCV_SECOC_INPUT for a PDU shorter
  *    than the 4-byte trailer) and XCV_E_INPUT for a NULL handle or pointer.
- *  - xcv_secoc_p1_rx_freshness stores in *last_accepted the full freshness value of the receive
- *    direction: initial_freshness until the first XCV_SECOC_OK, then the value accepted by the
- *    latest XCV_SECOC_OK, including a value accepted through resynchronization. Failed
- *    verifications do not change it. It returns XCV_OK, or XCV_E_INPUT (and leaves *last_accepted
- *    unchanged) for a NULL or wrong-kind handle or a NULL pointer. A receiver that persists this
- *    value and passes it as initial_freshness after a restart resumes where it stopped (A-01).
  *  - xcv_someip_encode_header: `length` is the payload length; the header Length field written is
  *    length + 8 (symmetric with payload_length of xcv_someip_decode_header).
  *  - xcv_someip_decode_header returns XCV_OK only when `data` starts with a complete message
@@ -49,6 +43,20 @@
  *    offset >= length, or a size error (fewer than 16 bytes left, Length < 8, Length beyond the
  *    datagram; *consumed = 0: the rest of the datagram must be dropped, [PRS_SOMEIP_00910]).
  *  - xcv_signal_unpack stores unsigned signals of 64 bits as their two's complement int64 image.
+ *
+ * Contract v0.2 addition (amendment A-01, specified in contracts/capi.md):
+ *  - xcv_secoc_p1_rx_freshness stores in *last_accepted the full freshness value of the receive
+ *    direction: initial_freshness until the first XCV_SECOC_OK, then the value accepted by the
+ *    latest XCV_SECOC_OK, including a value accepted through resynchronization. Failed
+ *    verifications do not change it. It returns XCV_OK, or XCV_E_INPUT (and leaves *last_accepted
+ *    unchanged) for a NULL or wrong-kind handle or a NULL pointer.
+ *  - Restart: a receiver created with initial_freshness = the latest value it accepted accepts
+ *    exactly the PDUs it would have accepted without the restart. Persisting an older value
+ *    re-opens acceptance of the PDUs accepted since then (replay); persisting a newer value is not
+ *    possible through this ABI. PDUs sent while the receiver was down still need resynchronization
+ *    within the 16 windows. UINT64_MAX cannot be passed back (create rejects it).
+ *  - Transmit side: a failed xcv_secoc_p1_protect consumes no freshness value, so the last value
+ *    used is initial_freshness + the number of XCV_OK protects.
  */
 #ifndef XVERSE_XCOM_VEHICLE_CAPI_XCV_CAPI_H
 #define XVERSE_XCOM_VEHICLE_CAPI_XCV_CAPI_H

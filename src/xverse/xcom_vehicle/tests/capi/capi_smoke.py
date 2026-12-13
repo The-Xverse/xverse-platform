@@ -1,4 +1,4 @@
-"""T033: Python ctypes smoke test of libxverse_xcom_vehicle_capi.so (contracts/capi.md v0.1).
+"""T033: Python ctypes smoke test of libxverse_xcom_vehicle_capi.so (contracts/capi.md v0.2, A-01).
 
 Declares argument types exactly as the consumer's twin_bus.py does, reproduces the official AUTOSAR
 R24-11 PRS E2E examples (Tables 6.27, 6.28, 6.48-6.52) and a SecOC Profile 1 round trip
@@ -155,7 +155,8 @@ def main(path):
     fv = ctypes.c_uint64(0)
     check(lib.xcv_secoc_p1_rx_freshness(rx, ctypes.byref(fv)) == 0 and fv.value == 2, f'rx freshness {fv.value}')
     for _ in range(600):  # accepted through resynchronization (A-01)
-        lib.xcv_secoc_p1_protect(tx, buf(authentic), 4, buf(out), 8, ctypes.byref(out_len))
+        check(lib.xcv_secoc_p1_protect(tx, buf(authentic), 4, buf(out), 8, ctypes.byref(out_len)) == 0,
+              'secoc protect')
     check(lib.xcv_secoc_p1_verify(rx, buf(out), 8, ctypes.byref(auth_len)) == 0, 'secoc resync ok')
     check(lib.xcv_secoc_p1_rx_freshness(rx, ctypes.byref(fv)) == 0 and fv.value == 602,
           f'rx freshness after resync {fv.value}')

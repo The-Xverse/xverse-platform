@@ -45,6 +45,10 @@ ownership so they can proceed in parallel.
       clock) + live tests (evidence: `evidence/slice-c/12-posix-container-vcan.log`, `11-standalone-ctest.log`)
 - [x] T033 C ABI `libxverse_xcom_vehicle_capi.so` + `xcv_capi.h` per `contracts/capi.md`, C test, Python
       ctypes smoke, export check (evidence: `evidence/slice-c/13-capi.log`, `11-standalone-ctest.log`)
+- [ ] A-01 (amendment after acceptance, 2026-12-13) C ABI v0.2: `xcv_secoc_p1_rx_freshness`, symbol
+      node `XCV_CAPI_0.2`, export check of version nodes; record `review/amendment-a01-capi-rx-freshness.md`,
+      review `review/findings-a01.md`, evidence `evidence/a01/`, manifest
+      `review/acceptance-manifest-a01.sha256`. Open until the author accepts it.
 
 ## Slice D — interoperability and evidence (integrator)
 - [x] T040 vsomeip interoperability both directions with captures (SC-002)

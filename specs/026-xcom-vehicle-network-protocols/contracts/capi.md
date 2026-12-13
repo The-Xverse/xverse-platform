@@ -39,10 +39,16 @@ void  xcv_e2e_p05_destroy(void* h);
    receive side owns the last accepted freshness value. The receive side uses the codec
    defaults: no extra verification attempt and 16 resynchronization windows, so a loss of up to
    16 * 256 consecutive PDUs is recovered (RF-001); larger gaps and one-sided restarts keep
-   failing with XCV_SECOC_MAC_FAILED (no freshness synchronization). A restart resumes without
-   resynchronization when the caller persists the freshness values and passes them back as
-   initial_freshness: the transmit side knows its own count; the receive side reads its value
-   with xcv_secoc_p1_rx_freshness (v0.2). Persistence itself is the caller's responsibility. */
+   failing with XCV_SECOC_MAC_FAILED (no freshness synchronization).
+   Restart (v0.2): a caller may persist the freshness values and pass them back as
+   initial_freshness. A receiver created with the latest value it accepted (read with
+   xcv_secoc_p1_rx_freshness) accepts exactly the PDUs it would have accepted without the restart;
+   PDUs sent while it was down still need resynchronization within the 16 windows. Persisting an
+   older value re-opens acceptance of the PDUs accepted since then (replay), so a caller that
+   persists less often than every accepted PDU accepts that replay window. A failed protect
+   consumes no freshness value, so the transmit side's last value is initial_freshness plus the
+   number of XCV_OK protects. UINT64_MAX cannot be passed back (create rejects it). Persistence
+   and its timing are the caller's responsibility. */
 void* xcv_secoc_p1_create(uint16_t data_id, const uint8_t key[16], uint64_t initial_freshness);
 int   xcv_secoc_p1_protect(void* h, const uint8_t* authentic, size_t length,
                            uint8_t* secured, size_t capacity, size_t* secured_length);

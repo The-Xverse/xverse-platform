@@ -18,7 +18,7 @@ stays protocol-neutral: the providers implement the unmodified `CommunicationPro
 | Stack | `…/stack` | I/O port interfaces; SOME/IP-SD server and client state machines (offer/find/subscribe, TTL, reboot detection, per-node session tables); protected-PDU pipeline (E2E and SecOC with status counters) |
 | POSIX adapters | `…/posix` | UDP (multicast, `IP_PKTINFO`), SocketCAN FD, monotonic clock |
 | X-COM providers (Linux) | `…/providers` | `SocketCanFdProvider`, `SomeIpProvider` (events; E2E/SecOC over the payload) |
-| C ABI | `libxverse_xcom_vehicle_capi.so`, `xcv_capi.h` | E2E P05/P11, SecOC P1, signal pack/unpack, CAN FD DLC, SOME/IP header encode/decode (`xcv_someip_decode_next` for multi-message datagrams); contract `contracts/capi.md` |
+| C ABI | `libxverse_xcom_vehicle_capi.so`, `xcv_capi.h` | E2E P05/P11, SecOC P1 (v0.2: `xcv_secoc_p1_rx_freshness`, last accepted freshness value, amendment A-01), signal pack/unpack, CAN FD DLC, SOME/IP header encode/decode (`xcv_someip_decode_next` for multi-message datagrams); contract `contracts/capi.md` |
 | XDL profile and compiler | `xdl/profiles/xcom-vehicle-v0.1.schema.json`, `src/xverse_xdl/xcom_vehicle_plan.py` | validates buses, frames (DBC subset), SOME/IP services, E2E/SecOC bindings, Ethernet functions and keys; emits a canonical binding table (JSON with digest) and a C++ header; stable error codes `XCV-E…` |
 | Network realization tool | `tools/xcom_vehicle/xcom_vehicle_vnet.py` | `node-up`/`node-down`, `hub-up`/`hub-down`, `plan`, `status`: realizes VLAN, MACsec, PRP, `taprio`, gPTP (`ptp4l`), CAN gateways and housing attachments in Linux network namespaces without `--privileged`; fixed argv, no shell |
 
