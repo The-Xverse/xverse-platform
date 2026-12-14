@@ -10,7 +10,7 @@ import demo from '../../../../data/aeb-ee-digital-twin-demo.json';
 
 Automatic emergency braking (AEB) depends on many parts of a car: a radar, the computers that decide, the networks between them and the brakes. The AEB E/E digital twin runs each of these parts as its own electronic control unit (ECU) on one laptop. The ECUs exchange their data over simulated vehicle networks. CARLA simulates the road and the car.
 
-<DemoVideo demo={demo} label="Recorded demo of the AEB E/E digital twin, 308 seconds, no sound" />
+<DemoVideo demo={demo} label="Recorded demo of the AEB E/E digital twin, 310 seconds, no sound" />
 
 ## What to look for
 
@@ -18,10 +18,10 @@ The car approaches a stopped vehicle at a target speed of 50 km/h (about 49 km/h
 
 | Scenario | What happens | Recorded result |
 | --- | --- | --- |
-| 1. Normal operation | The cluster warns the driver, then the AEB brakes, first partly and then fully. | Warning 1.05 s before braking. Stopped 4.9 m from the vehicle ahead, then held. |
-| 2. The ADAS/AD computer stops at a 25 m gap | A fallback supervisor on the vehicle control computer switches to its own radar-only AEB. | Stopped 5.2 m from the vehicle ahead. The cluster shows the AEB as degraded. |
-| 3. The brake/ESC unit stops at a 50 m gap | No brake unit can accept an AEB demand, so the AEB reports itself unavailable and the cluster shows why. The driver brakes at a 30 m gap; the pedal still acts on the brakes mechanically. | Stopped by the driver 16.8 m from the vehicle ahead. No AEB demand. |
-| 4. The driver steers away during braking | The AEB releases its braking and the cluster shows the driver override. After the car has passed the vehicle, the radar detects an object by the road and the AEB brakes again. | Steering 0.35 s after braking began; the AEB released 0.2 s later. Stopped with the radar reading 1.2 to 1.3 m to the roadside object. |
+| 1. Normal operation | The cluster warns the driver, then the AEB brakes, first partly and then fully. | Warning 1.0 s before braking. Stopped 5.1 m from the vehicle ahead, then held. |
+| 2. The ADAS/AD computer stops at a 25 m gap | A fallback supervisor on the vehicle control computer switches to its own radar-only AEB. | Stopped 4.9 m from the vehicle ahead. The cluster shows the AEB as degraded. |
+| 3. The brake/ESC unit stops at a 50 m gap | No brake unit can accept an AEB demand, so the AEB reports itself unavailable and the cluster shows why. The driver brakes at a 30 m gap; the pedal still acts on the brakes mechanically. | Stopped by the driver 16.7 m from the vehicle ahead. No AEB demand. |
+| 4. The driver steers away during braking | The AEB releases its braking and the cluster shows the driver override. After the car has passed the vehicle, the radar detects an object by the road and the AEB brakes again. | Steering 0.4 s after braking began; the AEB released 0.2 s later. Stopped with the radar reading 1.3 m to the roadside object. |
 
 ## The parts
 
@@ -31,7 +31,7 @@ The car approaches a stopped vehicle at a target speed of 50 km/h (about 49 km/h
 | Front and chassis zonal ECUs | Zephyr, an embedded operating system. They check and forward radar data, driver inputs and brake requests. |
 | ADAS/AD computer (HPC) | The AEB application of Eclipse S-CORE, with time-to-collision stages. HPC means high-performance computer. |
 | Vehicle control computer (HPC) | The arbiter, which limits the ADAS brake demand to what its own radar data confirms, the fallback supervisor, a radar-only AEB and the driver override. |
-| Brake/ESC unit and cluster | A model of a supplier brake unit, and the instrument cluster that shows the AEB state. |
+| Brake/ESC unit and cluster | A model of a supplier brake unit, and the instrument cluster: a model decides what the driver is told about the AEB, and an Android Automotive app shows it. |
 
 The networks are CAN FD, an Ethernet ADAS network with SOME/IP and redundant paths, and an Ethernet backbone. Messages carry end-to-end protection, and brake requests and backbone traffic are also authenticated. The network setup is generated from the twin's [XDL](/docs/guides/xdl/) description by [X-COM](/docs/guides/xcom/). It is functional only: Linux software networking gives no timing guarantees, and the keys are demo keys.
 
@@ -41,10 +41,12 @@ The video also shows the twin in X-Verse Studio: a model of 18 elements and 18 c
 
 ## How the video was made
 
-- All runs were recorded on one laptop, in December 2026, from the twin's merged sources.
+- All runs were recorded on one laptop, in December 2026, from the twin's merged sources. The Android cluster app was recorded from a build of its change before that change was reviewed further and merged; the merged version differs only in code comments and in how the reason line grows with large system fonts.
 - The four scenarios were run with the twin's own scripts, outside Studio. They start the twin, drive the car and inject each fault by stopping the ECU's container. Only the Studio part was run from X-Verse Studio.
 - A camera follows the car. In scenario 4 the view switches to a fixed camera by the road, so that the swerve is visible.
-- The panels over the picture show the speed and distance measured in CARLA and the values the ECUs published during the run. The 1.2 to 1.3 m in scenario 4 is the radar's reading.
+- The panels on the left show the speed and distance measured in CARLA and the values the ECUs published during the run. The 1.3 m in scenario 4 is the radar's reading.
+- The cluster screen at the lower right is the Android Automotive app, recorded in an Android emulator during the same run and cropped to its gauge and AEB panel. Each frame is shown at the time it appeared on the screen. As placed in the video, the screen follows the twin's values by 0.15 to 0.39 s (median 0.25 s, over the 32 changes of the AEB indication in the four runs). The true delay is less certain: the screenshots used to place the recording in time each took 0.45 to 1 s to capture, so it may lie anywhere from about 0 to 0.4 s. The captions follow the twin's values, so they can appear slightly before the screen changes.
+- Scenario 2 was recorded three times. In the first run, a short gap in the motion messages that the vehicle control computer receives from the brake unit ended the radar-only braking before the car had stopped; the AEB braked again and the car stopped 2.4 m from the vehicle ahead. In the second run, the radar's network link did not come up at start-up, so the AEB stayed unavailable and the cluster said so; the scripted driver, who does not brake in this scenario, hit the vehicle ahead at 48.6 km/h. The video shows the third run, which had one more such gap later, at standstill, after the part shown. These observations are noted for investigation; their causes are not yet known.
 - After each scenario, its key seconds are replayed at half speed. In Studio, start-up plays at 6× speed and stopping at 2×.
 
 ## Status
