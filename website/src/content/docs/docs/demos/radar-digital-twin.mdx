@@ -1,6 +1,6 @@
 ---
 title: Radar Digital Twin
-description: A simulated 77 GHz car radar that runs live in a CARLA scene, with its reflections and receiver.
+description: A simulated 77 GHz car radar that runs live in a CARLA scene, with the car, its reflections and its receiver.
 sidebar:
   order: 2
 ---
@@ -10,7 +10,7 @@ import demo from '../../../../data/radar-digital-twin-demo.json';
 
 The Radar Digital Twin simulates a car radar from the scene to the digitized signal. It answers two questions: what would the radar see, and why?
 
-<DemoVideo demo={demo} label="Recorded demo of the Radar Digital Twin dashboard, 85 seconds, no sound" />
+<DemoVideo demo={demo} label="Recorded demo of the Radar Digital Twin with the CARLA vehicle view, 149 seconds, no sound" />
 
 ## Read the dashboard
 
@@ -25,14 +25,22 @@ The Radar Digital Twin simulates a car radar from the scene to the digitized sig
 
 Dots mark the real objects in the simulated scene. Rings mark where geometry predicts a reflection.
 
+The video opens on the CARLA view of the scene: the car carrying the radar, a 2 m cube 20 m ahead, and a guardrail on each side. The same view stays in a corner of the dashboard, so you can see each change in the scene and in the radar at once.
+
 ## What the demo changes
 
 | Change | Result on screen |
 | --- | --- |
 | Bypass the receiver model | The strongest echo moves by 0.1 dB. The echoes are too weak to overload the receiver. |
 | Extra bounces from 0 to 2 | Ghost targets appear. The strongest echo rises from −39.8 to −23.1 dBFS. |
-| Target from metal to human tissue | The estimated cross-section goes from 0.0213 to 0.0206 m². The strongest echo does not change. |
+| Remove the left guardrail | Its reflections disappear. The strongest echo drops from −23.1 to −29.1 dBFS. |
+| Remove the right guardrail too | Almost nothing reflects. The strongest echo falls below the detection threshold. |
+| Put both guardrails back | The picture returns to −23.1 dBFS, as before. |
+| Target from metal to human tissue | The strongest echo barely changes, because it comes from the guardrails. |
 | Rain from 0 to 21 mm/h | The strongest echo drops by 0.4 dB. |
+| Drive at 8 m/s, then stop 3 m from the cube | The echoes shift in Doppler and move closer in range. The strongest echo rises from −23.5 to +1.2 dBFS. |
+
+All changes are made from the dashboard while the simulation runs.
 
 The simulated radar has 4 transmitters and 4 receivers, which make 16 virtual channels. Each frame has 128 chirps of 256 samples.
 
@@ -40,7 +48,8 @@ The simulated radar has 4 transmitters and 4 receivers, which make 16 virtual ch
 
 - Receiver values are **provisional**. They are not yet calibrated against radar hardware.
 - The maps show signal power, not confirmed detections.
-- The cross-section is a model estimate for part of the target's surface.
+- The cross-section is a model estimate for part of the target's surface. It is not quoted in the video because it is still provisional.
+- The CARLA scene is drawn at low quality, so rain changes the radar but is not visible in the picture.
 
 ## Relationship to X-Verse
 
