@@ -1,49 +1,81 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:05.400
-A 77 GHz car radar, simulated live: 4 transmitters × 4 receivers = 16 virtual channels.
+00:00:00.000 --> 00:00:10.000
+The scene in CARLA: the car carrying the radar, stopped, with a cube 20 m ahead between two guardrails.
 
 2
-00:00:05.400 --> 00:00:10.200
-Three columns: direct echoes only, all echoes, and reflections only.
+00:00:10.000 --> 00:00:15.600
+A 77 GHz car radar, simulated live: 4 × 4 antennas give 16 virtual channels.
 
 3
-00:00:10.200 --> 00:00:17.400
-Dots are the real scene: a cube between two guardrails. Rings are predicted reflections.
+00:00:15.600 --> 00:00:20.200
+Top right: the live CARLA view of the same scene.
 
 4
-00:00:17.400 --> 00:00:23.200
-Switch off the receiver model: its amplifier, noise and 12-bit converter are bypassed.
+00:00:20.200 --> 00:00:25.400
+Three columns: direct echoes only, all echoes, and reflections only.
 
 5
-00:00:23.200 --> 00:00:27.900
-Little changes here: these echoes are too weak to overload the receiver.
+00:00:25.400 --> 00:00:31.400
+Dots are the real scene: the cube and the guardrails. Rings are predicted reflections.
 
 6
-00:00:27.900 --> 00:00:34.800
-Switch it back on. Every receiver setting can be changed while the simulation runs.
+00:00:31.400 --> 00:00:37.200
+Switch off the receiver model: its amplifier, noise and 12-bit converter are bypassed.
 
 7
-00:00:34.800 --> 00:00:44.600
-Set extra bounces to 0. Reflections disappear, and only direct echoes remain.
+00:00:37.200 --> 00:00:41.910
+Little changes here: these echoes are too weak to overload the receiver.
 
 8
-00:00:44.600 --> 00:00:53.900
-Set it to 2 and the ghosts return: the strongest echo rises by about 17 dB.
+00:00:41.910 --> 00:00:48.810
+Switch it back on. Every receiver setting can be changed while the simulation runs.
 
 9
-00:00:53.900 --> 00:01:01.400
-Change the cube from metal to human tissue.
+00:00:48.810 --> 00:00:58.610
+Set extra bounces to 0. Reflections disappear, and only direct echoes remain.
 
 10
-00:01:01.400 --> 00:01:09.500
-Its estimated cross-section drops slightly, from 0.0213 to 0.0206 m².
+00:00:58.610 --> 00:01:07.320
+Set it to 2 and the ghosts return: the strongest echo rises by about 17 dB.
 
 11
-00:01:09.500 --> 00:01:18.600
-Add rain at 21 mm/h: the strongest echo drops by 0.4 dB.
+00:01:07.320 --> 00:01:16.800
+Remove the left guardrail. Its reflections disappear, and the strongest echo drops by 6 dB.
 
 12
-00:01:18.600 --> 00:01:24.850
+00:01:16.800 --> 00:01:26.250
+Remove the right one too. Almost nothing reflects now: the peak falls below the detection threshold.
+
+13
+00:01:26.250 --> 00:01:34.930
+Put both back. The radar picture returns exactly as before.
+
+14
+00:01:34.930 --> 00:01:42.980
+Change the cube from metal to human tissue.
+
+15
+00:01:42.980 --> 00:01:50.770
+The guardrails still give the strongest echo, so the peak barely moves.
+
+16
+00:01:50.770 --> 00:01:59.570
+Add rain at 21 mm/h: the strongest echo drops by 0.4 dB.
+
+17
+00:01:59.570 --> 00:02:03.970
+Now drive the car toward the cube at 8 m/s.
+
+18
+00:02:03.970 --> 00:02:14.810
+Shown at 2× speed. The echoes shift in Doppler and move closer in range.
+
+19
+00:02:14.810 --> 00:02:22.130
+Stop 3 m from the cube. The strongest echo is now 25 dB stronger: −23.5 → +1.2 dBFS.
+
+20
+00:02:22.130 --> 00:02:29.330
 Receiver values are provisional. They are not yet calibrated against real radar hardware.
